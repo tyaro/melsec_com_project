@@ -1,7 +1,7 @@
 /// Represents a composed MC3E request (subheader + access route + req_len + monitor_timer + request_data).
 use crate::error::MelsecError;
 use crate::device::DeviceCode;
-use crate::mc3e::{MC3E_SUBHEADER_REQUEST, MC3E_ACCESS_PATH_DEFAULT, MC3E_CMD_READ_WORD, MC3E_SUBCMD_Q_WORD, MC3E_CMD_READ_BIT, MC3E_SUBCMD_Q_BIT};
+use crate::mc3e::{MC3E_SUBHEADER_REQUEST, MC_ACCESS_PATH_DEFAULT, MC_CMD_READ_WORD, MC_SUBCMD_Q_WORD, MC_CMD_READ_BIT, MC_SUBCMD_Q_BIT};
 
 pub struct Mc3eRequest {
     pub subheader: [u8; 2],
@@ -48,12 +48,12 @@ impl Mc3eRequest {
     pub fn for_read_words(device: &str, address: u32, count: u16) -> Result<Self, MelsecError> {
         // use builder for consistent construction
         let req = Mc3eRequestBuilder::new()
-            .command(MC3E_CMD_READ_WORD)
-            .subcommand(MC3E_SUBCMD_Q_WORD)
+            .command(MC_CMD_READ_WORD)
+            .subcommand(MC_SUBCMD_Q_WORD)
             .start_address(address)
             .device(device)?
             .count(count)
-            .access_route(MC3E_ACCESS_PATH_DEFAULT)
+            .access_route(MC_ACCESS_PATH_DEFAULT)
             .monitor_timer(0)
             .build();
         Ok(req)
@@ -63,8 +63,8 @@ impl Mc3eRequest {
     /// Uses zeroed access route for a direct connection.
     pub fn for_read_bits(device: &str, address: u32, count: u16) -> Result<Self, MelsecError> {
         let req = Mc3eRequestBuilder::new()
-            .command(MC3E_CMD_READ_BIT)
-            .subcommand(MC3E_SUBCMD_Q_BIT)
+            .command(MC_CMD_READ_BIT)
+            .subcommand(MC_SUBCMD_Q_BIT)
             .start_address(address)
             .device(device)?
             .count(count)
@@ -77,8 +77,8 @@ impl Mc3eRequest {
     /// Variant of for_read_words that takes a ConnectionTarget to use its access_route and monitor_timer.
     pub fn for_read_words_with_target(target: &crate::endpoint::ConnectionTarget, device: &str, address: u32, count: u16) -> Result<Self, MelsecError> {
         let req = Mc3eRequestBuilder::new()
-            .command(MC3E_CMD_READ_WORD)
-            .subcommand(MC3E_SUBCMD_Q_WORD)
+            .command(MC_CMD_READ_WORD)
+            .subcommand(MC_SUBCMD_Q_WORD)
             .start_address(address)
             .device(device)?
             .count(count)
@@ -91,8 +91,8 @@ impl Mc3eRequest {
     /// Variant of for_read_bits that takes a ConnectionTarget to use its access_route and monitor_timer.
     pub fn for_read_bits_with_target(target: &crate::endpoint::ConnectionTarget, device: &str, address: u32, count: u16) -> Result<Self, MelsecError> {
         let req = Mc3eRequestBuilder::new()
-            .command(MC3E_CMD_READ_BIT)
-            .subcommand(MC3E_SUBCMD_Q_BIT)
+            .command(MC_CMD_READ_BIT)
+            .subcommand(MC_SUBCMD_Q_BIT)
             .start_address(address)
             .device(device)?
             .count(count)
@@ -114,7 +114,7 @@ pub struct Mc3eRequestBuilder {
 
 impl Mc3eRequestBuilder {
     pub fn new() -> Self {
-        Self { access_route: MC3E_ACCESS_PATH_DEFAULT, monitor_timer: 0, request_data: Vec::new(), subheader: MC3E_SUBHEADER_REQUEST, serial_number: None }
+        Self { access_route: MC_ACCESS_PATH_DEFAULT, monitor_timer: 0, request_data: Vec::new(), subheader: MC3E_SUBHEADER_REQUEST, serial_number: None }
     }
 
     pub fn access_route(mut self, ar: [u8;5]) -> Self { self.access_route = ar; self }

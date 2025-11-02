@@ -356,10 +356,25 @@ impl MelsecClient {
         let payload_hex = payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
     println!("[MC SEND RAW] payload: {}", payload_hex);
         let data = self.fetch_and_extract(&payload, req.serial_number).await?;
-        if data.len() < count as usize { return Err(MelsecError::Protocol(format!("bit response too short: {} < {}", data.len(), count))); }
         let mut out = Vec::with_capacity(count as usize);
-        for i in 0..count as usize { out.push(data[i] != 0x00); }
-        Ok(out)
+        // First try: device returns 1 byte per point (each byte is 0x00 or non-zero)
+        if data.len() >= count as usize {
+            for i in 0..count as usize { out.push(data[i] != 0x00); }
+            return Ok(out);
+        }
+        // Second try: device packs 2 points per byte. We expect data.len()*2 >= count
+        if data.len() * 2 >= count as usize {
+            for i in 0..count as usize {
+                let byte_index = i / 2;
+                let is_first = (i % 2) == 0; // even index -> point0 in the byte
+                let b = data[byte_index];
+                // Mapping per device: bit4 -> point0, bit0 -> point1
+                let val = if is_first { (b & 0x10) != 0 } else { (b & 0x01) != 0 };
+                out.push(val);
+            }
+            return Ok(out);
+        }
+        Err(MelsecError::Protocol(format!("bit response too short: {} < {}", data.len(), count)))
     }
 
     /// Execute a write-words request provided as a `Mc3eRequest`.
@@ -381,10 +396,10 @@ impl MelsecClient {
     pub async fn write_words_for(&mut self, device: &str, address: u32, values: &[u16]) -> Result<(), MelsecError> {
         let target = self.ensure_target()?;
         // build request_data: command(2 BE) + subcommand(2 BE) + start_addr(3 LE) + device_code(1) + count(2 LE) + data(words LE)
-        use crate::mc3e::{MC3E_CMD_WRITE_WORD, MC3E_SUBCMD_Q_WORD};
+    use crate::mc3e::{MC_CMD_WRITE_WORD, MC_SUBCMD_Q_WORD};
         let mut req_data: Vec<u8> = Vec::new();
-        req_data.extend_from_slice(&MC3E_CMD_WRITE_WORD.to_be_bytes());
-        req_data.extend_from_slice(&MC3E_SUBCMD_Q_WORD.to_be_bytes());
+    req_data.extend_from_slice(&MC_CMD_WRITE_WORD.to_be_bytes());
+    req_data.extend_from_slice(&MC_SUBCMD_Q_WORD.to_be_bytes());
         req_data.push((address & 0xFF) as u8);
         req_data.push(((address >> 8) & 0xFF) as u8);
         req_data.push(((address >> 16) & 0xFF) as u8);
@@ -406,7 +421,7 @@ impl MelsecClient {
         // send
         self.send_raw(&payload).await?;
     // receive raw reply and print it (this is the raw MC3E frame)
-        let mut resp = self.recv_raw().await?;
+        let resp = self.recv_raw().await?;
         let raw_hex = resp.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
         println!("[MC RECV RAW after write_words_for] {}", raw_hex);
 
@@ -435,14 +450,16 @@ impl MelsecClient {
     }
 
     /// Convenience: build and execute a write-bits request using the client's stored ConnectionTarget.
-    /// `values` are bits to write (each bool is written as a single byte: 0x00 or 0x01). Returns an error if the client has no target set.
+    /// `values` are bits to write. By default this function packs two points into one byte
+    /// using the device mapping: bit7 -> point0, bit3 -> point1.
+    /// Returns an error if the client has no target set.
     pub async fn write_bits_for(&mut self, device: &str, address: u32, values: &[bool]) -> Result<(), MelsecError> {
         let target = self.ensure_target()?;
         // build request_data: command(2 BE) + subcommand(2 BE) + start_addr(3 LE) + device_code(1) + count(2 LE) + data(bytes)
-        use crate::mc3e::{MC3E_CMD_WRITE_BIT, MC3E_SUBCMD_Q_BIT};
+    use crate::mc3e::{MC_CMD_WRITE_BIT, MC_SUBCMD_Q_BIT};
         let mut req_data: Vec<u8> = Vec::new();
-        req_data.extend_from_slice(&MC3E_CMD_WRITE_BIT.to_be_bytes());
-        req_data.extend_from_slice(&MC3E_SUBCMD_Q_BIT.to_be_bytes());
+    req_data.extend_from_slice(&MC_CMD_WRITE_BIT.to_be_bytes());
+    req_data.extend_from_slice(&MC_SUBCMD_Q_BIT.to_be_bytes());
         req_data.push((address & 0xFF) as u8);
         req_data.push(((address >> 8) & 0xFF) as u8);
         req_data.push(((address >> 16) & 0xFF) as u8);
@@ -450,8 +467,18 @@ impl MelsecClient {
         req_data.push(dev_code);
         let count = values.len() as u16;
         req_data.extend_from_slice(&count.to_le_bytes());
-        // write bits as single bytes (0x00 or 0x01) to match parser/read implementation
-        for b in values { req_data.push(if *b { 0x01 } else { 0x00 }); }
+        // Pack bits: two points per byte. Mapping within byte: bit7 -> point0, bit3 -> point1.
+        // For i=0 -> point0 in byte0 (bit7), i=1 -> point1 in byte0 (bit3), i=2 -> point0 in byte1, ...
+        let mut i = 0usize;
+        while i < values.len() {
+            let mut b: u8 = 0;
+            if values[i] { b |= 0x10; } // bit4 -> point0
+            if i + 1 < values.len() {
+                if values[i+1] { b |= 0x01; } // bit0 -> point1
+            }
+            req_data.push(b);
+            i += 2;
+        }
 
         let req = Mc3eRequest::new(req_data, target.access_route, target.monitor_timer);
         // send raw then recv to capture the raw response for debugging/inspection
@@ -465,7 +492,7 @@ impl MelsecClient {
         // send
         self.send_raw(&payload).await?;
     // receive raw reply and print it (this is the raw MC3E frame)
-        let mut resp = self.recv_raw().await?;
+        let resp = self.recv_raw().await?;
         let raw_hex = resp.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
         println!("[MC RECV RAW after write_bits_for] {}", raw_hex);
 
