@@ -8,9 +8,11 @@ pub mod request;
 pub mod response;
 pub mod endpoint;
 pub mod transport;
+pub mod high_level;
 
 pub use transport::MelsecClient;
 pub use error::MelsecError;
 pub use request::Mc3eRequest;
 pub use response::Mc3Response;
 pub use endpoint::ConnectionTarget;
+pub use high_level::{read_bits, read_words, write_bits, write_words};
