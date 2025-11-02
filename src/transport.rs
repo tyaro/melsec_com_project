@@ -434,6 +434,65 @@ impl MelsecClient {
         Ok(())
     }
 
+    /// Convenience: build and execute a write-bits request using the client's stored ConnectionTarget.
+    /// `values` are bits to write (each bool is written as a single byte: 0x00 or 0x01). Returns an error if the client has no target set.
+    pub async fn write_bits_for(&mut self, device: &str, address: u32, values: &[bool]) -> Result<(), MelsecError> {
+        let target = self.ensure_target()?;
+        // build request_data: command(2 BE) + subcommand(2 BE) + start_addr(3 LE) + device_code(1) + count(2 LE) + data(bytes)
+        use crate::mc3e::{MC3E_CMD_WRITE_BIT, MC3E_SUBCMD_Q_BIT};
+        let mut req_data: Vec<u8> = Vec::new();
+        req_data.extend_from_slice(&MC3E_CMD_WRITE_BIT.to_be_bytes());
+        req_data.extend_from_slice(&MC3E_SUBCMD_Q_BIT.to_be_bytes());
+        req_data.push((address & 0xFF) as u8);
+        req_data.push(((address >> 8) & 0xFF) as u8);
+        req_data.push(((address >> 16) & 0xFF) as u8);
+        let dev_code = DeviceCode::from_name(device)?;
+        req_data.push(dev_code);
+        let count = values.len() as u16;
+        req_data.extend_from_slice(&count.to_le_bytes());
+        // write bits as single bytes (0x00 or 0x01) to match parser/read implementation
+        for b in values { req_data.push(if *b { 0x01 } else { 0x00 }); }
+
+        let req = Mc3eRequest::new(req_data, target.access_route, target.monitor_timer);
+        // send raw then recv to capture the raw response for debugging/inspection
+        let mut req = req;
+        if req.serial_number.is_none() && req.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+            req.serial_number = Some(self.alloc_serial());
+        }
+        let payload = req.build_payload();
+        let payload_hex = payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
+    println!("[MC SEND RAW] payload: {}", payload_hex);
+        // send
+        self.send_raw(&payload).await?;
+    // receive raw reply and print it (this is the raw MC3E frame)
+        let mut resp = self.recv_raw().await?;
+        let raw_hex = resp.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
+        println!("[MC RECV RAW after write_bits_for] {}", raw_hex);
+
+        // now process the response similarly to fetch_and_extract (no 2-byte length prefix handling)
+        let frame = parse_mc3e_payload(&resp)?;
+        // If we expected an MC4E serial, validate it here as well
+        if let Some(expected) = req.serial_number {
+            if let Some(got) = frame.serial_number {
+                if got != expected { return Err(MelsecError::Protocol(format!("serial mismatch: expected {}, got {}", expected, got))); }
+            } else {
+                return Err(MelsecError::Protocol("response missing MC4E serial".into()));
+            }
+        }
+        // Treat only 0x0000 as success here; parser fixes ensure end_code is read correctly.
+        if let Some(code) = frame.end_code {
+            if code != 0x0000 { return Err(MelsecError::Protocol(format!("PLC returned end code: 0x{:04X}", code))); }
+            return Ok(());
+        }
+        if frame.has_end_code {
+            if frame.data.len() < 2 { return Err(MelsecError::Protocol("response missing end code".into())); }
+            let end_code = u16::from_le_bytes([frame.data[0], frame.data[1]]);
+            if end_code != 0x0000 { return Err(MelsecError::Protocol(format!("PLC returned end code: 0x{:04X}", end_code))); }
+            return Ok(());
+        }
+        Ok(())
+    }
+
     pub async fn connect_with_sled(addr: &str, db_path: &str, timeout_dur: Duration) -> Result<Self, MelsecError> {
         sled_cache::open_sled_db(db_path)?;
         Self::connect_with_timeout(addr, timeout_dur).await
@@ -645,6 +704,37 @@ mod tests {
         // Write two words to address 1000
         let values = vec![0x1122u16, 0x3344u16];
         client.write_words_for("D", 1000u32, &values).await.unwrap();
+
+        server.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn test_write_bits_flow() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut buf = vec![0u8; 1024];
+            let n = socket.read(&mut buf).await.unwrap();
+            buf.truncate(n);
+            assert!(buf.len() >= 13);
+            assert_eq!(buf[0], 0x50);
+            assert_eq!(buf[1], 0x00);
+            // Write command encoded big-endian (0x0114 -> bytes 0x01, 0x14)
+            assert_eq!(buf[11], 0x01);
+            assert_eq!(buf[12], 0x14);
+            // Respond with a minimal MC3E response containing only end code (0x0000).
+            let resp_payload = vec![0x50, 0x00, 0x00, 0xFF, 0xFF, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00];
+            socket.write_all(&resp_payload).await.unwrap();
+        });
+
+        let mut client = MelsecClient::connect(&format!("{}", addr)).await.unwrap();
+        let target = crate::endpoint::ConnectionTarget::direct(format!("{}", addr));
+        client.set_target(target);
+        // Write three bits to address 1000
+        let values = vec![true, false, true];
+        client.write_bits_for("M", 1000u32, &values).await.unwrap();
 
         server.await.unwrap();
     }

@@ -2,6 +2,9 @@
 /target
 **/*.rs.bk
 Cargo.lock
+logs/*
+/logs
+
 
 # VS Code
 .vscode/
