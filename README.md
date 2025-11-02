@@ -23,6 +23,16 @@ cargo build
 cargo run --example simple
 ```
 
+## Release v0.2.0
+
+This repository is now tagged as `v0.2.0`. See `CHANGELOG.md` for details about the changes in this release (protocol constant renames, removal of 2-byte length-prefix handling, bit-packing fixes, and examples updates).
+
+A GitHub Release has been created for this tag. You can install the crate from crates.io when published, or depend on the git tag directly:
+
+```toml
+[dependencies]
+melsec_mc = { git = "https://github.com/tyaro/melsec_com", tag = "v0.2.0" }
+```
 ## Using as a library
 
 This crate can be used from other Rust projects. Two common ways:
