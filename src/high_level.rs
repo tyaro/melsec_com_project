@@ -36,3 +36,22 @@ pub async fn write_bits(addr: &str, device: &str, address: u32, values: &[bool],
     let mut client = MelsecClient::connect_with_target(&to, timeout).await?;
     client.write_bits_for(device, address, values).await
 }
+
+// Variants that operate on an existing, connected `MelsecClient` without
+// creating a new TCP connection. These are useful when the caller already
+// holds a client and wants convenience wrappers that accept device/address.
+pub async fn read_words_with_client(client: &mut MelsecClient, device: &str, address: u32, count: u16) -> Result<Vec<u16>, MelsecError> {
+    client.read_words_for(device, address, count).await
+}
+
+pub async fn read_bits_with_client(client: &mut MelsecClient, device: &str, address: u32, count: u16) -> Result<Vec<bool>, MelsecError> {
+    client.read_bits_for(device, address, count).await
+}
+
+pub async fn write_words_with_client(client: &mut MelsecClient, device: &str, address: u32, values: &[u16]) -> Result<(), MelsecError> {
+    client.write_words_for(device, address, values).await
+}
+
+pub async fn write_bits_with_client(client: &mut MelsecClient, device: &str, address: u32, values: &[bool]) -> Result<(), MelsecError> {
+    client.write_bits_for(device, address, values).await
+}
