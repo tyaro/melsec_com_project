@@ -1,0 +1,5 @@
+[MC SEND RAW] payload hex: 500000FFFF03000C00100001040000000000A80200
+[MC DEBUG] read 15 bytes (elapsed=6ms): D0 00 00 FF FF 03 00 06 00 00 00 00 00 01 00
+[MC RECV] raw (len=13): 00 FF FF 03 00 06 00 00 00 00 00 01 00
+parse ok: subheader=[00, FF], access_route=00 FF FF 03 00, request_data_len=6, data_len=4, has_end_code=true
+end_code (explicit): 0x0000

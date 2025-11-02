@@ -1,0 +1,13 @@
+connecting to 192.168.1.40:4020 (timeout=5s)
+reading D11000..D11001 (2 words)
+[MC SEND RAW] payload (no length): 50 00 00 00 00 00 00 0C 00 00 00 01 04 00 00 F8 2A 00 A8 02 00
+read_words error: timeout
+
+UDP probe to 192.168.1.40:4021
+[MC SEND UDP] payload (no length): 50 00 00 00 00 00 00 0C 00 00 00 01 04 00 00 F8 2A 00 A8 02 00
+no UDP response within 2s
+[MC SEND UDP raw] payload: 50 00 00 00 00 00 00 0C 00 00 00 01 04 00 00 F8 2A 00 A8 02 00
+no UDP raw response within 2s
+
+[MC SEND TCP raw] payload: 50 00 00 00 00 00 00 0C 00 00 00 01 04 00 00 F8 2A 00 A8 02 00
+[MC RECV TCP raw] D0 00 00 00 00 00 00 0B 00 5F C0 01 01 FF 03 00 01 04 00 00

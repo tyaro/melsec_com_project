@@ -1,0 +1,146 @@
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+pub enum DeviceCode {
+    SM = 0x91,
+    SD = 0xA9,
+    X = 0x9C,
+    Y = 0x9D,
+    M = 0x90,
+    L = 0x92,
+    F = 0x93,
+    V = 0x94,
+    B = 0xA0,
+    D = 0xA8,
+    W = 0xB4,
+    TS = 0xC1,
+    TC = 0xC0,
+    TN = 0xC2,
+    LTS = 0x51,
+    LTC = 0x50,
+    LTN = 0x52,
+    STS = 0xC7,
+    STC = 0xC6,
+    STN = 0xC8,
+    LSTS = 0x59,
+    LSTC = 0x58,
+    LSTN = 0x5A,
+    CS = 0xC4,
+    CC = 0xC3,
+    CN = 0xC5,
+    LCS = 0x55,
+    LCC = 0x54,
+    LCN = 0x56,
+    SB = 0xA1,
+    SW = 0xB5,
+    S = 0x98,
+    DX = 0xA2,
+    DY = 0xA3,
+    Z = 0xCC,
+    LZ = 0x62,
+    R = 0xAF,
+    ZR = 0xB0,
+    RD = 0x2C,
+}
+
+static CODE_NAME_PAIRS: &'static [(&'static str, DeviceCode)] = &[
+    ("SM", DeviceCode::SM),
+    ("SD", DeviceCode::SD),
+    ("X", DeviceCode::X),
+    ("Y", DeviceCode::Y),
+    ("M", DeviceCode::M),
+    ("L", DeviceCode::L),
+    ("F", DeviceCode::F),
+    ("V", DeviceCode::V),
+    ("B", DeviceCode::B),
+    ("D", DeviceCode::D),
+    ("W", DeviceCode::W),
+    ("TS", DeviceCode::TS),
+    ("TC", DeviceCode::TC),
+    ("TN", DeviceCode::TN),
+    ("LTS", DeviceCode::LTS),
+    ("LTC", DeviceCode::LTC),
+    ("LTN", DeviceCode::LTN),
+    ("STS", DeviceCode::STS),
+    ("STC", DeviceCode::STC),
+    ("STN", DeviceCode::STN),
+    ("LSTS", DeviceCode::LSTS),
+    ("LSTC", DeviceCode::LSTC),
+    ("LSTN", DeviceCode::LSTN),
+    ("CS", DeviceCode::CS),
+    ("CC", DeviceCode::CC),
+    ("CN", DeviceCode::CN),
+    ("LCS", DeviceCode::LCS),
+    ("LCC", DeviceCode::LCC),
+    ("LCN", DeviceCode::LCN),
+    ("SB", DeviceCode::SB),
+    ("SW", DeviceCode::SW),
+    ("S", DeviceCode::S),
+    ("DX", DeviceCode::DX),
+    ("DY", DeviceCode::DY),
+    ("Z", DeviceCode::Z),
+    ("LZ", DeviceCode::LZ),
+    ("R", DeviceCode::R),
+    ("ZR", DeviceCode::ZR),
+    ("RD", DeviceCode::RD),
+];
+
+static CODE_BY_NAME: once_cell::sync::Lazy<std::collections::HashMap<&'static str, DeviceCode>> = once_cell::sync::Lazy::new(|| {
+    let mut m = std::collections::HashMap::with_capacity(CODE_NAME_PAIRS.len());
+    for (s, code) in CODE_NAME_PAIRS.iter() { m.insert(*s, *code); }
+    m
+});
+
+static NAME_BY_CODE: once_cell::sync::Lazy<std::collections::HashMap<DeviceCode, &'static str>> = once_cell::sync::Lazy::new(|| {
+    let mut m = std::collections::HashMap::with_capacity(CODE_NAME_PAIRS.len());
+    for (s, code) in CODE_NAME_PAIRS.iter() { m.insert(*code, *s); }
+    m
+});
+
+impl DeviceCode {
+    pub fn as_str(&self) -> &'static str { *NAME_BY_CODE.get(self).expect("missing name for DeviceCode") }
+}
+
+impl From<DeviceCode> for u8 { fn from(dc: DeviceCode) -> Self { dc as u8 } }
+
+impl TryFrom<u8> for DeviceCode { type Error = crate::error::MelsecError; fn try_from(v: u8) -> Result<Self, Self::Error> { match v {
+    0x91 => Ok(DeviceCode::SM),
+    0xA9 => Ok(DeviceCode::SD),
+    0x9C => Ok(DeviceCode::X),
+    0x9D => Ok(DeviceCode::Y),
+    0x90 => Ok(DeviceCode::M),
+    0x92 => Ok(DeviceCode::L),
+    0x93 => Ok(DeviceCode::F),
+    0x94 => Ok(DeviceCode::V),
+    0xA0 => Ok(DeviceCode::B),
+    0xA8 => Ok(DeviceCode::D),
+    0xB4 => Ok(DeviceCode::W),
+    0xC1 => Ok(DeviceCode::TS),
+    0xC0 => Ok(DeviceCode::TC),
+    0xC2 => Ok(DeviceCode::TN),
+    0x51 => Ok(DeviceCode::LTS),
+    0x50 => Ok(DeviceCode::LTC),
+    0x52 => Ok(DeviceCode::LTN),
+    0xC7 => Ok(DeviceCode::STS),
+    0xC6 => Ok(DeviceCode::STC),
+    0xC8 => Ok(DeviceCode::STN),
+    0x59 => Ok(DeviceCode::LSTS),
+    0x58 => Ok(DeviceCode::LSTC),
+    0x5A => Ok(DeviceCode::LSTN),
+    0xC4 => Ok(DeviceCode::CS),
+    0xC3 => Ok(DeviceCode::CC),
+    0xC5 => Ok(DeviceCode::CN),
+    0x55 => Ok(DeviceCode::LCS),
+    0x54 => Ok(DeviceCode::LCC),
+    0x56 => Ok(DeviceCode::LCN),
+    0xA1 => Ok(DeviceCode::SB),
+    0xB5 => Ok(DeviceCode::SW),
+    0x98 => Ok(DeviceCode::S),
+    0xA2 => Ok(DeviceCode::DX),
+    0xA3 => Ok(DeviceCode::DY),
+    0xCC => Ok(DeviceCode::Z),
+    0x62 => Ok(DeviceCode::LZ),
+    0xAF => Ok(DeviceCode::R),
+    0xB0 => Ok(DeviceCode::ZR),
+    0x2C => Ok(DeviceCode::RD),
+    other => Err(crate::error::MelsecError::Protocol(format!("unknown device code: 0x{:02X}", other))),
+    } } }

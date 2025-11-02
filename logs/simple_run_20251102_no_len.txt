@@ -1,0 +1,17 @@
+Command: cargo run --example simple
+
+connecting to 192.168.1.40:4020 (timeout=5s)
+reading D11000..D11001 (2 words)
+[MC SEND] payload: 50 00 01 04 00 00 F8 2A 00 A8 02 00
+[MC SEND] frame:   0C 00 50 00 01 04 00 00 F8 2A 00 A8 02 00
+[MC DEBUG] read 2 bytes (elapsed=3ms): 8C 50
+read_words error: protocol error: failed to parse frame (acc_len=2): 8C 50
+
+UDP probe to 192.168.1.40:4021
+[MC SEND UDP] payload (no length): 50 00 00 00 00 00 00 0C 00 00 00 01 04 00 00 F8 2A 00 A8 02 00
+no UDP response within 2s
+[MC SEND UDP raw] payload: 50 00 00 00 00 00 00 0C 00 00 00 01 04 00 00 F8 2A 00 A8 02 00
+no UDP raw response within 2s
+
+[MC SEND TCP raw] payload: 50 00 00 00 00 00 00 0C 00 00 00 01 04 00 00 F8 2A 00 A8 02 00
+no TCP raw response within 2s

@@ -1,0 +1,8 @@
+Command: cargo run --example use_stream_parser -- 192.168.1.40:4020 "50 00 00 FF FF 03 00 0C 00 0A 00 01 04 00 00 00 00 00 A8 01 00"
+
+[USE STREAM] sending raw payload: 50 00 00 FF FF 03 00 0C 00 0A 00 01 04 00 00 00 00 00 A8 01 00
+sent payload, now creating StreamParser and waiting for frame...
+[STREAM PARSER DEBUG] read 13 bytes: D0 00 00 FF FF 03 00 04 00 00 00 00 00
+parser error: Protocol("stream parser timeout or incomplete frame (acc_len=13)")
+
+Note: Build emitted a warning about unused helper methods in src/client.rs (read_available, read_exact_timeout).
