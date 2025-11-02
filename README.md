@@ -78,6 +78,71 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+### Using an existing client for multiple operations
+
+If your program performs several reads/writes in a row, create a single
+`MelsecClient` and reuse it. This avoids reconnect overhead and lets you
+reuse a `ConnectionTarget`.
+
+```rust
+use melsec_mc::{MelsecClient, ConnectionTarget, read_bits_with_client, write_words_with_client};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let target = ConnectionTarget::direct("192.168.1.40:4020".to_string());
+	let mut client = MelsecClient::connect_with_target(&target, std::time::Duration::from_secs(5)).await?;
+	client.set_target(target);
+
+	// Multiple operations using the same client
+	let bits = read_bits_with_client(&mut client, "M", 10, 3).await?;
+	println!("bits: {:?}", bits);
+
+	let values = vec![0x1122u16, 0x3344u16];
+	write_words_with_client(&mut client, "D", 1000, &values).await?;
+
+	Ok(())
+}
+```
+
+### Using an existing MelsecClient (recommended for multiple operations)
+
+If your program performs several operations in a row, create a single `MelsecClient`, set a `ConnectionTarget`, and reuse it for multiple reads/writes. This avoids reconnect overhead and keeps session-related behavior (MC4E serials, monitor timer) consistent.
+
+```rust
+use melsec_mc::{MelsecClient, ConnectionTarget};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let mut client = MelsecClient::connect_with_timeout("192.168.1.40:4020", std::time::Duration::from_secs(5)).await?;
+	let target = ConnectionTarget::direct("192.168.1.40:4020".to_string());
+	client.set_target(target);
+
+	// reuse the same client for multiple operations
+	let bits = client.read_bits_for("M", 10, 3).await?;
+	println!("bits: {:?}", bits);
+
+	let words = client.read_words_for("D", 100, 2).await?;
+	println!("words: {:?}", words);
+
+	Ok(())
+}
+```
+
+### One-shot helpers
+
+For quick scripts or one-off commands there are high-level helpers that open a connection, run a single operation, and close it. These are available as functions re-exported from the crate and are useful for CLI-like usage.
+
+```rust
+use melsec_mc::high_level;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let bits = high_level::read_bits("192.168.1.40:4020", "M", 10, 3, Some(5)).await?;
+	println!("bits: {:?}", bits);
+	Ok(())
+}
+```
+
 ## MC4E（拡張）に関する注意
 
 本ライブラリは MC4E 形式（サブヘッダ 0x54 / 0xD4）の基本的な扱いを追加しています。MC4E では
