@@ -1,12 +1,12 @@
+// High-level convenience helpers
+//
+// This module exposes two flavors of helpers:
+// - one-shot helpers that open a TCP connection, perform a single operation and close it;
+// - helpers that accept an existing `&mut MelsecClient` so callers that reuse a client
+//   across multiple operations don't need to reconnect each time.
+
 use std::time::Duration;
 use crate::{MelsecClient, MelsecError, ConnectionTarget};
-
-//! High-level convenience helpers
-//!
-//! This module exposes two flavors of helpers:
-//! - one-shot helpers that open a TCP connection, perform a single operation and close it;
-//! - helpers that accept an existing `&mut MelsecClient` so callers that reuse a client
-//!   across multiple operations don't need to reconnect each time.
 
 /// Read words (u16) from `addr` ("host:port").
 ///
