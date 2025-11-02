@@ -9,51 +9,51 @@
 
 注: 高レベルな MC プロトコルのエンコード/デコード（バッチ読書き等）は今後の作業です。
 
-## Quick start
+## クイックスタート
 
-1. Build:
+1. ビルド:
 
 ```powershell
 cargo build
 ```
 
-2. Run example (adjust PLC IP/port and packet bytes):
+2. サンプルを実行（PLC の IP/ポートやバイト列を適宜変更してください）:
 
 ```powershell
 cargo run --example simple
 ```
 
-## Release v0.2.0
+## リリース v0.2.0
 
-This repository is now tagged as `v0.2.0`. See `CHANGELOG.md` for details about the changes in this release (protocol constant renames, removal of 2-byte length-prefix handling, bit-packing fixes, and examples updates).
+このリポジトリは `v0.2.0` タグが付与されています。変更の詳細は `CHANGELOG.md` を参照してください（プロトコル定数名の整理、2 バイト長プレフィックス処理の削除、ビットパッキングの修正、サンプルの更新など）。
 
-A GitHub Release has been created for this tag. You can install the crate from crates.io when published, or depend on the git tag directly:
+GitHub Release を作成済みです。crates.io に公開されたら通常の依存指定で使えますが、公開前でもタグを指定して git 経由で利用できます:
 
 ```toml
 [dependencies]
 melsec_mc = { git = "https://github.com/tyaro/melsec_com", tag = "v0.2.0" }
 ```
-## Using as a library
+## ライブラリとして使う
 
-This crate can be used from other Rust projects. Two common ways:
+このクレートは他の Rust プロジェクトから利用できます。主な使い方は 2 通りです。
 
-- From crates.io (when published):
+- crates.io から（公開後）:
 
-Add to your `Cargo.toml`:
+`Cargo.toml` に追加します:
 
 ```toml
 [dependencies]
 melsec_mc = "0.2.0"
 ```
 
-- From the Git repository (useful during development):
+- Git リポジトリから（開発中に便利）:
 
 ```toml
 [dependencies]
 melsec_mc = { git = "https://github.com/tyaro/melsec_com", tag = "v0.2.0" }
 ```
 
-Basic usage example (async, Tokio runtime):
+基本的な使用例（async, Tokio ランタイム）:
 
 ```rust
 use melsec_mc::{MelsecClient, ConnectionTarget};
@@ -128,9 +128,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-### One-shot helpers
+### ワンショットヘルパー
 
-For quick scripts or one-off commands there are high-level helpers that open a connection, run a single operation, and close it. These are available as functions re-exported from the crate and are useful for CLI-like usage.
+短いスクリプトや一度だけ実行するコマンド向けに、接続を開いて単一の操作を実行し、接続を閉じるワンショットのヘルパー関数を提供しています。これらはクレートから再エクスポートされており、CLI 的な用途に便利です。
 
 ```rust
 use melsec_mc::high_level;
@@ -145,17 +145,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## MC4E（拡張）に関する注意
 
-本ライブラリは MC4E 形式（サブヘッダ 0x54 / 0xD4）の基本的な扱いを追加しています。MC4E では
-リクエストと応答を一致させるために 2 バイトのシリアルフィールドが含まれます。
+本ライブラリは MC4E 形式（サブヘッダ 0x54 / 0xD4）を基本的にサポートしています。MC4E ではリクエストと応答を対応付けるために 2 バイトのシリアルフィールドが含まれます。
 
-- シリアルの自動付与: 送信する MC4E 要求のシリアルが 0（未設定）の場合、トランスポート層が自動的に新しい u16 シリアルを割り当てて
-	ペイロード内の該当バイトを書き換えてから送信します。これにより、サンプル等でシリアルを書き忘れても自動的に付与されます。
-- TCP と UDP の違い: 多くの PLC は TCP 上で 2 バイト長プレフィックス無しの MC フレームを受け付けます。ライブラリとサンプルは
-	デフォルトで長さプレフィックス無しの生ペイロードを送信します（2 バイト長プレフィックスは使いません）。
+- シリアルの自動付与: 送信する MC4E 要求のシリアルが 0（未設定）であれば、トランスポート層が自動で新しい u16 シリアルを割り当て、ペイロード内の該当バイトを書き換えて送信します。これによりサンプルでシリアルを書き忘れても問題になりません。
+- TCP と UDP の違い: 多くの PLC は TCP 上で 2 バイト長プレフィックス無しの MC フレームを受け付けます。本ライブラリとサンプルはデフォルトで長さプレフィックス無しの生ペイロードを送信します（2 バイト長プレフィックスは使用しません）。
 
 ## read_4e サンプル
 
-`examples/read_4e.rs` は MC4E の読み取りを試すための便利なサンプルです。使い方の例:
+`examples/read_4e.rs` は MC4E の読み取りを試すためのサンプルです。使い方例:
 
 ```powershell
 # 単発読み出し（シリアルを指定する例）
@@ -174,32 +171,31 @@ cargo run --example read_4e -- tcp 192.168.1.140 10 1 0 seq:5
 cargo run --example read_4e -- tcp 192.168.1.140 10 1 0 parallel:8
 ```
 
-サンプルは送信したペイロードと解析結果を表示します。MC4E ではライブラリが応答のシリアルを照合します（ペイロード内のシリアル
-または自動割当されたシリアルを用います）。
+サンプルは送信したペイロードと解析結果を表示します。MC4E ではライブラリが応答のシリアルを照合します（ペイロード内のシリアルまたは自動割当されたシリアルを使用します）。
 
-## sled DB and watcher
+## sled DB およびウォッチャー
 
-You can optionally use an embedded sled DB to override device-code mappings at runtime.
+ランタイムでデバイスコードマッピングを上書きしたい場合、組み込みの `sled` DB をオプションで使用できます。
 
-- Open the DB from your program:
+- プログラムから DB を開く例:
 
 ```rust
-// open DB file (once)
+// DB ファイルを一度開く
 melsec_mc::sled_cache::open_sled_db("C:\\path\\to\\kv.db")?;
 ```
 
-- Start a background watcher (async) that refreshes the in-memory cache every N seconds and returns a handle you can stop:
+- 非同期のバックグラウンドウォッチャーを起動し、N 秒ごとにインメモリキャッシュを更新することができます。停止用ハンドルを返します:
 
 ```rust
-// within an async context
+// async コンテキスト内
 let client = melsec_mc::MelsecClient::connect("192.168.1.40:4020").await?;
-let watcher = client.start_sled_watcher(5).await?; // refresh every 5s
+let watcher = client.start_sled_watcher(5).await?; // 5 秒ごとに更新
 
-// later, to stop watcher gracefully
+// 後でウォッチャーを停止する
 watcher.stop().await?;
 ```
 
-## Next steps
-- Implement MC Protocol framing helpers (subheader, command code, device code encoding)
-- Add unit tests and integration tests with a PLC or simulator
-- Add more high-level APIs: read_bits/read_words/write_bits/write_words
+## 今後の作業
+- MC プロトコルのフレーム作成ヘルパー（サブヘッダ、コマンドコード、デバイスコードのエンコード）を実装する
+- PLC やシミュレータを使ったユニットテスト／統合テストを追加する
+- より高レベルな API（read_bits/read_words/write_bits/write_words）を追加する
