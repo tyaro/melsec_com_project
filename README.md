@@ -23,6 +23,51 @@ cargo build
 cargo run --example simple
 ```
 
+## Using as a library
+
+This crate can be used from other Rust projects. Two common ways:
+
+- From crates.io (when published):
+
+Add to your `Cargo.toml`:
+
+```toml
+[dependencies]
+melsec_mc = "0.2.0"
+```
+
+- From the Git repository (useful during development):
+
+```toml
+[dependencies]
+melsec_mc = { git = "https://github.com/tyaro/melsec_com", tag = "v0.2.0" }
+```
+
+Basic usage example (async, Tokio runtime):
+
+```rust
+use melsec_mc::{MelsecClient, ConnectionTarget};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+	// Connect to PLC at 192.168.1.40:4020
+	let mut client = MelsecClient::connect_with_timeout("192.168.1.40:4020", std::time::Duration::from_secs(5)).await?;
+	// Optional: set a ConnectionTarget (access route / monitor timer) for convenience helpers
+	let target = ConnectionTarget::direct("192.168.1.40:4020".to_string());
+	client.set_target(target);
+
+	// Read 3 bits from M10
+	let bits = client.read_bits_for("M", 10, 3).await?;
+	println!("bits: {:?}", bits);
+
+	// Read 2 words from D100
+	let words = client.read_words_for("D", 100, 2).await?;
+	println!("words: {:?}", words);
+
+	Ok(())
+}
+```
+
 ## MC4E（拡張）に関する注意
 
 本ライブラリは MC4E 形式（サブヘッダ 0x54 / 0xD4）の基本的な扱いを追加しています。MC4E では
