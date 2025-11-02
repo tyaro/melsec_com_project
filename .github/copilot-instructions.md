@@ -5,11 +5,11 @@
 要点（すぐ参照すると便利な箇所）
 - 高レベル公開型: `MelsecClient` (`src/transport.rs`, re-exported in `src/lib.rs`) — ソケット送受信、フレーム化、簡易リクエスト実行を持つ中心コンポーネント。
 - リクエスト構築: `Mc3eRequest` と `Mc3eRequestBuilder` (`src/request.rs`) — サブヘッダ、アクセス経路、監視タイマ、要求データを組み立てる。使い方の一例: `Mc3eRequest::for_read_words_with_target(&target, "D", 0, 10)`。
-- 応答解析: `parse_mc3e_payload` (`src/parser.rs`) はペイロード（先頭の2バイト長を除く）を解析し `Mc3Response` を返す。`end_code` / `has_end_code` の扱いに注意。
+- 応答解析: `parse_mc3e_payload` (`src/parser.rs`) は生の MC3E/MC4E ペイロードを解析し `Mc3Response` を返す。`end_code` / `has_end_code` の扱いに注意。
 - デバイス情報: `src/device.rs` はビルド時生成ファイル (`src/device_code_gen.rs`, `src/devices_gen.rs`) を `include!` して使う。これらは `build.rs` によって生成される（`cargo build` が自動で実行）。
 
 重要な作法／プロジェクト固有の注意点
-- フレーム長プレフィックス: 多くの内部 API は「2バイトの長さプレフィックスなし」のペイロードを扱う。送信時に明示的に長さ付与が必要なら `MelsecClient::build_mc_frame(payload)` を使う。
+- フレーム長プレフィックス: 本ライブラリはデフォルトで 2 バイト長プレフィックスを使用せず、生の MC3E/MC4E ペイロードを扱います。送信も生ペイロードを送る想定です。
 - 送受信 API:
   - 低レベル送信/受信: `send_raw` / `recv_raw`（`src/transport.rs`）
   - 高レベル交換: `fetch_and_extract` は受信後に長さプレフィックス除去と `parse_mc3e_payload` を実行し、エンドコードの検査を行う。
@@ -30,7 +30,7 @@
 - `sled` を使う変更は `sled_cache.rs` を確認。ランタイムでの差し替え（override）動作があるため、既存の `DeviceCode::from_str` の挙動を壊さないこと。
 
 参考ファイル（具体例）
-- フレーム作成 / 送信: `src/transport.rs`（`build_mc_frame`, `send_raw`, `read_words`, `fetch_and_extract`）
+- フレーム作成 / 送信: `src/transport.rs`（`send_raw`, `read_words`, `fetch_and_extract`）
 - リクエスト組立: `src/request.rs`（`Mc3eRequestBuilder` の `start_address` は 3 バイト little-endian を生成する）
 - 解析ロジック: `src/parser.rs`（複数フォーマットを判定して `Mc3Response` を返す）
 - 接続ターゲット: `src/endpoint.rs`（`direct`, `local`, `from_parts` の使い分け）

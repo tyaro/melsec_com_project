@@ -61,24 +61,7 @@ async fn main() {
             buf.truncate(n);
             let hex = buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
             println!("[MC RECV UDP] from {}: {} (len={})", src, hex, n);
-            // If response contains 2-byte length prefix, strip it
-            if n >= 2 {
-                let maybe_len = u16::from_le_bytes([buf[0], buf[1]]) as usize;
-                if maybe_len + 2 == n {
-                    let payload = buf[2..].to_vec();
-                    let payload_hex = payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
-                    println!("[MC RECV UDP] payload (len={}): {}", payload.len(), payload_hex);
-                    match parse_mc3e_payload(&payload) {
-                        Ok(p) => {
-                            let ar_hex = p.access_route.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
-                            println!("parse ok: subheader={:02X?}, access_route={}, request_data_len={}, end_code={:?}, data_len={}", p.subheader, ar_hex, p.request_data_len, p.end_code, p.data.len());
-                        }
-                        Err(e) => println!("parse error: {:?}", e),
-                    }
-                    return;
-                }
-            }
-            // otherwise attempt parse on raw buffer
+            // Attempt parse on raw buffer
             match parse_mc3e_payload(&buf) {
                 Ok(p) => {
                     let ar_hex = p.access_route.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");

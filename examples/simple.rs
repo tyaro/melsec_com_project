@@ -78,7 +78,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // access route: 5 bytes (use zeros for direct connection)
    let access_route: [u8;5] = [0x00, 0xFF, 0xFF, 0x03, 0x00];
 
-    // assemble payload (without 2-byte frame length)
+    // assemble payload
     let mut full_payload: Vec<u8> = Vec::new();
     // subheader for request
     full_payload.extend_from_slice(&[0x50, 0x00]);
@@ -91,8 +91,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // request data
     full_payload.extend_from_slice(&request_data);
 
-    // send raw MC3E request (no 2-byte length prefix). Some devices expect subheader+body only.
-    println!("[MC SEND UDP] payload (no length): {}", full_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
+    // send raw MC3E request (some devices expect subheader+body only)
+    println!("[MC SEND UDP] payload: {}", full_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
     let _ = udp_socket.send_to(&full_payload, "192.168.1.40:4021").await;
     // wait up to 2s for a UDP response
     match tokio::time::timeout(std::time::Duration::from_secs(2), async {
@@ -122,8 +122,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         _ => println!("no UDP response within 2s"),
     }
 
-    // Also try UDP send without 2-byte length (just subheader+body)
-    // Also send raw (no 2-byte frame length) version of full_payload over UDP
+    // Also try UDP send (just subheader+body)
+    // Also send raw version of full_payload over UDP
     println!("[MC SEND UDP raw] payload: {}", full_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
     let _ = udp_socket.send_to(&full_payload, "192.168.1.40:4021").await;
     match tokio::time::timeout(std::time::Duration::from_secs(2), async {
@@ -138,7 +138,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         _ => println!("no UDP raw response within 2s"),
     }
 
-    // Try sending the raw MC payload over the existing TCP connection WITHOUT the 2-byte length.
+    // Try sending the raw MC payload over the existing TCP connection.
     // Some modules expect just the MC subheader+body on the TCP stream.
     println!("\n[MC SEND TCP raw] payload: {}", full_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
     if let Err(e) = client.send_raw(&full_payload).await {

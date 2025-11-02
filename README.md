@@ -1,13 +1,13 @@
 # melsec_mc
 
-Rust library skeleton for communicating with Mitsubishi PLCs over Ethernet (MC Protocol).
+三菱電機 PLC と Ethernet（MC プロトコル）でやり取りするための Rust ライブラリ（スケルトン）です。
 
-This repository currently provides:
-- Async TCP transport (Tokio) and a small client wrapper
-- Error types
-- An example that shows how to connect and perform raw exchange
+現在このリポジトリが提供するもの:
+- 非同期 TCP トランスポート（Tokio ベース）と簡易クライアントラッパー
+- エラー型定義
+- 生のフレーム送受信を行うサンプル
 
-Note: High-level MC protocol frame encoding/decoding (batch-read, batch-write, etc.) is TODO.
+注: 高レベルな MC プロトコルのエンコード/デコード（バッチ読書き等）は今後の作業です。
 
 ## Quick start
 
@@ -22,6 +22,40 @@ cargo build
 ```powershell
 cargo run --example simple
 ```
+
+## MC4E（拡張）に関する注意
+
+本ライブラリは MC4E 形式（サブヘッダ 0x54 / 0xD4）の基本的な扱いを追加しています。MC4E では
+リクエストと応答を一致させるために 2 バイトのシリアルフィールドが含まれます。
+
+- シリアルの自動付与: 送信する MC4E 要求のシリアルが 0（未設定）の場合、トランスポート層が自動的に新しい u16 シリアルを割り当てて
+	ペイロード内の該当バイトを書き換えてから送信します。これにより、サンプル等でシリアルを書き忘れても自動的に付与されます。
+- TCP と UDP の違い: 多くの PLC は TCP 上で 2 バイト長プレフィックス無しの MC フレームを受け付けます。ライブラリとサンプルは
+	デフォルトで長さプレフィックス無しの生ペイロードを送信します（2 バイト長プレフィックスは使いません）。
+
+## read_4e サンプル
+
+`examples/read_4e.rs` は MC4E の読み取りを試すための便利なサンプルです。使い方の例:
+
+```powershell
+# 単発読み出し（シリアルを指定する例）
+cargo run --example read_4e -- tcp 192.168.1.140 10 1 1
+
+# TCP 送信で 2 バイト長プレフィックスを付ける場合
+cargo run --example read_4e -- tcp 192.168.1.140 10 1 1
+
+# UDP で読み出す場合
+cargo run --example read_4e -- udp 192.168.1.140 10 1 1
+
+# 連続（順次）読み出し: アドレス 10 から 5 回の順次読み出し
+cargo run --example read_4e -- tcp 192.168.1.140 10 1 0 seq:5
+
+# 並列読み出し: 8 個の並列 MC4E リクエストを実行
+cargo run --example read_4e -- tcp 192.168.1.140 10 1 0 parallel:8
+```
+
+サンプルは送信したペイロードと解析結果を表示します。MC4E ではライブラリが応答のシリアルを照合します（ペイロード内のシリアル
+または自動割当されたシリアルを用います）。
 
 ## sled DB and watcher
 

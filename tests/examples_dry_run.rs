@@ -39,8 +39,25 @@ fn parse_error_cases() {
 }
 
 #[test]
+fn parse_mc4e_like_payload() {
+    // Craft a payload beginning with 0x54 (MC4E). Format per spec: 54 00 | serial(2) | 00 00 | access_route(5) | data_len(2) | end_code(2) | data...
+    let payload: Vec<u8> = vec![
+        0x54, 0x00, // subheader
+        0x34, 0x12, // serial (0x1234 little-endian)
+        0x00, 0x00, // fixed
+        0x00, 0x00, 0x00, 0x00, 0x00, // access_route (5)
+        0x04, 0x00, // data_len (4)
+        0x00, 0x00, // end_code
+        0x01, 0x02, // data bytes
+    ];
+    let r = parse_mc3e_payload(&payload).expect("parse MC4E payload");
+    assert_eq!(r.subheader, [0x54, 0x00]);
+    assert_eq!(r.serial_number, Some(0x1234));
+}
+
+#[test]
 fn send_parse_bytes_dry() {
-    // payload from examples/send_parse_bytes.rs (without 2-byte len prefix)
+    // payload from examples/send_parse_bytes.rs (raw payload)
     let payload: Vec<u8> = vec![
         0x50, 0x00, 0x00, 0xFF, 0xFF, 0x03, 0x00, 0x0C, 0x00, 0x10, 0x00,
         0x01, 0x04, 0x00, 0x00, 0x64, 0x00, 0x00, 0x90, 0x02, 0x00,

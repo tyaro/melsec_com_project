@@ -8,15 +8,31 @@ pub struct Mc3eRequest {
     pub access_route: [u8; 5],
     pub monitor_timer: u16,
     pub request_data: Vec<u8>,
+    pub serial_number: Option<u16>,
 }
 
 impl Mc3eRequest {
     pub fn new(request_data: Vec<u8>, access_route: [u8;5], monitor_timer: u16) -> Self {
-        Self { subheader: MC3E_SUBHEADER_REQUEST, access_route, monitor_timer, request_data }
+        Self { subheader: MC3E_SUBHEADER_REQUEST, access_route, monitor_timer, request_data, serial_number: None }
     }
 
-    /// Build payload WITHOUT 2-byte frame length (subheader + body)
+    /// Build payload (subheader + body)
     pub fn build_payload(&self) -> Vec<u8> {
+        // If subheader indicates MC4E and a serial_number is present, build MC4E-style header
+        if self.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+            let serial = self.serial_number.unwrap_or(0);
+            let req_len = (2usize + self.request_data.len()) as u16; // monitor_timer + request_data
+            let mut payload = Vec::with_capacity(2 + 2 + 2 + 5 + 2 + 2 + self.request_data.len());
+            payload.extend_from_slice(&self.subheader); // 2
+            payload.extend_from_slice(&serial.to_le_bytes()); // 2
+            payload.extend_from_slice(&[0x00u8, 0x00u8]); // fixed
+            payload.extend_from_slice(&self.access_route); // 5
+            payload.extend_from_slice(&req_len.to_le_bytes()); // 2
+            payload.extend_from_slice(&self.monitor_timer.to_le_bytes()); // 2
+            payload.extend_from_slice(&self.request_data);
+            return payload;
+        }
+
         let req_len = (2usize + self.request_data.len()) as u16; // monitor_timer + request_data
         let mut payload = Vec::with_capacity(2 + 5 + 2 + 2 + self.request_data.len());
         payload.extend_from_slice(&self.subheader);
@@ -93,11 +109,12 @@ pub struct Mc3eRequestBuilder {
     monitor_timer: u16,
     request_data: Vec<u8>,
     subheader: [u8;2],
+    serial_number: Option<u16>,
 }
 
 impl Mc3eRequestBuilder {
     pub fn new() -> Self {
-        Self { access_route: MC3E_ACCESS_PATH_DEFAULT, monitor_timer: 0, request_data: Vec::new(), subheader: MC3E_SUBHEADER_REQUEST }
+        Self { access_route: MC3E_ACCESS_PATH_DEFAULT, monitor_timer: 0, request_data: Vec::new(), subheader: MC3E_SUBHEADER_REQUEST, serial_number: None }
     }
 
     pub fn access_route(mut self, ar: [u8;5]) -> Self { self.access_route = ar; self }
@@ -112,6 +129,10 @@ impl Mc3eRequestBuilder {
         self.subheader = target.subheader;
         self
     }
+
+    /// Set a serial number to include in MC4E/extended request frames. If set, callers should
+    /// also set `subheader([0x54,0x00])` to produce an MC4E-style frame.
+    pub fn serial_number(mut self, s: u16) -> Self { self.serial_number = Some(s); self }
 
     /// Set the access_route using components: station(1B), network(1B), unit_io(2B little-endian), unit_station(1B)
     pub fn access_route_parts(mut self, station: u8, network: u8, unit_io: u16, unit_station: u8) -> Self {
@@ -148,6 +169,10 @@ impl Mc3eRequestBuilder {
 
     /// Finalize into `Mc3eRequest`.
     pub fn build(self) -> Mc3eRequest {
-        Mc3eRequest { subheader: self.subheader, access_route: self.access_route, monitor_timer: self.monitor_timer, request_data: self.request_data }
+        // If a serial number was provided but caller left subheader as MC3E default,
+        // assume they intended an MC4E-style frame and upgrade the subheader.
+        let mut sub = self.subheader;
+        if self.serial_number.is_some() && sub == crate::mc3e::MC3E_SUBHEADER_REQUEST { sub = crate::mc3e::MC4E_SUBHEADER_REQUEST; }
+        Mc3eRequest { subheader: sub, access_route: self.access_route, monitor_timer: self.monitor_timer, request_data: self.request_data, serial_number: self.serial_number }
     }
 }

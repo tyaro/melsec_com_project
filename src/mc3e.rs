@@ -104,6 +104,10 @@
 pub const MC3E_HEADER_SIZE: usize = 11; // ヘッダサイズ
 pub const MC3E_SUBHEADER_REQUEST: [u8; 2] = [0x50, 0x00]; // 要求サブヘッダ
 pub const MC3E_SUBHEADER_RESPONSE: [u8; 2] = [0xD0, 0x00]; // 応答サブヘッダ
+// MC4E support: subheader for request frames that include a serial number
+pub const MC4E_HEADER_SIZE: usize = 15;
+pub const MC4E_SUBHEADER_REQUEST: [u8; 2] = [0x54, 0x00];
+pub const MC4E_SUBHEADER_RESPONSE: [u8; 2] = [0xD4, 0x00]; // 応答サブヘッダ
 // アクセス経路デフォルト値
 pub const MC3E_ACCESS_PATH_DEFAULT: [u8; 5] = [0x00, 0xFF, 0xFF, 0x03, 0x00]; // ネットワーク番号0x00、PC番号0xFF、IO番号0x03FF、局番号0x00
 // MC3Eコマンド定義 (値は protocol spec の 2-byte field; builder uses little-endian encoding)

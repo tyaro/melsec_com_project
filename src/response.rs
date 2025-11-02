@@ -12,6 +12,8 @@ pub struct Mc3Response {
     pub data: Vec<u8>,
     pub end_code: Option<u16>,
     pub has_end_code: bool,
+    /// Optional serial number for MC4E frames (present when parser detects MC4E layout).
+    pub serial_number: Option<u16>,
 }
 
 // Backwards compatibility: some code referenced `Mc3eFrame` previously.

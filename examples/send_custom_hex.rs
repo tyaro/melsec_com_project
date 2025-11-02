@@ -25,7 +25,7 @@ fn hex_to_bytes(s: &str) -> Vec<u8> {
 #[tokio::main]
 async fn main() {
     let addr = env::args().nth(1).unwrap_or_else(|| "192.168.1.40:4020".to_string());
-    // hex string provided by user (no length prefix)
+    // hex string provided by user (raw payload)
     let hex = env::args().nth(2).unwrap_or_else(|| "500000ffff03000c000a0001040000000000a80100".to_string());
 
     let payload = hex_to_bytes(&hex);
