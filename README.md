@@ -1,6 +1,6 @@
 # melsec_mc
 
-三菱電機 PLC と Ethernet（MC プロトコル）でやり取りするための Rust ライブラリ（スケルトン）です。
+三菱電機の PLC と MC プロトコル（Ethernet）で通信するための Rust 製ライブラリです。
 
 現在このリポジトリが提供するもの:
 - 非同期 TCP トランスポート（Tokio ベース）と簡易クライアントラッパー
@@ -78,31 +78,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-### Using an existing client for multiple operations
 
-If your program performs several reads/writes in a row, create a single
-`MelsecClient` and reuse it. This avoids reconnect overhead and lets you
-reuse a `ConnectionTarget`.
-
-```rust
-use melsec_mc::{MelsecClient, ConnectionTarget, read_bits_with_client, write_words_with_client};
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-	let target = ConnectionTarget::direct("192.168.1.40:4020".to_string());
-	let mut client = MelsecClient::connect_with_target(&target, std::time::Duration::from_secs(5)).await?;
-	client.set_target(target);
-
-	// Multiple operations using the same client
-	let bits = read_bits_with_client(&mut client, "M", 10, 3).await?;
-	println!("bits: {:?}", bits);
-
-	let values = vec![0x1122u16, 0x3344u16];
-	write_words_with_client(&mut client, "D", 1000, &values).await?;
-
-	Ok(())
-}
-```
 
 ### Using an existing MelsecClient (recommended for multiple operations)
 
