@@ -1,4 +1,0 @@
-[MC SEND RAW] payload hex: 500000FFFF03000C00100001040000000000A80200
-[MC DEBUG] read 15 bytes (elapsed=10ms): D0 00 00 FF FF 03 00 06 00 00 00 00 00 01 00
-[MC RECV] raw (len=13): 00 FF FF 03 00 06 00 00 00 00 00 01 00
-parse error: Protocol("MC3E invalid data_len (must be >=2): 0")
