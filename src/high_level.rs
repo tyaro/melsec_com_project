@@ -1,17 +1,16 @@
-// High-level convenience helpers
+// 高レベルの便宜的ヘルパー
 //
-// This module exposes two flavors of helpers:
-// - one-shot helpers that open a TCP connection, perform a single operation and close it;
-// - helpers that accept an existing `&mut MelsecClient` so callers that reuse a client
-//   across multiple operations don't need to reconnect each time.
+// 本モジュールは次の 2 種類のヘルパーを提供します:
+// - ワンショット型: 指定したアドレスに接続して単一操作を実行し接続を閉じる。簡易スクリプト向け。
+// - クライアント利用型: 既存の `&mut MelsecClient` を受け取り、再接続せずに複数の操作を行う。長時間運用や連続操作向け。
 
 use std::time::Duration;
 use crate::{MelsecClient, MelsecError, ConnectionTarget};
 
-/// Read words (u16) from `addr` ("host:port").
+
+/// 指定ホスト（`addr` = "host:port"）からワード（u16）を読み取ります。
 ///
-/// This helper opens a short-lived connection to `addr`, performs the read and
-/// returns the resulting vector of words.
+/// この関数は短命の接続を張って読み取りを行い、結果のワード配列を返します（ワンショット型）。
 pub async fn read_words(addr: &str, device: &str, address: u32, count: u16, timeout_secs: Option<u64>) -> Result<Vec<u16>, MelsecError> {
     let to = ConnectionTarget::direct(addr.to_string());
     let timeout = Duration::from_secs(timeout_secs.unwrap_or(5));
@@ -19,9 +18,9 @@ pub async fn read_words(addr: &str, device: &str, address: u32, count: u16, time
     client.read_words_for(device, address, count).await
 }
 
-/// Read bits (bool) from `addr` ("host:port").
+/// 指定ホスト（`addr` = "host:port"）からビット（bool）を読み取ります。
 ///
-/// Opens a short-lived connection, performs the bit read and returns the bool vector.
+/// 短命の接続を開いてビット読み取りを行い、結果の bool ベクタを返します（ワンショット型）。
 pub async fn read_bits(addr: &str, device: &str, address: u32, count: u16, timeout_secs: Option<u64>) -> Result<Vec<bool>, MelsecError> {
     let to = ConnectionTarget::direct(addr.to_string());
     let timeout = Duration::from_secs(timeout_secs.unwrap_or(5));
@@ -29,9 +28,9 @@ pub async fn read_bits(addr: &str, device: &str, address: u32, count: u16, timeo
     client.read_bits_for(device, address, count).await
 }
 
-/// Write words (u16) to `addr` ("host:port").
+/// 指定ホスト（`addr` = "host:port"）へワード（u16）を書き込みます。
 ///
-/// Opens a short-lived connection and writes the provided words.
+/// 短命の接続を開いて指定されたワード列を書き込みます（ワンショット型）。
 pub async fn write_words(addr: &str, device: &str, address: u32, values: &[u16], timeout_secs: Option<u64>) -> Result<(), MelsecError> {
     let to = ConnectionTarget::direct(addr.to_string());
     let timeout = Duration::from_secs(timeout_secs.unwrap_or(5));
@@ -39,9 +38,9 @@ pub async fn write_words(addr: &str, device: &str, address: u32, values: &[u16],
     client.write_words_for(device, address, values).await
 }
 
-/// Write bits (bool) to `addr` ("host:port").
+/// 指定ホスト（`addr` = "host:port"）へビット（bool）を書き込みます。
 ///
-/// Opens a short-lived connection and writes the provided bits.
+/// 短命の接続を開いて指定されたビット列を書き込みます（ワンショット型）。
 pub async fn write_bits(addr: &str, device: &str, address: u32, values: &[bool], timeout_secs: Option<u64>) -> Result<(), MelsecError> {
     let to = ConnectionTarget::direct(addr.to_string());
     let timeout = Duration::from_secs(timeout_secs.unwrap_or(5));
@@ -53,24 +52,24 @@ pub async fn write_bits(addr: &str, device: &str, address: u32, values: &[bool],
 // Helpers that operate on an existing `MelsecClient`
 // ---------------------------------------------------------------------------
 
-/// Read words using an existing `MelsecClient` (no reconnect).
+/// 既存の `MelsecClient` を使ってワードを読み取ります（再接続なし）。
 ///
-/// This is a thin wrapper around `MelsecClient::read_words_for` for convenience.
+/// `MelsecClient::read_words_for` の薄いラッパーです。既に接続済みのクライアントに対して使います。
 pub async fn read_words_with_client(client: &mut MelsecClient, device: &str, address: u32, count: u16) -> Result<Vec<u16>, MelsecError> {
     client.read_words_for(device, address, count).await
 }
 
-/// Read bits using an existing `MelsecClient` (no reconnect).
+/// 既存の `MelsecClient` を使ってビットを読み取ります（再接続なし）。
 pub async fn read_bits_with_client(client: &mut MelsecClient, device: &str, address: u32, count: u16) -> Result<Vec<bool>, MelsecError> {
     client.read_bits_for(device, address, count).await
 }
 
-/// Write words using an existing `MelsecClient` (no reconnect).
+/// 既存の `MelsecClient` を使ってワードを書き込みます（再接続なし）。
 pub async fn write_words_with_client(client: &mut MelsecClient, device: &str, address: u32, values: &[u16]) -> Result<(), MelsecError> {
     client.write_words_for(device, address, values).await
 }
 
-/// Write bits using an existing `MelsecClient` (no reconnect).
+/// 既存の `MelsecClient` を使ってビットを書き込みます（再接続なし）。
 pub async fn write_bits_with_client(client: &mut MelsecClient, device: &str, address: u32, values: &[bool]) -> Result<(), MelsecError> {
     client.write_bits_for(device, address, values).await
 }
