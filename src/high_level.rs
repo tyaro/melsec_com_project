@@ -1,8 +1,43 @@
-// 高レベルの便宜的ヘルパー
-//
-// 本モジュールは次の 2 種類のヘルパーを提供します:
-// - ワンショット型: 指定したアドレスに接続して単一操作を実行し接続を閉じる。簡易スクリプト向け。
-// - クライアント利用型: 既存の `&mut MelsecClient` を受け取り、再接続せずに複数の操作を行う。長時間運用や連続操作向け。
+//! 高レベルの便宜的ヘルパー。
+//!
+//! 本モジュールは主に 2 種類のヘルパーを提供します:
+//! - ワンショット型: 指定したアドレスに接続して単一操作を実行し接続を閉じる（簡易スクリプト向け）。
+//! - クライアント利用型: 既存の `&mut MelsecClient` を受け取り、再接続せずに複数の操作を行う（長時間運用や連続操作向け）。
+//!
+//! # Examples
+//!
+//! ワンショット（接続→読み取り→切断）例:
+//!
+//! ```no_run
+//! use melsec_mc::read_bits;
+//! #[tokio::main]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     // PLC のアドレスとデバイス指定の例
+//!     let addr = "192.168.1.40:4020";
+//!     let device = "M"; // ビットデバイスの例
+//!     // M10 から 4 点読み取る（タイムアウト 5 秒）
+//!     let bits = read_bits(addr, device, 10, 4, Some(5)).await?;
+//!     println!("read bits: {:?}", bits);
+//!     Ok(())
+//! }
+//! ```
+//!
+//! クライアント再利用（接続を作って複数操作）例:
+//!
+//! ```no_run
+//! use melsec_mc::{MelsecClient, ConnectionTarget};
+//! use melsec_mc::high_level::read_words_with_client;
+//! #[tokio::main]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     let target = ConnectionTarget::direct("192.168.1.40:4020".to_string());
+//!     // タイムアウト 5 秒で接続
+//!     let mut client = MelsecClient::connect_with_target(&target, std::time::Duration::from_secs(5)).await?;
+//!     // D100 から 2 ワード読み取り
+//!     let words = read_words_with_client(&mut client, "D", 100, 2).await?;
+//!     println!("read words: {:?}", words);
+//!     Ok(())
+//! }
+//! ```
 
 use std::time::Duration;
 use crate::{MelsecClient, MelsecError, ConnectionTarget};
