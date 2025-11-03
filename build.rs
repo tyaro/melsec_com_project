@@ -1,8 +1,22 @@
+use std::env;
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
 
 fn main() {
+    // If generated files are already checked into the repo, avoid regenerating them
+    // during `cargo package`/`cargo publish` because Cargo copies the source tree
+    // into `target/package` and build scripts must not modify files outside OUT_DIR.
+    // To force regeneration locally set the env var `REGENERATE_DEVICES=1`.
+    let regen = env::var("REGENERATE_DEVICES").is_ok();
+    let gen_a = Path::new("src/device_code_gen.rs");
+    let gen_b = Path::new("src/devices_gen.rs");
+    if !regen && gen_a.exists() && gen_b.exists() {
+        println!("cargo:warning=found generated files; skipping generation (set REGENERATE_DEVICES=1 to force)");
+        println!("cargo:rerun-if-changed=src/devices.toml");
+        return;
+    }
+
     // Read canonical list from src/devices.toml
     let s = std::fs::read_to_string("src/devices.toml").expect("failed to read src/devices.toml");
     let doc: toml::Value = toml::from_str(&s).expect("failed to parse devices.toml");
