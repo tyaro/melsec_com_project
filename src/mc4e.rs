@@ -9,14 +9,25 @@
 //!
 //! NOTE: 低レイヤーのフレーム構築やパーサは別モジュールで実装されています。
 
-/// MC3E ヘッダサイズ（サブヘッダ等を含む）
-pub const MC3E_HEADER_SIZE: usize = 11;
+/// 汎用 MC ヘッダサイズ（MC3E のヘッダ長を指します）
+pub const MC_HEADER_SIZE: usize = 11;
 
-/// MC3E 要求サブヘッダ
-pub const MC3E_SUBHEADER_REQUEST: [u8; 2] = [0x50, 0x00];
+/// 汎用 MC 要求サブヘッダ（デフォルトは MC3E 系列: 0x50 0x00）
+pub const MC_SUBHEADER_REQUEST: [u8; 2] = [0x50, 0x00];
 
-/// MC3E 応答サブヘッダ
-pub const MC3E_SUBHEADER_RESPONSE: [u8; 2] = [0xD0, 0x00];
+/// 汎用 MC 応答サブヘッダ（デフォルトは MC3E 系列: 0xD0 0x00）
+pub const MC_SUBHEADER_RESPONSE: [u8; 2] = [0xD0, 0x00];
+
+// 互換性: 既存の `MC3E_` 名を deprecated エイリアスとして残す。
+// しばらくの間は両方が存在します。将来的に `MC3E_` 名は削除予定です。
+#[deprecated(note = "Use MC_HEADER_SIZE instead (MC3E_ names are deprecated)")]
+pub const MC3E_HEADER_SIZE: usize = MC_HEADER_SIZE;
+
+#[deprecated(note = "Use MC_SUBHEADER_REQUEST instead (MC3E_ names are deprecated)")]
+pub const MC3E_SUBHEADER_REQUEST: [u8; 2] = MC_SUBHEADER_REQUEST;
+
+#[deprecated(note = "Use MC_SUBHEADER_RESPONSE instead (MC3E_ names are deprecated)")]
+pub const MC3E_SUBHEADER_RESPONSE: [u8; 2] = MC_SUBHEADER_RESPONSE;
 
 /// MC4E ヘッダサイズ（シリアル番号付きフレームを含む）
 pub const MC4E_HEADER_SIZE: usize = 15;
