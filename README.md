@@ -11,15 +11,17 @@
 
 ## 目次
 
-- [クイックスタート](#クイックスタート)
-- [リリース v0.2.0](#リリース-v020)
-- [ライブラリとして使う](#ライブラリとして使う)
-	- [既存クライアントの再利用（推奨）](#既存クライアントの再利用推奨)
-	- [ワンショットヘルパー](#ワンショットヘルパー)
-- [MC4E（拡張）に関する注意](#mc4e拡張に関する注意)
-- [read_4e サンプル](#read_4e-サンプル)
-- [sled DB とウォッチャー](#sled-db-とウォッチャー)
-- [今後の作業](#今後の作業)
+- [melsec\_mc](#melsec_mc)
+  - [目次](#目次)
+  - [クイックスタート](#クイックスタート)
+  - [リリース v0.2.0](#リリース-v020)
+  - [ライブラリとして使う](#ライブラリとして使う)
+    - [Using an existing MelsecClient (recommended for multiple operations)](#using-an-existing-melsecclient-recommended-for-multiple-operations)
+    - [ワンショットヘルパー](#ワンショットヘルパー)
+  - [MC4E（拡張）に関する注意](#mc4e拡張に関する注意)
+  - [read\_4e サンプル](#read_4e-サンプル)
+  - [sled DB およびウォッチャー](#sled-db-およびウォッチャー)
+  - [今後の作業](#今後の作業)
 
 ## クイックスタート
 
@@ -130,6 +132,56 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 ```
+
+### 高レベル API の使い方
+
+このライブラリは `high_level` モジュールといくつかの関数を上位で再エクスポートしています。
+以下は代表的な使い方の例です。
+
+- ワンショット関数（接続・実行・終了を自動で行う）:
+
+```no_run
+use melsec_mc::read_bits; // または use melsec_mc::high_level::read_bits;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+	// 192.168.1.40:4020 の PLC から M10 を 3 点読み出す（タイムアウト 5 秒）
+	let bits = read_bits("192.168.1.40:4020", "M", 10, 3, Some(5)).await?;
+	println!("bits: {:?}", bits);
+
+	// ワンショットでワード書き込み（例）
+	let words = vec![0x1122u16, 0x3344u16];
+	melsec_mc::write_words("192.168.1.40:4020", "D", 1000, &words, Some(5)).await?;
+
+	Ok(())
+}
+```
+
+- 既存の `MelsecClient` を使う場合（再接続を行わない。複数操作に向く）:
+
+```no_run
+use melsec_mc::{MelsecClient, ConnectionTarget};
+use melsec_mc::high_level::{read_bits_with_client, write_words_with_client};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let target = ConnectionTarget::direct("192.168.1.40:4020".to_string());
+	let mut client = MelsecClient::connect_with_target(&target, std::time::Duration::from_secs(5)).await?;
+	client.set_target(target.clone());
+
+	// クライアントを渡してビット読み出し（再接続しない）
+	let bits = read_bits_with_client(&mut client, "M", 10, 3).await?;
+	println!("bits: {:?}", bits);
+
+	// クライアントを渡してワード書き込み
+	let values = vec![0x1122u16, 0x3344u16];
+	write_words_with_client(&mut client, "D", 1000, &values).await?;
+
+	Ok(())
+}
+```
+
+注: ワンショット関数は短いスクリプトや一度きりの操作に便利です。長時間運用や複数回の読み書きを行う場合は、`MelsecClient` を生成して再利用する方式が効率的で安全です。
 
 ## MC4E（拡張）に関する注意
 
