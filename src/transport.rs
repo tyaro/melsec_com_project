@@ -15,6 +15,7 @@ use tokio::task::JoinHandle;
 use crate::response::Mc3Response;
 
 /// A minimal, async transport client for Mitsubishi PLCs (MC Protocol over TCP).
+#[allow(clippy::type_complexity)]
 pub struct MelsecClient {
     write_half: OwnedWriteHalf,
     timeout: Duration,
@@ -57,22 +58,17 @@ impl MelsecClient {
                                 acc.extend_from_slice(&tmp);
                                 // extract zero or more complete payloads from acc
                                 while let Some(payload) = try_extract_payload(&mut acc) {
-                                    match parse_mc3e_payload(&payload) {
-                                        Ok(frame) => {
-                                            if let Some(serial) = frame.serial_number {
-                                                let mut m = ot_clone.lock().await;
-                                                if let Some(tx) = m.remove(&serial) {
-                                                    let _ = tx.send(Ok(frame));
-                                                }
-                                            } else {
-                                                let mut pp = pp_clone.lock().await;
-                                                if let Some(tx) = pp.take() {
-                                                    let _ = tx.send(Ok(frame));
-                                                }
+                                    if let Ok(frame) = parse_mc3e_payload(&payload) {
+                                        if let Some(serial) = frame.serial_number {
+                                            let mut m = ot_clone.lock().await;
+                                            if let Some(tx) = m.remove(&serial) {
+                                                let _ = tx.send(Ok(frame));
                                             }
-                                        }
-                                        Err(_) => {
-                                            // ignore parse errors for this payload
+                                        } else {
+                                            let mut pp = pp_clone.lock().await;
+                                            if let Some(tx) = pp.take() {
+                                                let _ = tx.send(Ok(frame));
+                                            }
                                         }
                                     }
                                 }
@@ -117,21 +113,18 @@ impl MelsecClient {
                                 tmp.truncate(n);
                                 acc.extend_from_slice(&tmp);
                                 while let Some(payload) = try_extract_payload(&mut acc) {
-                                    match parse_mc3e_payload(&payload) {
-                                        Ok(frame) => {
-                                            if let Some(serial) = frame.serial_number {
-                                                let mut m = ot_clone.lock().await;
-                                                if let Some(tx) = m.remove(&serial) {
-                                                    let _ = tx.send(Ok(frame));
-                                                }
-                                            } else {
-                                                let mut pp = pp_clone.lock().await;
-                                                if let Some(tx) = pp.take() {
-                                                    let _ = tx.send(Ok(frame));
-                                                }
+                                    if let Ok(frame) = parse_mc3e_payload(&payload) {
+                                        if let Some(serial) = frame.serial_number {
+                                            let mut m = ot_clone.lock().await;
+                                            if let Some(tx) = m.remove(&serial) {
+                                                let _ = tx.send(Ok(frame));
+                                            }
+                                        } else {
+                                            let mut pp = pp_clone.lock().await;
+                                            if let Some(tx) = pp.take() {
+                                                let _ = tx.send(Ok(frame));
                                             }
                                         }
-                                        Err(_) => {}
                                     }
                                 }
                                 let raw = tmp.clone();
@@ -295,7 +288,7 @@ impl MelsecClient {
         }
     }
 
-    pub async fn recv_frame(&mut self) -> Result<Vec<u8>, MelsecError> { Ok(self.recv_raw().await?) }
+    pub async fn recv_frame(&mut self) -> Result<Vec<u8>, MelsecError> { self.recv_raw().await }
 
     // (removed unused helpers `read_available` and `read_exact_timeout` during refactor)
 
@@ -332,9 +325,9 @@ impl MelsecClient {
         let expected_len = (count as usize) * 2;
         if data.len() < expected_len { return Err(MelsecError::Protocol(format!("response too short: {} < {}", data.len(), expected_len))); }
         let mut out = Vec::with_capacity(count as usize);
-        for i in 0..count as usize {
-            let lo = data[i*2] as u16;
-            let hi = data[i*2 + 1] as u16;
+        for chunk in data.chunks(2).take(count as usize) {
+            let lo = chunk[0] as u16;
+            let hi = chunk[1] as u16;
             out.push((hi << 8) | lo);
         }
         Ok(out)
@@ -359,19 +352,18 @@ impl MelsecClient {
         let mut out = Vec::with_capacity(count as usize);
         // First try: device returns 1 byte per point (each byte is 0x00 or non-zero)
         if data.len() >= count as usize {
-            for i in 0..count as usize { out.push(data[i] != 0x00); }
+            out.extend(data.iter().take(count as usize).map(|b| *b != 0x00));
             return Ok(out);
         }
         // Second try: device packs 2 points per byte. We expect data.len()*2 >= count
         if data.len() * 2 >= count as usize {
-            for i in 0..count as usize {
+            out.extend((0..count as usize).map(|i| {
                 let byte_index = i / 2;
                 let is_first = (i % 2) == 0; // even index -> point0 in the byte
                 let b = data[byte_index];
                 // Mapping per device: bit4 -> point0, bit0 -> point1
-                let val = if is_first { (b & 0x10) != 0 } else { (b & 0x01) != 0 };
-                out.push(val);
-            }
+                if is_first { (b & 0x10) != 0 } else { (b & 0x01) != 0 }
+            }));
             return Ok(out);
         }
         Err(MelsecError::Protocol(format!("bit response too short: {} < {}", data.len(), count)))
@@ -473,9 +465,7 @@ impl MelsecClient {
         while i < values.len() {
             let mut b: u8 = 0;
             if values[i] { b |= 0x10; } // bit4 -> point0
-            if i + 1 < values.len() {
-                if values[i+1] { b |= 0x01; } // bit0 -> point1
-            }
+            if i + 1 < values.len() && values[i+1] { b |= 0x01; } // bit0 -> point1
             req_data.push(b);
             i += 2;
         }
@@ -557,11 +547,9 @@ fn try_extract_payload(acc: &mut Vec<u8>) -> Option<Vec<u8>> {
     // subheader bytes (0x50/0xD0 for MC3E, 0x54/0xD4 handled in parser). If the
     // accumulator begins with a subheader and the parser accepts the buffer as a
     // complete frame, drain and return the payload.
-    if acc.len() >= 3 && (acc[0] == 0x50 || acc[0] == 0xD0) && acc[1] == 0x00 {
-        if parse_mc3e_payload(&acc).is_ok() {
-            let payload = acc.drain(0..acc.len()).collect::<Vec<u8>>();
-            return Some(payload);
-        }
+    if acc.len() >= 3 && (acc[0] == 0x50 || acc[0] == 0xD0) && acc[1] == 0x00 && parse_mc3e_payload(acc).is_ok() {
+        let payload = std::mem::take(acc);
+        return Some(payload);
     }
 
     None

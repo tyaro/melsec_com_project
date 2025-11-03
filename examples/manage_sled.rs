@@ -71,7 +71,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("OK");
         }
         "remove" => {
-            if args.len() < 1 {
+            if args.is_empty() {
                 eprintln!("remove requires key");
                 process::exit(2);
             }

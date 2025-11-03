@@ -74,8 +74,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Optional mode: seq:N or parallel:N passed as 7th arg (args[6])
     if let Some(mode_arg) = args.get(6) {
-        if mode_arg.starts_with("seq:") {
-            let n: usize = mode_arg[4..].parse().unwrap_or(1);
+        if let Some(stripped) = mode_arg.strip_prefix("seq:") {
+            let n: usize = stripped.parse().unwrap_or(1);
             println!("Running sequential {} reads (MC4E, auto-serial)", n);
             for i in 0..n {
                 let saddr = start + (i as u32) * (count as u32);
@@ -107,14 +107,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             return Ok(());
         }
-        if mode_arg.starts_with("parallel:") {
-            let n: usize = mode_arg[9..].parse().unwrap_or(1);
+        if let Some(stripped) = mode_arg.strip_prefix("parallel:") {
+            let n: usize = stripped.parse().unwrap_or(1);
             println!("Running parallel {} reads (MC4E, auto-serial)", n);
             let mut handles = Vec::new();
             for i in 0..n {
                 let host = host.to_string();
-                let access_route = access_route;
-                let serial = serial;
+                
                 let proto = proto.to_string();
                 let saddr = start + (i as u32) * (count as u32);
                 handles.push(tokio::spawn(async move {

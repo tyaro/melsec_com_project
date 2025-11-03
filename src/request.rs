@@ -11,6 +11,12 @@ pub struct Mc3eRequest {
     pub serial_number: Option<u16>,
 }
 
+impl Default for Mc3eRequestBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Mc3eRequest {
     pub fn new(request_data: Vec<u8>, access_route: [u8;5], monitor_timer: u16) -> Self {
     Self { subheader: MC_SUBHEADER_REQUEST, access_route, monitor_timer, request_data, serial_number: None }
@@ -116,7 +122,6 @@ impl Mc3eRequestBuilder {
     pub fn new() -> Self {
     Self { access_route: MC_ACCESS_PATH_DEFAULT, monitor_timer: 0, request_data: Vec::new(), subheader: MC_SUBHEADER_REQUEST, serial_number: None }
     }
-
     pub fn access_route(mut self, ar: [u8;5]) -> Self { self.access_route = ar; self }
     pub fn monitor_timer(mut self, t: u16) -> Self { self.monitor_timer = t; self }
     /// Set the 2-byte subheader to use in the final frame (default 0x50 0x00)

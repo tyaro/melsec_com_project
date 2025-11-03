@@ -1,4 +1,3 @@
-use env_logger;
 use std::time::Duration;
 
 #[tokio::main]
@@ -26,7 +25,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\nTCP re-read: D10 (1 word) via read_words_for");
     match client.read_words_for("D", 10, 1).await {
         Ok(words) => {
-            if let Some(w) = words.get(0) {
+            if let Some(w) = words.first() {
                 println!("TCP D10 = {} (0x{:04X})", w, w);
             } else {
                 println!("TCP D10: no data returned");
@@ -51,7 +50,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // Try a UDP probe to port 4021 (some PLCs/responders use UDP or have UDP enabled)
-    println!("\nUDP probe to {}:4021", "192.168.1.40");
+    println!("\nUDP probe to 192.168.1.40:4021");
     let udp_socket = tokio::net::UdpSocket::bind("0.0.0.0:0").await?;
     // Build full MC3E request frame (subheader + access route + req_data_len + monitor_timer + request_data)
     // request_data = command(2) + subcommand(2) + addr(3) + device_code(1) + count(2)

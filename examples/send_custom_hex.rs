@@ -6,11 +6,7 @@ use melsec_mc::parser::parse_mc3e_payload;
 fn hex_to_bytes(s: &str) -> Vec<u8> {
     let mut v = Vec::new();
     let mut chars = s.chars().filter(|c| !c.is_whitespace());
-    loop {
-        let hi = match chars.next() {
-            Some(c) => c,
-            None => break,
-        };
+    while let Some(hi) = chars.next() {
         let lo = match chars.next() {
             Some(c) => c,
             None => break,
