@@ -18,7 +18,7 @@ fn device_code_for(name: &str) -> u8 {
 /// Build read-words payload. If `serial` is Some, build MC4E-style header (0x54 + serial + 00 00).
 /// Otherwise build MC3E (0x50) style header. Returned Vec is payload.
 fn build_read_words_payload(access_route: [u8;5], start: u32, count: u16, serial: Option<u16>, force_mc4e: bool) -> Vec<u8> {
-    use melsec_mc::mc3e::{MC_CMD_READ_WORD, MC_SUBCMD_Q_WORD, MC3E_SUBHEADER_REQUEST, MC4E_SUBHEADER_REQUEST};
+    use melsec_mc::mc4e::{MC_CMD_READ_WORD, MC_SUBCMD_Q_WORD, MC3E_SUBHEADER_REQUEST, MC4E_SUBHEADER_REQUEST};
     let mut request_data: Vec<u8> = Vec::new();
     request_data.extend_from_slice(&MC_CMD_READ_WORD.to_be_bytes());
     request_data.extend_from_slice(&MC_SUBCMD_Q_WORD.to_be_bytes());
