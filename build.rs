@@ -56,7 +56,7 @@ fn main() {
 
     // Write device_code_gen.rs
     let out_path = Path::new("src/device_code_gen.rs");
-    let mut f = File::create(&out_path).expect("failed to create device_code_gen.rs");
+    let mut f = File::create(out_path).expect("failed to create device_code_gen.rs");
     f.write_all(code_out.as_bytes()).expect("failed to write device_code_gen.rs");
 
     // Generate devices_gen.rs (DEVICES array)
@@ -100,7 +100,7 @@ fn main() {
 
     // Write devices_gen.rs
     let out_path2 = Path::new("src/devices_gen.rs");
-    let mut f2 = File::create(&out_path2).expect("failed to create devices_gen.rs");
+    let mut f2 = File::create(out_path2).expect("failed to create devices_gen.rs");
     f2.write_all(dev_out.as_bytes()).expect("failed to write devices_gen.rs");
 
     // Inform Cargo to rerun build if this file changes
