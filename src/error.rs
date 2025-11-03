@@ -5,7 +5,7 @@ pub enum MelsecError {
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),
 
-    #[error("timeout")] 
+    #[error("timeout")]
     Timeout,
 
     #[error("protocol error: {0}")]
