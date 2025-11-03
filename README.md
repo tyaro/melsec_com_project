@@ -197,10 +197,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 `examples/read_4e.rs` は MC4E の読み取りを試すためのサンプルです。使い方例:
 
 ```powershell
+
 # 単発読み出し（シリアルを指定する例）
 cargo run --example read_4e -- tcp 192.168.1.140 10 1 1
 
-# TCP 送信で 2 バイト長プレフィックスを付ける場合
+# TCP 送信で読み出す場合（ポート 4020 を使用）
 cargo run --example read_4e -- tcp 192.168.1.140 10 1 1
 
 # UDP で読み出す場合
