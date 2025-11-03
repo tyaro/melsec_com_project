@@ -134,6 +134,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+#### ワンショットでの書き込み例（日本語）
+
+短いスクリプトで PLC に値を書き込む例です。`write_words` / `write_bits` は内部で接続を開き、操作の後に切断します。
+
+```no_run
+use melsec_mc::high_level;
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+	let addr = "192.168.1.40:4020";
+
+	// ワード書き込みの例: D100 に 2 ワードを書き込む
+	let words = vec![0x1122u16, 0x3344u16];
+	high_level::write_words(addr, "D", 100, &words, Some(5)).await?;
+
+	// ビット書き込みの例: M10 から 4 点を設定
+	let bits = vec![true, false, true, true];
+	high_level::write_bits(addr, "M", 10, &bits, Some(5)).await?;
+
+	Ok(())
+}
+```
+
+
 ### 高レベル API の使い方
 
 このライブラリは `high_level` モジュールといくつかの関数を上位で再エクスポートしています。
