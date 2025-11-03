@@ -196,7 +196,7 @@ impl MelsecClient {
         let mut to_send = payload.to_vec();
         let mut expected = expected_serial;
         // detect MC4E subheader at start
-        if to_send.len() >= 4 && to_send[0] == crate::mc3e::MC4E_SUBHEADER_REQUEST[0] && to_send[1] == crate::mc3e::MC4E_SUBHEADER_REQUEST[1] {
+    if to_send.len() >= 4 && to_send[0] == crate::mc4e::MC4E_SUBHEADER_REQUEST[0] && to_send[1] == crate::mc4e::MC4E_SUBHEADER_REQUEST[1] {
             let cur_serial = u16::from_le_bytes([to_send[2], to_send[3]]);
             if cur_serial == 0 {
                 // allocate and write serial
@@ -322,7 +322,7 @@ impl MelsecClient {
     pub async fn read_words(&mut self, req: Mc3eRequest, count: u16) -> Result<Vec<u16>, MelsecError> {
         // Possibly allocate a serial for MC4E requests
         let mut req = req;
-        if req.serial_number.is_none() && req.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+    if req.serial_number.is_none() && req.subheader == crate::mc4e::MC4E_SUBHEADER_REQUEST {
             req.serial_number = Some(self.alloc_serial());
         }
         let payload = req.build_payload();
@@ -349,7 +349,7 @@ impl MelsecClient {
     /// Execute a read-bits request provided as a `Mc3eRequest` and return bit values.
     pub async fn read_bits(&mut self, req: Mc3eRequest, count: u16) -> Result<Vec<bool>, MelsecError> {
         let mut req = req;
-        if req.serial_number.is_none() && req.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+    if req.serial_number.is_none() && req.subheader == crate::mc4e::MC4E_SUBHEADER_REQUEST {
             req.serial_number = Some(self.alloc_serial());
         }
         let payload = req.build_payload();
@@ -381,7 +381,7 @@ impl MelsecClient {
     /// On success returns Ok(()). The fetch_and_extract helper will validate PLC end-codes.
     pub async fn write_words(&mut self, req: Mc3eRequest) -> Result<(), MelsecError> {
         let mut req = req;
-        if req.serial_number.is_none() && req.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+    if req.serial_number.is_none() && req.subheader == crate::mc4e::MC4E_SUBHEADER_REQUEST {
             req.serial_number = Some(self.alloc_serial());
         }
         let payload = req.build_payload();
@@ -396,7 +396,7 @@ impl MelsecClient {
     pub async fn write_words_for(&mut self, device: &str, address: u32, values: &[u16]) -> Result<(), MelsecError> {
         let target = self.ensure_target()?;
         // build request_data: command(2 BE) + subcommand(2 BE) + start_addr(3 LE) + device_code(1) + count(2 LE) + data(words LE)
-    use crate::mc3e::{MC_CMD_WRITE_WORD, MC_SUBCMD_Q_WORD};
+    use crate::mc4e::{MC_CMD_WRITE_WORD, MC_SUBCMD_Q_WORD};
         let mut req_data: Vec<u8> = Vec::new();
     req_data.extend_from_slice(&MC_CMD_WRITE_WORD.to_be_bytes());
     req_data.extend_from_slice(&MC_SUBCMD_Q_WORD.to_be_bytes());
@@ -412,7 +412,7 @@ impl MelsecClient {
         let req = Mc3eRequest::new(req_data, target.access_route, target.monitor_timer);
         // send raw then recv to capture the raw response for debugging/inspection
         let mut req = req;
-        if req.serial_number.is_none() && req.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+    if req.serial_number.is_none() && req.subheader == crate::mc4e::MC4E_SUBHEADER_REQUEST {
             req.serial_number = Some(self.alloc_serial());
         }
         let payload = req.build_payload();
@@ -456,7 +456,7 @@ impl MelsecClient {
     pub async fn write_bits_for(&mut self, device: &str, address: u32, values: &[bool]) -> Result<(), MelsecError> {
         let target = self.ensure_target()?;
         // build request_data: command(2 BE) + subcommand(2 BE) + start_addr(3 LE) + device_code(1) + count(2 LE) + data(bytes)
-    use crate::mc3e::{MC_CMD_WRITE_BIT, MC_SUBCMD_Q_BIT};
+    use crate::mc4e::{MC_CMD_WRITE_BIT, MC_SUBCMD_Q_BIT};
         let mut req_data: Vec<u8> = Vec::new();
     req_data.extend_from_slice(&MC_CMD_WRITE_BIT.to_be_bytes());
     req_data.extend_from_slice(&MC_SUBCMD_Q_BIT.to_be_bytes());
@@ -483,7 +483,7 @@ impl MelsecClient {
         let req = Mc3eRequest::new(req_data, target.access_route, target.monitor_timer);
         // send raw then recv to capture the raw response for debugging/inspection
         let mut req = req;
-        if req.serial_number.is_none() && req.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+    if req.serial_number.is_none() && req.subheader == crate::mc4e::MC4E_SUBHEADER_REQUEST {
             req.serial_number = Some(self.alloc_serial());
         }
         let payload = req.build_payload();

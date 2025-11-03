@@ -1,7 +1,7 @@
 /// Represents a composed MC3E request (subheader + access route + req_len + monitor_timer + request_data).
 use crate::error::MelsecError;
 use crate::device::DeviceCode;
-use crate::mc3e::{MC3E_SUBHEADER_REQUEST, MC_ACCESS_PATH_DEFAULT, MC_CMD_READ_WORD, MC_SUBCMD_Q_WORD, MC_CMD_READ_BIT, MC_SUBCMD_Q_BIT};
+use crate::mc4e::{MC_SUBHEADER_REQUEST, MC_ACCESS_PATH_DEFAULT, MC_CMD_READ_WORD, MC_SUBCMD_Q_WORD, MC_CMD_READ_BIT, MC_SUBCMD_Q_BIT};
 
 pub struct Mc3eRequest {
     pub subheader: [u8; 2],
@@ -13,13 +13,13 @@ pub struct Mc3eRequest {
 
 impl Mc3eRequest {
     pub fn new(request_data: Vec<u8>, access_route: [u8;5], monitor_timer: u16) -> Self {
-        Self { subheader: MC3E_SUBHEADER_REQUEST, access_route, monitor_timer, request_data, serial_number: None }
+    Self { subheader: MC_SUBHEADER_REQUEST, access_route, monitor_timer, request_data, serial_number: None }
     }
 
     /// Build payload (subheader + body)
     pub fn build_payload(&self) -> Vec<u8> {
         // If subheader indicates MC4E and a serial_number is present, build MC4E-style header
-        if self.subheader == crate::mc3e::MC4E_SUBHEADER_REQUEST {
+    if self.subheader == crate::mc4e::MC4E_SUBHEADER_REQUEST {
             let serial = self.serial_number.unwrap_or(0);
             let req_len = (2usize + self.request_data.len()) as u16; // monitor_timer + request_data
             let mut payload = Vec::with_capacity(2 + 2 + 2 + 5 + 2 + 2 + self.request_data.len());
@@ -114,7 +114,7 @@ pub struct Mc3eRequestBuilder {
 
 impl Mc3eRequestBuilder {
     pub fn new() -> Self {
-        Self { access_route: MC_ACCESS_PATH_DEFAULT, monitor_timer: 0, request_data: Vec::new(), subheader: MC3E_SUBHEADER_REQUEST, serial_number: None }
+    Self { access_route: MC_ACCESS_PATH_DEFAULT, monitor_timer: 0, request_data: Vec::new(), subheader: MC_SUBHEADER_REQUEST, serial_number: None }
     }
 
     pub fn access_route(mut self, ar: [u8;5]) -> Self { self.access_route = ar; self }
@@ -171,8 +171,8 @@ impl Mc3eRequestBuilder {
     pub fn build(self) -> Mc3eRequest {
         // If a serial number was provided but caller left subheader as MC3E default,
         // assume they intended an MC4E-style frame and upgrade the subheader.
-        let mut sub = self.subheader;
-        if self.serial_number.is_some() && sub == crate::mc3e::MC3E_SUBHEADER_REQUEST { sub = crate::mc3e::MC4E_SUBHEADER_REQUEST; }
+    let mut sub = self.subheader;
+    if self.serial_number.is_some() && sub == crate::mc4e::MC_SUBHEADER_REQUEST { sub = crate::mc4e::MC4E_SUBHEADER_REQUEST; }
         Mc3eRequest { subheader: sub, access_route: self.access_route, monitor_timer: self.monitor_timer, request_data: self.request_data, serial_number: self.serial_number }
     }
 }
