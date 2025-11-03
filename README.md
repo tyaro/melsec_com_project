@@ -18,6 +18,7 @@
   - [ライブラリとして使う](#ライブラリとして使う)
     - [Using an existing MelsecClient (recommended for multiple operations)](#using-an-existing-melsecclient-recommended-for-multiple-operations)
     - [ワンショットヘルパー](#ワンショットヘルパー)
+    - [高レベル API の使い方](#高レベル-api-の使い方)
   - [MC4E（拡張）に関する注意](#mc4e拡張に関する注意)
   - [read\_4e サンプル](#read_4e-サンプル)
   - [sled DB およびウォッチャー](#sled-db-およびウォッチャー)
