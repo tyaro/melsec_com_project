@@ -15,7 +15,13 @@ use tokio::task::JoinHandle;
 use crate::response::Mc3Response;
 
 /// A minimal, async transport client for Mitsubishi PLCs (MC Protocol over TCP).
-#[allow(clippy::type_complexity)]
+///
+/// We create a few local type aliases to reduce `type_complexity` in the public struct
+/// and make the declaration easier to read while keeping the runtime behaviour unchanged.
+type OutstandingMap = Arc<AsyncMutex<HashMap<u16, oneshot::Sender<Result<Mc3Response, MelsecError>>>>>;
+type PendingPlain = Arc<AsyncMutex<Option<oneshot::Sender<Result<Mc3Response, MelsecError>>>>>;
+type PendingRaw = Arc<AsyncMutex<Option<oneshot::Sender<Vec<u8>>>>>;
+
 pub struct MelsecClient {
     write_half: OwnedWriteHalf,
     timeout: Duration,
@@ -23,11 +29,11 @@ pub struct MelsecClient {
     // Monotonic serial counter for MC4E requests. 0 is reserved/unused.
     serial_counter: u16,
     // Outstanding map for MC4E responses: serial -> oneshot sender for parsed Mc3Response
-    outstanding: Arc<AsyncMutex<HashMap<u16, oneshot::Sender<Result<Mc3Response, MelsecError>>>>>,
+    outstanding: OutstandingMap,
     // Pending slot for MC3E-style responses without serial (only one allowed at a time)
-    pending_plain: Arc<AsyncMutex<Option<oneshot::Sender<Result<Mc3Response, MelsecError>>>>>,
+    pending_plain: PendingPlain,
     // Pending raw receive slot for callers that want the raw frame bytes (recv_raw/exchange_frame)
-    pending_raw: Arc<AsyncMutex<Option<oneshot::Sender<Vec<u8>>>>>,
+    pending_raw: PendingRaw,
     // Background read task handle so it stays alive
     _read_task: JoinHandle<()>,
 }
