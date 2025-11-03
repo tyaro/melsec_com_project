@@ -26,13 +26,11 @@ pub fn lookup_device_code_in_sled(name: &str) -> Option<u8> {
     match db.get(key.as_bytes()) {
         Ok(Some(ivec)) => {
             let v = ivec.as_ref();
-            let parsed = if v.len() == 1 { Some(v[0]) } else {
-                if let Ok(s) = std::str::from_utf8(v) {
-                    let s = s.trim();
-                    if s.starts_with("0x") || s.starts_with("0X") { u8::from_str_radix(&s[2..], 16).ok() }
-                    else { s.parse::<u8>().ok() }
-                } else { None }
-            };
+            let parsed = if v.len() == 1 { Some(v[0]) } else if let Ok(s) = std::str::from_utf8(v) {
+                let s = s.trim();
+                if s.starts_with("0x") || s.starts_with("0X") { u8::from_str_radix(&s[2..], 16).ok() }
+                else { s.parse::<u8>().ok() }
+            } else { None };
             if let Some(code) = parsed {
                 let cache = SLED_CACHE.get_or_init(|| RwLock::new(std::collections::HashMap::new()));
                 let mut w = cache.write().unwrap();

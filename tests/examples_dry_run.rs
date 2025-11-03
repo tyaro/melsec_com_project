@@ -9,7 +9,7 @@ use melsec_mc::error_codes::{code_description, code_category, is_buffer_error, i
 fn end_code_descriptions_and_categories() {
     // Known codes
     assert_eq!(code_description(0x0000), Some("正常完了"));
-    assert_eq!(code_description(0x0054).unwrap().contains("Ethernet"), true);
+    assert!(code_description(0x0054).unwrap().contains("Ethernet"));
     assert_eq!(code_description(0xC00F), Some("IPアドレスの重複が検出された"));
 
     // Category helpers
@@ -72,8 +72,7 @@ fn send_parse_bytes_dry() {
 fn hex_to_bytes(s: &str) -> Vec<u8> {
     let mut v = Vec::new();
     let mut chars = s.chars().filter(|c| !c.is_whitespace());
-    loop {
-        let hi = match chars.next() { Some(c) => c, None => break };
+    while let Some(hi) = chars.next() {
         let lo = match chars.next() { Some(c) => c, None => break };
         let hex = format!("{}{}", hi, lo);
         let b = u8::from_str_radix(&hex, 16).unwrap_or(0);

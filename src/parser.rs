@@ -26,13 +26,11 @@ pub fn parse_mc3e_payload(payload: &[u8]) -> Result<Mc3Response, MelsecError> {
         if payload.len() >= header_len + data_bytes {
             let data = if data_bytes > 0 { payload[header_len..header_len + data_bytes].to_vec() } else { Vec::new() };
             return Ok(Mc3Response { subheader, access_route, request_data_len: data_len_bytes as u16, data, end_code: Some(end_code_val), has_end_code: true, serial_number: None });
+        } else if end_code_val == 0x0000 {
+            let data = if payload.len() > header_len { payload[header_len..].to_vec() } else { Vec::new() };
+            return Ok(Mc3Response { subheader, access_route, request_data_len: data_len_bytes as u16, data, end_code: Some(end_code_val), has_end_code: true, serial_number: None });
         } else {
-            if end_code_val == 0x0000 {
-                let data = if payload.len() > header_len { payload[header_len..].to_vec() } else { Vec::new() };
-                return Ok(Mc3Response { subheader, access_route, request_data_len: data_len_bytes as u16, data, end_code: Some(end_code_val), has_end_code: true, serial_number: None });
-            } else {
-                return Err(MelsecError::Protocol(format!("MC3E payload length mismatch: have {} bytes, expected header+{}", payload.len(), data_bytes)));
-            }
+            return Err(MelsecError::Protocol(format!("MC3E payload length mismatch: have {} bytes, expected header+{}", payload.len(), data_bytes)));
         }
     }
 
@@ -50,17 +48,14 @@ pub fn parse_mc3e_payload(payload: &[u8]) -> Result<Mc3Response, MelsecError> {
             return Err(MelsecError::Protocol(format!("MC4E invalid data_len (must be >=2): {}", data_len_bytes)));
         }
         let data_bytes = data_len_bytes - 2;
-        if payload.len() >= header_len + data_bytes {
-            let data = if data_bytes > 0 { payload[header_len..header_len + data_bytes].to_vec() } else { Vec::new() };
+        // If we have enough bytes for the declared data or the end_code indicates the
+        // device truncated the frame but returned success (0x0000), accept the available
+        // data. Otherwise fail with a length-mismatch error.
+        if payload.len() >= header_len + data_bytes || end_code_val == 0x0000 {
+            let data = if payload.len() >= header_len { payload[header_len..std::cmp::min(payload.len(), header_len + data_bytes)].to_vec() } else { Vec::new() };
             return Ok(Mc3Response { subheader, access_route, request_data_len: data_len_bytes as u16, data, end_code: Some(end_code_val), has_end_code: true, serial_number: Some(serial) });
-        } else {
-            if end_code_val == 0x0000 {
-                let data = if payload.len() > header_len { payload[header_len..].to_vec() } else { Vec::new() };
-                return Ok(Mc3Response { subheader, access_route, request_data_len: data_len_bytes as u16, data, end_code: Some(end_code_val), has_end_code: true, serial_number: Some(serial) });
-            } else {
-                return Err(MelsecError::Protocol(format!("MC4E payload length mismatch: have {} bytes, expected header+{}", payload.len(), data_bytes)));
-            }
         }
+        return Err(MelsecError::Protocol(format!("MC4E payload length mismatch: have {} bytes, expected header+{}", payload.len(), data_bytes)));
     }
 
     if payload.len() >= 9 {
@@ -72,14 +67,9 @@ pub fn parse_mc3e_payload(payload: &[u8]) -> Result<Mc3Response, MelsecError> {
             let header_len = 9usize;
             let data_bytes = data_len_bytes - 2;
             let resp_subheader = [0xD0u8, 0x00u8];
-            if payload.len() >= header_len + data_bytes {
-                let data = if data_bytes > 0 { payload[header_len..header_len + data_bytes].to_vec() } else { Vec::new() };
+            if payload.len() >= header_len + data_bytes || end_code_val == 0x0000 {
+                let data = if payload.len() >= header_len { payload[header_len..std::cmp::min(payload.len(), header_len + data_bytes)].to_vec() } else { Vec::new() };
                 return Ok(Mc3Response { subheader: resp_subheader, access_route, request_data_len: data_len_bytes as u16, data, end_code: Some(end_code_val), has_end_code: true, serial_number: None });
-            } else {
-                if end_code_val == 0x0000 {
-                    let data = if payload.len() > header_len { payload[header_len..].to_vec() } else { Vec::new() };
-                    return Ok(Mc3Response { subheader: resp_subheader, access_route, request_data_len: data_len_bytes as u16, data, end_code: Some(end_code_val), has_end_code: true, serial_number: None });
-                }
             }
         }
     }

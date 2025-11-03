@@ -46,11 +46,9 @@ async fn main() {
                             let ar_hex = parsed.access_route.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
                             println!("parse ok: subheader={:02X?}, access_route={}, request_data_len={}, data_len={}, has_end_code= {}",
                                 parsed.subheader, ar_hex, parsed.request_data_len, parsed.data.len(), parsed.has_end_code);
-                            if parsed.has_end_code {
-                                if parsed.data.len() >= 2 {
-                                    let end_code = u16::from_le_bytes([parsed.data[0], parsed.data[1]]);
-                                    println!("end code: 0x{:04X}", end_code);
-                                }
+                            if parsed.has_end_code && parsed.data.len() >= 2 {
+                                let end_code = u16::from_le_bytes([parsed.data[0], parsed.data[1]]);
+                                println!("end code: 0x{:04X}", end_code);
                             }
                         }
                         Err(e) => println!("parse error: {:?}", e),

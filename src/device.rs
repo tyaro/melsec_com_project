@@ -50,6 +50,7 @@ impl Device {
 impl DeviceCode {
     /// Parse a human device name into a `DeviceCode`. This consults any sled
     /// override and then maps to a known `DeviceCode`.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(name: &str) -> Result<DeviceCode, crate::error::MelsecError> {
         // Check sled overrides first (returns raw u8 if present).
         if let Some(b) = crate::sled_cache::lookup_device_code_in_sled(name) {
@@ -70,14 +71,21 @@ impl DeviceCode {
     }
 }
 
+impl std::str::FromStr for DeviceCode {
+    type Err = crate::error::MelsecError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        DeviceCode::from_str(s)
+    }
+}
+
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/devices_gen.rs"));
 
 pub fn get_q_devices() -> Vec<Device> {
-    DEVICES.iter().filter(|d| d.supported_series.iter().any(|s| *s == PLCSeries::Q)).cloned().collect()
+    DEVICES.iter().filter(|d| d.supported_series.contains(&PLCSeries::Q)).cloned().collect()
 }
 
 pub fn get_r_devices() -> Vec<Device> {
-    DEVICES.iter().filter(|d| d.supported_series.iter().any(|s| *s == PLCSeries::R)).cloned().collect()
+    DEVICES.iter().filter(|d| d.supported_series.contains(&PLCSeries::R)).cloned().collect()
 }
 
 
