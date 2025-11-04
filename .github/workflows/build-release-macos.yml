@@ -61,43 +61,88 @@ jobs:
           if [ -z "$REFNAME" ]; then
             REFNAME=${GITHUB_SHA:0:7}
           fi
-          ZIP_NAME="melsec_com-${REFNAME}-macos-${ARCH}.zip"
-
-          # Collect built example binaries from target directories if they exist
           cd "$GITHUB_WORKSPACE"
-          tmpdir=$(mktemp -d)
-          # release/examples (host) and target/<triple>/release/examples
-          if [ -d target/release/examples ]; then
-            cp -a target/release/examples "$tmpdir/" || true
-          fi
-          if [ -d target/x86_64-apple-darwin/release/examples ]; then
-            cp -a target/x86_64-apple-darwin/release/examples "$tmpdir/" || true
-          fi
-          if [ -d target/aarch64-apple-darwin/release/examples ]; then
-            cp -a target/aarch64-apple-darwin/release/examples "$tmpdir/" || true
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          ZIP_X86=""
+          ZIP_AARCH=""
+
+          # Prepare and create per-arch zips if built
+          if [[ "$ARCH" == "x86_64" || "$ARCH" == "all" ]]; then
+            if [ -d target/x86_64-apple-darwin/release/examples ]; then
+              ZIP_X86="melsec_com-${REFNAME}-macos-x86_64.zip"
+              (cd target/x86_64-apple-darwin/release/examples && zip -r "$GITHUB_WORKSPACE/artifacts/${ZIP_X86}" . -x "*.d" "*.pdb")
+              if command -v sha256sum >/dev/null 2>&1; then
+                sha256sum "$GITHUB_WORKSPACE/artifacts/${ZIP_X86}" > "$GITHUB_WORKSPACE/artifacts/${ZIP_X86}.sha256"
+              else
+                shasum -a 256 "$GITHUB_WORKSPACE/artifacts/${ZIP_X86}" > "$GITHUB_WORKSPACE/artifacts/${ZIP_X86}.sha256"
+              fi
+              echo "ZIP_X86=${ZIP_X86}" >> $GITHUB_ENV
+              echo "ZIP_X86_CHECKSUM=${ZIP_X86}.sha256" >> $GITHUB_ENV
+            fi
           fi
 
-          if [ -z "$(ls -A "$tmpdir" 2>/dev/null || true)" ]; then
-            echo "ERROR: No built examples found to package" >&2
+          if [[ "$ARCH" == "aarch64" || "$ARCH" == "all" ]]; then
+            if [ -d target/aarch64-apple-darwin/release/examples ]; then
+              ZIP_AARCH="melsec_com-${REFNAME}-macos-aarch64.zip"
+              (cd target/aarch64-apple-darwin/release/examples && zip -r "$GITHUB_WORKSPACE/artifacts/${ZIP_AARCH}" . -x "*.d" "*.pdb")
+              if command -v sha256sum >/dev/null 2>&1; then
+                sha256sum "$GITHUB_WORKSPACE/artifacts/${ZIP_AARCH}" > "$GITHUB_WORKSPACE/artifacts/${ZIP_AARCH}.sha256"
+              else
+                shasum -a 256 "$GITHUB_WORKSPACE/artifacts/${ZIP_AARCH}" > "$GITHUB_WORKSPACE/artifacts/${ZIP_AARCH}.sha256"
+              fi
+              echo "ZIP_AARCH=${ZIP_AARCH}" >> $GITHUB_ENV
+              echo "ZIP_AARCH_CHECKSUM=${ZIP_AARCH}.sha256" >> $GITHUB_ENV
+            fi
+          fi
+
+          # If nothing was packaged, fail loudly
+          if [ -z "${ZIP_X86}${ZIP_AARCH}" ]; then
+            echo "ERROR: No built macOS examples found for requested arch(es): $ARCH" >&2
             ls -la target || true
             exit 1
           fi
 
-          (cd "$tmpdir" && zip -r "$GITHUB_WORKSPACE/artifacts/${ZIP_NAME}" . -x "*.d" "*.pdb")
-          echo "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV
-
-      - name: Upload artifact to release
-        if: github.event_name == 'release'
+      - name: Upload x86_64 artifact to release
+        if: github.event_name == 'release' && env.ZIP_X86 != ''
         uses: actions/upload-release-asset@v1
         with:
           upload_url: ${{ github.event.release.upload_url }}
-          asset_path: artifacts/${{ env.ZIP_NAME }}
-          asset_name: ${{ env.ZIP_NAME }}
+          asset_path: artifacts/${{ env.ZIP_X86 }}
+          asset_name: ${{ env.ZIP_X86 }}
           asset_content_type: application/zip
+
+      - name: Upload x86_64 checksum to release
+        if: github.event_name == 'release' && env.ZIP_X86_CHECKSUM != ''
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: artifacts/${{ env.ZIP_X86_CHECKSUM }}
+          asset_name: ${{ env.ZIP_X86_CHECKSUM }}
+          asset_content_type: text/plain
+
+      - name: Upload aarch64 artifact to release
+        if: github.event_name == 'release' && env.ZIP_AARCH != ''
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: artifacts/${{ env.ZIP_AARCH }}
+          asset_name: ${{ env.ZIP_AARCH }}
+          asset_content_type: application/zip
+
+      - name: Upload aarch64 checksum to release
+        if: github.event_name == 'release' && env.ZIP_AARCH_CHECKSUM != ''
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: artifacts/${{ env.ZIP_AARCH_CHECKSUM }}
+          asset_name: ${{ env.ZIP_AARCH_CHECKSUM }}
+          asset_content_type: text/plain
 
       - name: Upload build artifact (fallback)
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
         with:
           name: build-artifacts-macos
-          path: artifacts/${{ env.ZIP_NAME }}
+          path: |
+            artifacts/*.zip
+            artifacts/*.sha256

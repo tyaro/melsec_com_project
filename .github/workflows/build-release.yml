@@ -108,6 +108,14 @@ jobs:
           fi
           echo "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV
 
+          # Generate checksum for the zip
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "$GITHUB_WORKSPACE/artifacts/${ZIP_NAME}" > "$GITHUB_WORKSPACE/artifacts/${ZIP_NAME}.sha256"
+          else
+            shasum -a 256 "$GITHUB_WORKSPACE/artifacts/${ZIP_NAME}" > "$GITHUB_WORKSPACE/artifacts/${ZIP_NAME}.sha256"
+          fi
+          echo "ZIP_CHECKSUM=${ZIP_NAME}.sha256" >> $GITHUB_ENV
+
       - name: Upload artifact to release
         if: github.event_name == 'release'
         uses: actions/upload-release-asset@v1
@@ -117,9 +125,20 @@ jobs:
           asset_name: ${{ env.ZIP_NAME }}
           asset_content_type: application/zip
 
+      - name: Upload checksum to release
+        if: github.event_name == 'release'
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: artifacts/${{ env.ZIP_CHECKSUM }}
+          asset_name: ${{ env.ZIP_CHECKSUM }}
+          asset_content_type: text/plain
+
       - name: Upload build artifact (fallback)
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
         with:
           name: build-artifacts-${{ matrix.platform }}
-          path: artifacts/${{ env.ZIP_NAME }}
+          path: |
+            artifacts/${{ env.ZIP_NAME }}
+            artifacts/${{ env.ZIP_CHECKSUM }}
