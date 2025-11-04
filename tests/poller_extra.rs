@@ -5,13 +5,13 @@ use tokio::time::{sleep, Duration};
 
 use melsec_mc::endpoint::ConnectionTarget;
 use melsec_mc::poller::{start_poller_async, PollEntry};
-use melsec_mc::sled_cache;
+use melsec_mc::store;
 
 #[tokio::test]
 async fn test_poller_reconnects_after_server_restart() {
     let tmp = TempDir::new().expect("tempdir");
     let db_path = tmp.path().to_str().unwrap().to_string();
-    sled_cache::open_sled_db(&db_path).expect("open sled");
+    store::open_sled_db(&db_path).expect("open sled");
 
     // Create a listener and record its address
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -58,7 +58,7 @@ async fn test_poller_reconnects_after_server_restart() {
     poller.stop().await.expect("stop poller");
 
     // Verify sled contains the stored key
-    let list = sled_cache::sled_list().expect("sled list");
+    let list = store::sled_list().expect("sled list");
     let wanted = format!("{}:{}", addr, "reconnect_key").to_uppercase();
     assert!(list.iter().any(|(k, _)| k == &wanted), "reconnect key not found");
 
@@ -66,7 +66,7 @@ async fn test_poller_reconnects_after_server_restart() {
     {
         let tmp2 = TempDir::new().expect("tempdir");
         let db_path2 = tmp2.path().to_str().unwrap().to_string();
-        sled_cache::open_sled_db(&db_path2).expect("open sled");
+    store::open_sled_db(&db_path2).expect("open sled");
 
         // Start two mock TCP servers on different ports
         let l1 = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -114,7 +114,7 @@ async fn test_poller_reconnects_after_server_restart() {
         sleep(Duration::from_millis(1200)).await;
     poller.stop().await.expect("stop");
 
-        let list = sled_cache::sled_list().expect("sled list");
+    let list = store::sled_list().expect("sled list");
         let expected_first = format!("{}:{}", name, "first").to_uppercase();
     let _expected_second = format!("{}:{}", name, "second").to_uppercase();
     // first must exist; second may be skipped initially but could be stored later

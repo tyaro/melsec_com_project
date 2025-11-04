@@ -3,7 +3,7 @@ use crate::error::MelsecError;
 use crate::parser::parse_mc_payload;
 use crate::request::McRequest;
 use crate::response::McResponse;
-use crate::sled_cache;
+use crate::store;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -726,18 +726,18 @@ impl MelsecClient {
         db_path: &str,
         timeout_dur: Duration,
     ) -> Result<Self, MelsecError> {
-        sled_cache::open_sled_db(db_path)?;
+        store::open_sled_db(db_path)?;
         Self::connect_with_timeout(addr, timeout_dur).await
     }
 
     pub fn sled_put(key: &str, value: &str) -> Result<(), MelsecError> {
-        sled_cache::sled_put(key, value)
+        store::sled_put(key, value)
     }
     pub fn sled_remove(key: &str) -> Result<(), MelsecError> {
-        sled_cache::sled_remove(key)
+        store::sled_remove(key)
     }
     pub fn sled_list() -> Result<Vec<(String, String)>, MelsecError> {
-        sled_cache::sled_list()
+        store::sled_list()
     }
 
     /// Start a tokio-based sled watcher that refreshes the in-memory cache every
@@ -745,8 +745,8 @@ impl MelsecClient {
     pub async fn start_sled_watcher(
         &self,
         interval_secs: u64,
-    ) -> Result<crate::sled_cache::SledWatcher, MelsecError> {
-        crate::sled_cache::start_sled_watcher_async(interval_secs).await
+    ) -> Result<crate::store::SledWatcher, MelsecError> {
+        crate::store::start_sled_watcher_async(interval_secs).await
     }
 
     pub async fn exchange_frame(&mut self, request: &[u8]) -> Result<Vec<u8>, MelsecError> {

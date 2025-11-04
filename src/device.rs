@@ -20,22 +20,20 @@ pub enum PLCSeries {
     Q,
     R,
 }
-// DeviceCode and lookup tables are generated at build time. See build.rs.
-include!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/src/device_code_gen.rs"
-));
+// DeviceCode implemented in `src/device_code.rs` (TOML-driven)
+// include! is used so DeviceCode is defined in the `crate::device` module scope
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/device_code.rs"));
 
 // デバイス定義
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct Device {
-    pub category: DeviceType,      // ビットデバイスかワードデバイスか
-    pub base: NumberBase,          // 表記が10進数or16進数
-    pub device_code: DeviceCode,   // デバイスコード
-    pub description: &'static str, // 説明
+    pub category: DeviceType,    // ビットデバイスかワードデバイスか
+    pub base: NumberBase,        // 表記が10進数or16進数
+    pub device_code: DeviceCode, // デバイスコード
+    pub description: String,     // 説明
     /// Which PLC series this device is supported on (e.g. [PLCSeries::Q], [PLCSeries::R], or [PLCSeries::Q, PLCSeries::R]).
-    /// Stored as a static slice of `PLCSeries` to make future extension type-safe.
-    pub supported_series: &'static [PLCSeries],
+    /// Stored as an owned Vec so devices can be loaded at runtime from TOML.
+    pub supported_series: Vec<PLCSeries>,
 }
 impl Device {
     /// Get the device symbol as a &str.
@@ -43,52 +41,52 @@ impl Device {
         self.device_code.as_str()
     }
     pub fn device_code_q(&self) -> u8 {
-        self.device_code as u8
+        u8::from(self.device_code)
     }
     pub fn device_code_r(&self) -> u16 {
-        self.device_code as u16
+        u16::from(u8::from(self.device_code))
     }
 }
 
-// Parse device name -> DeviceCode and convenience conversion
-impl DeviceCode {
-    /// Parse a human device name into a `DeviceCode`. This consults any sled
-    /// override and then maps to a known `DeviceCode`.
-    #[allow(clippy::should_implement_trait)]
-    pub fn from_str(name: &str) -> Result<DeviceCode, crate::error::MelsecError> {
-        // Check sled overrides first (returns raw u8 if present).
-        if let Some(b) = crate::sled_cache::lookup_device_code_in_sled(name) {
-            return DeviceCode::try_from(b);
+
+
+// COMPILED_DEVICES: devices compiled into the crate from `src/devices.toml`.
+static COMPILED_DEVICES_STORE: once_cell::sync::OnceCell<Vec<Device>> = once_cell::sync::OnceCell::new();
+
+fn get_compiled_devices_slice() -> &'static [Device] {
+    COMPILED_DEVICES_STORE.get_or_init(|| {
+        let s = include_str!("./devices.toml");
+        parse_devices_toml(s).expect("failed parse embedded devices.toml")
+    })
+    .as_slice()
+}
+
+// Runtime-preferred devices list: if an executable-side `define/device.toml` exists,
+// parse it and use that list at runtime; otherwise fall back to the compiled-in
+// `DEVICES` array produced by build.rs.
+static RUNTIME_DEVICES_STORE: once_cell::sync::OnceCell<Vec<Device>> = once_cell::sync::OnceCell::new();
+
+fn get_runtime_devices_slice() -> &'static [Device] {
+    // prefer `define/device.toml` next to the running executable
+    if let Some(p) = find_define_device_toml() {
+        if let Ok(s) = std::fs::read_to_string(&p) {
+            if let Ok(vec) = parse_devices_toml(&s) {
+                // try to set runtime store; ignore if already set
+                let _ = RUNTIME_DEVICES_STORE.set(vec);
+            } else {
+                eprintln!("failed parse define/device.toml at {}", p.display());
+            }
         }
-        // Otherwise consult the static mapping table.
-        let key = name.to_uppercase();
-        match CODE_BY_NAME.get(key.as_str()) {
-            Some(&code) => Ok(code),
-            None => Err(crate::error::MelsecError::Protocol(format!(
-                "unknown device: {}",
-                name
-            ))),
-        }
     }
-
-    /// Backwards-compatible helper: return numeric u8 code for a device name.
-    pub fn from_name(name: &str) -> Result<u8, crate::error::MelsecError> {
-        let dc = DeviceCode::from_str(name)?;
-        Ok(dc as u8)
+    if let Some(v) = RUNTIME_DEVICES_STORE.get() {
+        v.as_slice()
+    } else {
+        get_compiled_devices_slice()
     }
 }
-
-impl std::str::FromStr for DeviceCode {
-    type Err = crate::error::MelsecError;
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        DeviceCode::from_str(s)
-    }
-}
-
-include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/devices_gen.rs"));
 
 pub fn get_q_devices() -> Vec<Device> {
-    DEVICES
+    get_runtime_devices_slice()
         .iter()
         .filter(|d| d.supported_series.contains(&PLCSeries::Q))
         .cloned()
@@ -96,7 +94,7 @@ pub fn get_q_devices() -> Vec<Device> {
 }
 
 pub fn get_r_devices() -> Vec<Device> {
-    DEVICES
+    get_runtime_devices_slice()
         .iter()
         .filter(|d| d.supported_series.contains(&PLCSeries::R))
         .cloned()
@@ -106,7 +104,7 @@ pub fn get_r_devices() -> Vec<Device> {
 /// Map from symbol string to Device reference for O(1) lookup.
 static DEVICE_BY_SYMBOL: Lazy<HashMap<&'static str, &'static Device>> = Lazy::new(|| {
     let mut m = HashMap::new();
-    for d in DEVICES.iter() {
+    for d in get_runtime_devices_slice().iter() {
         m.insert(d.symbol_str(), d);
     }
     m
@@ -115,8 +113,8 @@ static DEVICE_BY_SYMBOL: Lazy<HashMap<&'static str, &'static Device>> = Lazy::ne
 /// Map from numeric device code (u8) to Device reference for O(1) lookup.
 static DEVICE_BY_CODE: Lazy<HashMap<u8, &'static Device>> = Lazy::new(|| {
     let mut m = HashMap::new();
-    for d in DEVICES.iter() {
-        m.insert(d.device_code as u8, d);
+    for d in get_runtime_devices_slice().iter() {
+        m.insert(u8::from(d.device_code), d);
     }
     m
 });
@@ -198,6 +196,82 @@ pub fn parse_device_and_address(s: &str) -> Result<(&'static Device, u32), Melse
         )));
     }
     Ok((device, addr))
+}
+
+/// Return path to `define/device.toml` next to the running executable, if present.
+pub fn find_define_device_toml() -> Option<std::path::PathBuf> {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let p = dir.join("define").join("device.toml");
+            if p.exists() {
+                return Some(p);
+            }
+        }
+    }
+    None
+}
+
+// Parse devices TOML into Vec<Device>. This is a small, local parser that mirrors
+// the structure generated by build.rs. It is intentionally tolerant and returns
+// `MelsecError` on failure.
+fn parse_devices_toml(s: &str) -> Result<Vec<Device>, crate::error::MelsecError> {
+    #[derive(serde::Deserialize)]
+    struct RawFile {
+        #[serde(rename = "device")]
+        devices: Vec<RawDevice>,
+    }
+
+    #[derive(serde::Deserialize)]
+    struct RawDevice {
+        symbol: String,
+        code: u32,
+        category: String,
+        base: String,
+        description: String,
+        #[serde(default)]
+        series: Vec<String>,
+    }
+
+    let rf: RawFile = toml::from_str(s).map_err(|e| crate::error::MelsecError::Protocol(format!("parse devices.toml: {}", e)))?;
+    let mut out: Vec<Device> = Vec::with_capacity(rf.devices.len());
+    for d in rf.devices.into_iter() {
+        let category = match d.category.as_str() {
+            "Bit" => DeviceType::Bit,
+            "Word" => DeviceType::Word,
+            "DoubleWord" => DeviceType::DoubleWord,
+            other => return Err(crate::error::MelsecError::Protocol(format!("invalid category for {}: {}", d.symbol, other))),
+        };
+        let base = match d.base.as_str() {
+            "Decimal" => NumberBase::Decimal,
+            "Hexadecimal" => NumberBase::Hexadecimal,
+            other => return Err(crate::error::MelsecError::Protocol(format!("invalid base for {}: {}", d.symbol, other))),
+        };
+        // Map series strings to PLCSeries
+        let mut series_tokens: Vec<PLCSeries> = Vec::new();
+            for s in d.series.iter() {
+                match s.as_str() {
+                    "Q" => series_tokens.push(PLCSeries::Q),
+                    "R" => series_tokens.push(PLCSeries::R),
+                    other => return Err(crate::error::MelsecError::Protocol(format!("invalid series for {}: {}", d.symbol, other))),
+                }
+            }
+
+            // Map numeric code to DeviceCode via TryFrom<u8>
+            let code_u8 = d.code as u8;
+            let dev_code = match DeviceCode::try_from(code_u8) {
+                Ok(dc) => dc,
+                Err(e) => return Err(e),
+            };
+
+            out.push(Device {
+                category,
+                base,
+                device_code: dev_code,
+                description: d.description,
+                supported_series: series_tokens,
+            });
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

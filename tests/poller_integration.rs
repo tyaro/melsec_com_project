@@ -4,14 +4,14 @@ use tokio::time::{sleep, Duration};
 
 use melsec_mc::endpoint::ConnectionTarget;
 use melsec_mc::poller::{start_poller_async, PollEntry};
-use melsec_mc::sled_cache;
+use melsec_mc::store;
 
 #[tokio::test]
 async fn test_poller_writes_tcp_and_udp_entries_to_sled() {
     // Prepare temporary sled DB
     let tmp = TempDir::new().expect("tempdir");
     let db_path = tmp.path().to_str().unwrap().to_string();
-    sled_cache::open_sled_db(&db_path).expect("open sled");
+    store::open_sled_db(&db_path).expect("open sled");
 
     // Start TCP mock server
     let tcp_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -74,7 +74,7 @@ async fn test_poller_writes_tcp_and_udp_entries_to_sled() {
     let _ = udp_srv.await;
 
     // Check sled contents: keys are stored uppercased
-    let list = sled_cache::sled_list().expect("sled list");
+    let list = store::sled_list().expect("sled list");
     // Expect at least tcp_key and udp_key entries
     let mut found_tcp = false;
     let mut found_udp = false;

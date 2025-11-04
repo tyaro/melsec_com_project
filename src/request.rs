@@ -367,6 +367,24 @@ impl McRequest {
             .build();
         Ok(req)
     }
+
+    /// Build an McRequest directly from a CommandSpec and params. If `target` is Some, use its
+    /// access_route and monitor_timer; otherwise use defaults.
+    pub fn from_command_spec(
+        spec: &crate::command_registry::CommandSpec,
+        params: &serde_json::Value,
+        target: Option<&crate::endpoint::ConnectionTarget>,
+    ) -> Result<Self, MelsecError> {
+        let req_data = spec.build_request(params).map_err(|e| e)?;
+        let (access_route, monitor_timer, subheader) = if let Some(t) = target {
+            (t.access_route, t.monitor_timer, t.subheader)
+        } else {
+            (MC_ACCESS_PATH_DEFAULT, 0u16, MC_SUBHEADER_REQUEST)
+        };
+        let mut req = McRequest::new(req_data, access_route, monitor_timer);
+        req.subheader = subheader;
+        Ok(req)
+    }
 }
 
 /// A builder for MC requests. Use to construct request payloads incrementally.
