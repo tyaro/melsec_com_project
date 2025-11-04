@@ -1,7 +1,7 @@
+use melsec_mc::parser::parse_mc_payload;
+use melsec_mc::MelsecClient;
 use std::env;
 use std::time::Duration;
-use melsec_mc::MelsecClient;
-use melsec_mc::parser::parse_mc3e_payload;
 
 fn hex_to_bytes(s: &str) -> Vec<u8> {
     let mut v = Vec::new();
@@ -20,9 +20,13 @@ fn hex_to_bytes(s: &str) -> Vec<u8> {
 
 #[tokio::main]
 async fn main() {
-    let addr = env::args().nth(1).unwrap_or_else(|| "192.168.1.40:4020".to_string());
+    let addr = env::args()
+        .nth(1)
+        .unwrap_or_else(|| "192.168.1.40:4020".to_string());
     // hex string provided by user (raw payload)
-    let hex = env::args().nth(2).unwrap_or_else(|| "500000ffff03000c000a0001040000000000a80100".to_string());
+    let hex = env::args()
+        .nth(2)
+        .unwrap_or_else(|| "500000ffff03000c000a0001040000000000a80100".to_string());
 
     let payload = hex_to_bytes(&hex);
     println!("[MC SEND RAW] payload hex: {}", hex);
@@ -35,11 +39,20 @@ async fn main() {
             }
             match client.recv_frame().await {
                 Ok(resp) => {
-                    let resp_hex = resp.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
+                    let resp_hex = resp
+                        .iter()
+                        .map(|b| format!("{:02X}", b))
+                        .collect::<Vec<_>>()
+                        .join(" ");
                     println!("[MC RECV] raw (len={}): {}", resp.len(), resp_hex);
-                    match parse_mc3e_payload(&resp) {
+                    match parse_mc_payload(&resp) {
                         Ok(p) => {
-                            let ar_hex = p.access_route.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
+                            let ar_hex = p
+                                .access_route
+                                .iter()
+                                .map(|b| format!("{:02X}", b))
+                                .collect::<Vec<_>>()
+                                .join(" ");
                             println!("parse ok: subheader={:02X?}, access_route={}, request_data_len={}, data_len={}, has_end_code={}",
                                 p.subheader, ar_hex, p.request_data_len, p.data.len(), p.has_end_code);
                             if let Some(ec) = p.end_code {

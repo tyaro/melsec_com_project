@@ -17,8 +17,16 @@ fn device_code_for(name: &str) -> u8 {
 
 /// Build read-words payload. If `serial` is Some, build MC4E-style header (0x54 + serial + 00 00).
 /// Otherwise build MC3E (0x50) style header. Returned Vec is payload.
-fn build_read_words_payload(access_route: [u8;5], start: u32, count: u16, serial: Option<u16>, force_mc4e: bool) -> Vec<u8> {
-    use melsec_mc::mc4e::{MC_CMD_READ_WORD, MC_SUBCMD_Q_WORD, MC_SUBHEADER_REQUEST, MC4E_SUBHEADER_REQUEST};
+fn build_read_words_payload(
+    access_route: [u8; 5],
+    start: u32,
+    count: u16,
+    serial: Option<u16>,
+    force_mc4e: bool,
+) -> Vec<u8> {
+    use melsec_mc::mc4e::{
+        MC4E_SUBHEADER_REQUEST, MC_CMD_READ_WORD, MC_SUBCMD_Q_WORD, MC_SUBHEADER_REQUEST,
+    };
     let mut request_data: Vec<u8> = Vec::new();
     request_data.extend_from_slice(&MC_CMD_READ_WORD.to_be_bytes());
     request_data.extend_from_slice(&MC_SUBCMD_Q_WORD.to_be_bytes());
@@ -43,7 +51,7 @@ fn build_read_words_payload(access_route: [u8;5], start: u32, count: u16, serial
         payload.extend_from_slice(&monitor_timer.to_le_bytes());
         payload.extend_from_slice(&request_data);
     } else {
-    payload.extend_from_slice(&MC_SUBHEADER_REQUEST);
+        payload.extend_from_slice(&MC_SUBHEADER_REQUEST);
         payload.extend_from_slice(&access_route);
         payload.extend_from_slice(&req_len.to_le_bytes());
         payload.extend_from_slice(&monitor_timer.to_le_bytes());
@@ -56,7 +64,9 @@ fn build_read_words_payload(access_route: [u8;5], start: u32, count: u16, serial
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
-        println!("使い方: cargo run --example read_4e -- <tcp|udp> <host> [start] [count] [serial]");
+        println!(
+            "使い方: cargo run --example read_4e -- <tcp|udp> <host> [start] [count] [serial]"
+        );
         println!("例: cargo run --example read_4e -- tcp 192.168.1.140 10 1 1");
         return Ok(());
     }
@@ -69,7 +79,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // access route: direct
     let access_route = [0x00, 0xFF, 0xFF, 0x03, 0x00];
     let payload = build_read_words_payload(access_route, start, count, serial, false);
-    let payload_hex = payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
+    let payload_hex = payload
+        .iter()
+        .map(|b| format!("{:02X}", b))
+        .collect::<Vec<_>>()
+        .join(" ");
     println!("ペイロード: {}", payload_hex);
 
     // Optional mode: seq:N or parallel:N passed as 7th arg (args[6])
@@ -87,20 +101,52 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let _ = sock.send_to(&pl, &addr).await?;
                     match timeout(Duration::from_secs(3), async {
                         let mut buf = vec![0u8; 8192];
-                        let (n, src) = sock.recv_from(&mut buf).await?; buf.truncate(n); Ok::<(Vec<u8>, _), std::io::Error>((buf, src))
-                    }).await {
-                        Ok(Ok((buf, src))) => println!("seq[{}] recv {} bytes from {}: {}", i, buf.len(), src, buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ")),
+                        let (n, src) = sock.recv_from(&mut buf).await?;
+                        buf.truncate(n);
+                        Ok::<(Vec<u8>, _), std::io::Error>((buf, src))
+                    })
+                    .await
+                    {
+                        Ok(Ok((buf, src))) => println!(
+                            "seq[{}] recv {} bytes from {}: {}",
+                            i,
+                            buf.len(),
+                            src,
+                            buf.iter()
+                                .map(|b| format!("{:02X}", b))
+                                .collect::<Vec<_>>()
+                                .join(" ")
+                        ),
                         _ => println!("seq[{}] no UDP response within timeout", i),
                     }
                 } else {
                     let addr = format!("{}:4020", host);
-                    let mut client = match melsec_mc::MelsecClient::connect_with_timeout(&addr, Duration::from_secs(5)).await {
+                    let mut client = match melsec_mc::MelsecClient::connect_with_timeout(
+                        &addr,
+                        Duration::from_secs(5),
+                    )
+                    .await
+                    {
                         Ok(c) => c,
-                        Err(e) => { println!("seq[{}] connect error: {}", i, e); continue; }
+                        Err(e) => {
+                            println!("seq[{}] connect error: {}", i, e);
+                            continue;
+                        }
                     };
-                    if let Err(e) = client.send_raw(&to_send).await { println!("seq[{}] send error: {}", i, e); continue; }
+                    if let Err(e) = client.send_raw(&to_send).await {
+                        println!("seq[{}] send error: {}", i, e);
+                        continue;
+                    }
                     match timeout(Duration::from_secs(3), client.recv_raw()).await {
-                        Ok(Ok(buf)) => println!("seq[{}] recv {} bytes: {}", i, buf.len(), buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ")),
+                        Ok(Ok(buf)) => println!(
+                            "seq[{}] recv {} bytes: {}",
+                            i,
+                            buf.len(),
+                            buf.iter()
+                                .map(|b| format!("{:02X}", b))
+                                .collect::<Vec<_>>()
+                                .join(" ")
+                        ),
                         _ => println!("seq[{}] no TCP response within timeout", i),
                     }
                 }
@@ -113,21 +159,32 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let mut handles = Vec::new();
             for i in 0..n {
                 let host = host.to_string();
-                
+
                 let proto = proto.to_string();
                 let saddr = start + (i as u32) * (count as u32);
                 handles.push(tokio::spawn(async move {
                     let pl = build_read_words_payload(access_route, saddr, count, serial, true);
-                        if proto == "udp" {
+                    if proto == "udp" {
                         let addr = format!("{}:4021", host);
                         match tokio::net::UdpSocket::bind("0.0.0.0:0").await {
                             Ok(sock) => {
                                 let _ = sock.send_to(&pl, &addr).await;
                                 match timeout(Duration::from_secs(3), async {
                                     let mut buf = vec![0u8; 8192];
-                                    let (n, src) = sock.recv_from(&mut buf).await?; buf.truncate(n); Ok::<(Vec<u8>, _), std::io::Error>((buf, src))
-                                }).await {
-                                    Ok(Ok((buf, src))) => println!("par recv from {}: {}", src, buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ")),
+                                    let (n, src) = sock.recv_from(&mut buf).await?;
+                                    buf.truncate(n);
+                                    Ok::<(Vec<u8>, _), std::io::Error>((buf, src))
+                                })
+                                .await
+                                {
+                                    Ok(Ok((buf, src))) => println!(
+                                        "par recv from {}: {}",
+                                        src,
+                                        buf.iter()
+                                            .map(|b| format!("{:02X}", b))
+                                            .collect::<Vec<_>>()
+                                            .join(" ")
+                                    ),
                                     _ => println!("par no UDP response (addr={})", addr),
                                 }
                             }
@@ -135,11 +192,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         }
                     } else {
                         let addr = format!("{}:4020", host);
-                        match melsec_mc::MelsecClient::connect_with_timeout(&addr, Duration::from_secs(5)).await {
+                        match melsec_mc::MelsecClient::connect_with_timeout(
+                            &addr,
+                            Duration::from_secs(5),
+                        )
+                        .await
+                        {
                             Ok(mut client) => {
-                        if let Err(e) = client.send_raw(&pl).await { println!("par send error: {}", e); return; }
+                                if let Err(e) = client.send_raw(&pl).await {
+                                    println!("par send error: {}", e);
+                                    return;
+                                }
                                 match timeout(Duration::from_secs(3), client.recv_raw()).await {
-                                    Ok(Ok(buf)) => println!("par recv {} bytes: {}", buf.len(), buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ")),
+                                    Ok(Ok(buf)) => println!(
+                                        "par recv {} bytes: {}",
+                                        buf.len(),
+                                        buf.iter()
+                                            .map(|b| format!("{:02X}", b))
+                                            .collect::<Vec<_>>()
+                                            .join(" ")
+                                    ),
                                     _ => println!("par no TCP response (addr={})", addr),
                                 }
                             }
@@ -148,7 +220,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }));
             }
-            for h in handles { let _ = h.await; }
+            for h in handles {
+                let _ = h.await;
+            }
             return Ok(());
         }
     }
@@ -165,15 +239,34 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let (n, src) = sock.recv_from(&mut buf).await?;
                 buf.truncate(n);
                 Ok::<(Vec<u8>, std::net::SocketAddr), std::io::Error>((buf, src))
-            }).await {
+            })
+            .await
+            {
                 Ok(Ok((buf, src))) => {
-                    println!("recv {} bytes from {}: {}", buf.len(), src, buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
-                    match melsec_mc::parser::parse_mc3e_payload(&buf) {
+                    println!(
+                        "recv {} bytes from {}: {}",
+                        buf.len(),
+                        src,
+                        buf.iter()
+                            .map(|b| format!("{:02X}", b))
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    );
+                    match melsec_mc::parser::parse_mc_payload(&buf) {
                         Ok(frame) => {
-                            println!("parsed: subheader={:02X?}, end_code={:?}, data_len={}", frame.subheader, frame.end_code, frame.data.len());
-                            if frame.has_end_code { println!("end_code(in-data) present"); }
+                            println!(
+                                "parsed: subheader={:02X?}, end_code={:?}, data_len={}",
+                                frame.subheader,
+                                frame.end_code,
+                                frame.data.len()
+                            );
+                            if frame.has_end_code {
+                                println!("end_code(in-data) present");
+                            }
                             let words = frame.data_as_words();
-                            for (i,w) in words.iter().enumerate() { println!("D{} = {} (0x{:04X})", start + i as u32, w, w); }
+                            for (i, w) in words.iter().enumerate() {
+                                println!("D{} = {} (0x{:04X})", start + i as u32, w, w);
+                            }
                         }
                         Err(e) => println!("parse error: {:?}", e),
                     }
@@ -185,10 +278,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let port = 4020u16;
             let addr = format!("{}:{}", host, port);
             println!("connecting to {} (timeout 5s)", addr);
-            let mut client = match melsec_mc::MelsecClient::connect_with_timeout(&addr, Duration::from_secs(5)).await {
-                Ok(c) => c,
-                Err(e) => { eprintln!("connect error: {}", e); return Ok(()); }
-            };
+            let mut client =
+                match melsec_mc::MelsecClient::connect_with_timeout(&addr, Duration::from_secs(5))
+                    .await
+                {
+                    Ok(c) => c,
+                    Err(e) => {
+                        eprintln!("connect error: {}", e);
+                        return Ok(());
+                    }
+                };
             // send payload
             if let Err(e) = client.send_raw(&payload).await {
                 eprintln!("send_raw error: {}", e);
@@ -196,12 +295,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             match timeout(Duration::from_secs(3), client.recv_raw()).await {
                 Ok(Ok(buf)) => {
-                    println!("recv {} bytes: {}", buf.len(), buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
-                    match melsec_mc::parser::parse_mc3e_payload(&buf) {
+                    println!(
+                        "recv {} bytes: {}",
+                        buf.len(),
+                        buf.iter()
+                            .map(|b| format!("{:02X}", b))
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    );
+                    match melsec_mc::parser::parse_mc_payload(&buf) {
                         Ok(frame) => {
-                            println!("parsed: subheader={:02X?}, end_code={:?}, data_len={}", frame.subheader, frame.end_code, frame.data.len());
+                            println!(
+                                "parsed: subheader={:02X?}, end_code={:?}, data_len={}",
+                                frame.subheader,
+                                frame.end_code,
+                                frame.data.len()
+                            );
                             let words = frame.data_as_words();
-                            for (i,w) in words.iter().enumerate() { println!("D{} = {} (0x{:04X})", start + i as u32, w, w); }
+                            for (i, w) in words.iter().enumerate() {
+                                println!("D{} = {} (0x{:04X})", start + i as u32, w, w);
+                            }
                         }
                         Err(e) => println!("parse error: {:?}", e),
                     }
