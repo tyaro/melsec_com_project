@@ -247,3 +247,7 @@ cargo run --example read_4e -- tcp 192.168.1.140 10 1 0 parallel:8
 - MC プロトコルのフレーム作成ヘルパー（サブヘッダ、コマンドコード、デバイスコードのエンコード）を実装する
 - PLC やシミュレータを使ったユニットテスト／統合テストを追加する
 - より高レベルな API（read_bits/read_words/write_bits/write_words）を追加する
+
+## リリースとアーティファクト（補足）
+詳細は \'docs/release_artifacts.md\' を参照してください。
+
