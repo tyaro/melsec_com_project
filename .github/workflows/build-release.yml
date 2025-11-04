@@ -95,8 +95,17 @@ jobs:
           esac
 
           # Package artifacts: exclude debug symbols (.pdb) and dependency files (.d)
-          cd "$EXAMPLES_DIR" || true
-          zip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d" || true
+          if [ -d "$EXAMPLES_DIR" ]; then
+            echo "Packaging examples from $EXAMPLES_DIR"
+            ls -la "$EXAMPLES_DIR" || true
+            cd "$EXAMPLES_DIR"
+            zip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d"
+          else
+            echo "ERROR: EXAMPLES_DIR $EXAMPLES_DIR does not exist" >&2
+            echo "Current dir: $(pwd)" >&2
+            ls -la || true
+            exit 1
+          fi
           echo "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV
 
       - name: Upload artifact to release
