@@ -1,0 +1,103 @@
+name: Build and attach macOS artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: 'Target arch: x86_64, aarch64, or all'
+        required: true
+        default: 'all'
+  release:
+    types: [published]
+
+jobs:
+  build-macos:
+    name: Build macOS examples and upload
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+
+      - name: Prepare targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            ARCH="${{ github.event.inputs.arch }}"
+          else
+            ARCH="all"
+          fi
+          echo "ARCH=$ARCH" >> $GITHUB_ENV
+          if [[ "$ARCH" == "x86_64" || "$ARCH" == "all" ]]; then
+            rustup target add x86_64-apple-darwin || true
+          fi
+          if [[ "$ARCH" == "aarch64" || "$ARCH" == "all" ]]; then
+            rustup target add aarch64-apple-darwin || true
+          fi
+
+      - name: Build examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$ARCH" == "x86_64" || "$ARCH" == "all" ]]; then
+            cargo build --release --examples --target x86_64-apple-darwin || true
+          fi
+          if [[ "$ARCH" == "aarch64" || "$ARCH" == "all" ]]; then
+            cargo build --release --examples --target aarch64-apple-darwin || true
+          fi
+
+      - name: Package artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          REFNAME=${GITHUB_REF##*/}
+          if [ -z "$REFNAME" ]; then
+            REFNAME=${GITHUB_SHA:0:7}
+          fi
+          ZIP_NAME="melsec_com-${REFNAME}-macos-${ARCH}.zip"
+
+          # Collect built example binaries from target directories if they exist
+          cd "$GITHUB_WORKSPACE"
+          tmpdir=$(mktemp -d)
+          # release/examples (host) and target/<triple>/release/examples
+          if [ -d target/release/examples ]; then
+            cp -a target/release/examples "$tmpdir/" || true
+          fi
+          if [ -d target/x86_64-apple-darwin/release/examples ]; then
+            cp -a target/x86_64-apple-darwin/release/examples "$tmpdir/" || true
+          fi
+          if [ -d target/aarch64-apple-darwin/release/examples ]; then
+            cp -a target/aarch64-apple-darwin/release/examples "$tmpdir/" || true
+          fi
+
+          if [ -z "$(ls -A "$tmpdir" 2>/dev/null || true)" ]; then
+            echo "ERROR: No built examples found to package" >&2
+            ls -la target || true
+            exit 1
+          fi
+
+          (cd "$tmpdir" && zip -r "$GITHUB_WORKSPACE/artifacts/${ZIP_NAME}" . -x "*.d" "*.pdb")
+          echo "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV
+
+      - name: Upload artifact to release
+        if: github.event_name == 'release'
+        uses: actions/upload-release-asset@v1
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: artifacts/${{ env.ZIP_NAME }}
+          asset_name: ${{ env.ZIP_NAME }}
+          asset_content_type: application/zip
+
+      - name: Upload build artifact (fallback)
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-artifacts-macos
+          path: artifacts/${{ env.ZIP_NAME }}
