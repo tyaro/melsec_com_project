@@ -11,8 +11,8 @@ jobs:
     strategy:
       matrix:
         # platform combines OS and arch. We'll map to runs-on below.
-        platform: [linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64]
-    runs-on: ${{ matrix.platform == 'macos-x86_64' || matrix.platform == 'macos-aarch64' && 'macos-latest' || 'ubuntu-latest' }}
+        platform: [linux-x86_64, linux-aarch64, macos-aarch64]
+    runs-on: ${{ contains(matrix.platform, 'macos') && 'macos-latest' || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -112,5 +112,5 @@ jobs:
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
         with:
-          name: build-artifacts-${{ matrix.os }}
+          name: build-artifacts-${{ matrix.platform }}
           path: artifacts/${{ env.ZIP_NAME }}
