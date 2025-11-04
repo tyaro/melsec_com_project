@@ -90,9 +90,54 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 	println!("words: {:?}", words);
 
 	Ok(())
-}
+## リリースとアーティファクト
+
+このリポジトリのビルド成果物（実行ファイルや ZIP アーカイブ）は Git 管理下には含めていません。ビルド成果物は GitHub Release または CI のアーティファクトとして提供します。下記は入手方法と簡単な検証手順です。
+
+### リリースの入手方法
+
+- GitHub の Releases ページ（https://github.com/tyaro/melsec_com/releases）から目的のタグ（例: `v0.2.4`）を選び、添付アセット（ZIP）をダウンロードしてください。
+
+### アーティファクトの命名規約
+
+- 生成されるファイル名の例:
+	- `melsec_com-v{version}-linux-x86_64.zip`
+	- `melsec_com-v{version}-linux-aarch64.zip`
+	- `melsec_com-v{version}-macos-x86_64.zip`
+	- `melsec_com-v{version}-macos-aarch64.zip`
+
+- CI 実行の一時的なアーティファクト名は `melsec_com-{ref}-...zip` になることがありますが、リリースアセットとして公開する際は `v{version}` を含めるようにしています。
+
+### チェックサム検証手順（SHA256）
+
+- 各 ZIP ファイルには同名の `.sha256` ファイルが付属します（例: `melsec_com-v0.2.4-linux-x86_64.zip.sha256`）。ダウンロード後、ローカルで次のコマンドで検証できます。
+
+Linux / macOS:
+
+```sh
+# ファイルの SHA256 を表示
+shasum -a 256 melsec_com-v0.2.4-linux-x86_64.zip
+# または
+sha256sum melsec_com-v0.2.4-linux-x86_64.zip
+
+# 付属の .sha256 と照合する
+sha256sum -c melsec_com-v0.2.4-linux-x86_64.zip.sha256
 ```
 
+PowerShell (Windows):
+
+```powershell
+Get-FileHash .\melsec_com-v0.2.4-linux-x86_64.zip -Algorithm SHA256 | Format-List
+```
+
+- 出力のハッシュ値が `.sha256` の値と一致すれば、ファイル整合性は確認できます。
+
+### 備考
+
+- リポジトリには生成物（`release_artifacts/`、`ci_artifacts_*` など）をコミットしない方針です（`.gitignore` に追加済み）。
+- 必要であれば GPG 署名付きのチェックサムや署名の配布に対応できます（導入が必要なら手順を用意します）。
+
+詳細は `docs/release_artifacts.md` にもまとめています。
 
 
 ### Using an existing MelsecClient (recommended for multiple operations)
