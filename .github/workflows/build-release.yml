@@ -99,7 +99,7 @@ jobs:
             echo "Packaging examples from $EXAMPLES_DIR"
             ls -la "$EXAMPLES_DIR" || true
             cd "$EXAMPLES_DIR"
-            zip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d"
+            zip -r "$GITHUB_WORKSPACE/artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d"
           else
             echo "ERROR: EXAMPLES_DIR $EXAMPLES_DIR does not exist" >&2
             echo "Current dir: $(pwd)" >&2
