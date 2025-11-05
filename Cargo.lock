@@ -216,7 +216,6 @@ checksum = "34080505efa8e45a4b816c349525ebe327ceaa8559756f0356cba97ef3bf7432"
 name = "melsec_mc"
 version = "0.2.3"
 dependencies = [
- "bytes",
  "env_logger",
  "log",
  "once_cell",

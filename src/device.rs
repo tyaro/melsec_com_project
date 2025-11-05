@@ -124,6 +124,11 @@ pub fn device_by_symbol(sym: &str) -> Option<&'static Device> {
     DEVICE_BY_SYMBOL.get(sym).copied()
 }
 
+/// Typed lookup by `Symbol` enum. Prefer this in new code.
+pub fn device_by_symbol_enum(sym: Symbol) -> Option<&'static Device> {
+    DEVICE_BY_SYMBOL.get(sym.as_str()).copied()
+}
+
 /// Lookup device by numeric code (u8).
 pub fn device_by_code(code: u8) -> Option<&'static Device> {
     DEVICE_BY_CODE.get(&code).copied()
@@ -273,6 +278,126 @@ fn parse_devices_toml(s: &str) -> Result<Vec<Device>, crate::error::MelsecError>
     }
     Ok(out)
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Symbol {
+    D,
+    W,
+    M,
+    X,
+    Y,
+    L,
+    F,
+    V,
+    B,
+    TS,
+    TC,
+    TN,
+    SN,
+    CN,
+    CS,
+    HS,
+    HR,
+    AR,
+    DM,
+    EM,
+    ZR,
+    LTN,
+    SW,
+    CC,
+    CI,
+    DI,
+    PI,
+    SI,
+    BI,
+    FI,
+    AI,
+    AO,
+}
+impl Symbol {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Symbol::D => "D",
+            Symbol::W => "W",
+            Symbol::M => "M",
+            Symbol::X => "X",
+            Symbol::Y => "Y",
+            Symbol::L => "L",
+            Symbol::F => "F",
+            Symbol::V => "V",
+            Symbol::B => "B",
+            Symbol::TS => "TS",
+            Symbol::TC => "TC",
+            Symbol::TN => "TN",
+            Symbol::SN => "SN",
+            Symbol::CN => "CN",
+            Symbol::CS => "CS",
+            Symbol::HS => "HS",
+            Symbol::HR => "HR",
+            Symbol::AR => "AR",
+            Symbol::DM => "DM",
+            Symbol::EM => "EM",
+            Symbol::ZR => "ZR",
+            Symbol::LTN => "LTN",
+            Symbol::SW => "SW",
+            Symbol::CC => "CC",
+            Symbol::CI => "CI",
+            Symbol::DI => "DI",
+            Symbol::PI => "PI",
+            Symbol::SI => "SI",
+            Symbol::BI => "BI",
+            Symbol::FI => "FI",
+            Symbol::AI => "AI",
+            Symbol::AO => "AO",
+        }
+    }
+    pub fn to_device(&self) -> &'static Device {
+        device_by_symbol_enum(*self).expect("known device symbol")
+    }
+}
+
+impl std::str::FromStr for Symbol {
+    type Err = crate::error::MelsecError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s.to_uppercase().as_str() {
+            "D" => Ok(Symbol::D),
+            "W" => Ok(Symbol::W),
+            "M" => Ok(Symbol::M),
+            "X" => Ok(Symbol::X),
+            "Y" => Ok(Symbol::Y),
+            "L" => Ok(Symbol::L),
+            "F" => Ok(Symbol::F),
+            "V" => Ok(Symbol::V),
+            "B" => Ok(Symbol::B),
+            "TS" => Ok(Symbol::TS),
+            "TC" => Ok(Symbol::TC),
+            "TN" => Ok(Symbol::TN),
+            "SN" => Ok(Symbol::SN),
+            "CN" => Ok(Symbol::CN),
+            "CS" => Ok(Symbol::CS),
+            "HS" => Ok(Symbol::HS),
+            "HR" => Ok(Symbol::HR),
+            "AR" => Ok(Symbol::AR),
+            "DM" => Ok(Symbol::DM),
+            "EM" => Ok(Symbol::EM),
+            "ZR" => Ok(Symbol::ZR),
+            "LTN" => Ok(Symbol::LTN),
+            "SW" => Ok(Symbol::SW),
+            "CC" => Ok(Symbol::CC),
+            "CI" => Ok(Symbol::CI),
+            "DI" => Ok(Symbol::DI),
+            "PI" => Ok(Symbol::PI),
+            "SI" => Ok(Symbol::SI),
+            "BI" => Ok(Symbol::BI),
+            "FI" => Ok(Symbol::FI),
+            "AI" => Ok(Symbol::AI),
+            "AO" => Ok(Symbol::AO),
+            other => Err(crate::error::MelsecError::Protocol(format!("unknown symbol: {}", other))),
+        }
+    }
+}
+
 
 #[cfg(test)]
 mod tests {

@@ -2,29 +2,39 @@ pub mod device;
 pub mod endpoint;
 pub mod error;
 pub mod error_codes;
-pub mod mc4e;
-pub mod parser;
-pub mod poller;
+pub mod mc_define;
+pub mod mc_client;
 pub mod request;
 pub mod response;
-pub mod store;
-pub mod sled_cache;
 pub mod transport;
-pub mod udp_client;
-pub mod transport_adapter;
+
 pub mod command_registry;
 pub mod device_registry;
+pub mod commands;
+pub mod plc_series;
 
 pub use endpoint::ConnectionTarget;
 pub use error::MelsecError;
-// high-level thin wrappers removed: prefer direct use of `MelsecClient` methods
-pub use request::McRequest;
-// Backwards-compat deprecated aliases re-exported at crate root for doctests and consumers.
-#[allow(deprecated)]
-pub use request::Mc3eRequest;
-#[allow(deprecated)]
-pub use request::Mc3eRequestBuilder;
-pub use response::McResponse;
-pub use transport::MelsecClient;
-pub use udp_client::MelsecUdpClient;
-pub use device_registry::DeviceRegistry;
+
+/// Initialize embedded default definitions (commands and error codes) into global registries.
+///
+/// This is a convenience for applications that want to explicitly initialize the
+/// built-in `commands.toml` and `error_codes.toml` into the global registries.
+/// If the command registry is already set, that error is ignored; other errors
+/// are returned.
+pub fn init_defaults() -> Result<(), MelsecError> {
+	// Try to set commands; if already set, ignore that specific error.
+	match crate::command_registry::CommandRegistry::load_and_set_global_from_src() {
+		Ok(()) => {}
+		Err(e) => {
+			// If it's the "already set" protocol error, ignore.
+			let msg = format!("{}", e);
+			if !msg.contains("global CommandRegistry already set") {
+				return Err(e);
+			}
+		}
+	}
+	// Register error codes; this helper overwrites or sets the registry.
+	crate::error_codes::register_error_codes_from_src()?;
+	Ok(())
+}

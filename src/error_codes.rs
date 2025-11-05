@@ -179,21 +179,51 @@ pub fn register_error_codes_from_str(s: &str) -> Result<(), MelsecError> {
     let reg = ErrorRegistry::from_str(s)?;
     // If registry already set, overwrite like previous behavior by replacing the map
     if let Some(cell) = ERROR_REGISTRY.get() {
-        let mut w = cell.write().map_err(|_| MelsecError::Protocol("error registry lock poisoned".into()))?;
+        // attempt to acquire write lock; if poisoned, recover the inner map
+        let mut w = match cell.write() {
+            Ok(guard) => guard,
+            Err(poison) => poison.into_inner(),
+        };
         w.clear();
         for e in reg.codes.iter() {
             w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
         }
         Ok(())
     } else {
-        reg.register_codes()
+        // Try to register; if another thread set the registry concurrently, fall back to overwrite
+        match reg.register_codes() {
+            Ok(()) => Ok(()),
+            Err(e) => {
+                let msg = format!("{}", e);
+                if msg.contains("error registry already registered") {
+                    if let Some(cell) = ERROR_REGISTRY.get() {
+                        let mut w = match cell.write() {
+                            Ok(guard) => guard,
+                            Err(poison) => poison.into_inner(),
+                        };
+                        w.clear();
+                        for e in reg.codes.iter() {
+                            w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
+                        }
+                        Ok(())
+                    } else {
+                        Err(e)
+                    }
+                } else {
+                    Err(e)
+                }
+            }
+        }
     }
 }
 
 pub fn register_error_codes_from_path(path: &Path) -> Result<(), MelsecError> {
     let reg = ErrorRegistry::from_path(path)?;
     if let Some(cell) = ERROR_REGISTRY.get() {
-        let mut w = cell.write().map_err(|_| MelsecError::Protocol("error registry lock poisoned".into()))?;
+        let mut w = match cell.write() {
+            Ok(guard) => guard,
+            Err(poison) => poison.into_inner(),
+        };
         w.clear();
         for e in reg.codes.iter() {
             w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
@@ -211,13 +241,30 @@ pub fn register_error_codes_from_exe_define() -> Result<(), MelsecError> {
 /// Convenience: register the embedded `src/error_codes.toml` bundled with the crate.
 pub fn register_error_codes_from_src() -> Result<(), MelsecError> {
     let s = include_str!("error_codes.toml");
-    register_error_codes_from_str(s)
+    match register_error_codes_from_str(s) {
+        Ok(()) => Ok(()),
+        Err(e) => {
+            let msg = format!("{}", e);
+            if msg.contains("error registry already registered") {
+                // Another thread/process registered concurrently; treat as ok.
+                Ok(())
+            } else {
+                Err(e)
+            }
+        }
+    }
 }
 
 /// コード説明を返す。登録があればそちらを優先し、なければ既存のハードコード版へフォールバックする。
 pub fn code_description(code: u16) -> Option<String> {
     get_global_registry()
         .and_then(|map| map.get(&code).and_then(|e| e.description.clone()))
+}
+
+/// Return registered error code name (e.g. "MC_ERR_C061") if available
+pub fn code_name(code: u16) -> Option<String> {
+    get_global_registry()
+        .and_then(|map| map.get(&code).and_then(|e| e.name.clone()))
 }
 
 /// カテゴリ判定: 登録があればそれを優先、無ければ従来の範囲判定へフォールバック
@@ -287,7 +334,7 @@ code = "0xC044"
 description = "ICMPのエラーパケットを受信した"
 category = "Icmp"
 "#;
-    let _ = register_error_codes_from_str(toml);
+    register_error_codes_from_str(toml).expect("register error codes");
 
         assert_eq!(code_description(0x0000), Some("正常完了".into()));
         assert!(code_description(0x0054).unwrap().contains("Ethernet"));
@@ -317,7 +364,7 @@ category = "Transport"
 code = "0xC044"
 category = "Icmp"
 "#;
-    let _ = register_error_codes_from_str(toml);
+    register_error_codes_from_str(toml).expect("register error codes");
 
         assert_eq!(code_category(0x0000), ErrorCategory::Success);
         assert_eq!(code_category(0x0002), ErrorCategory::Addressing);

@@ -2,7 +2,7 @@
 
 [[device]]
 symbol = "SM"
-code = 145
+code = 0x91
 category = "Bit"
 base = "Decimal"
 description = "特殊リレー"
@@ -10,7 +10,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "SD"
-code = 169
+code = 0xA9
 category = "Word"
 base = "Decimal"
 description = "特殊レジスタ"
@@ -18,7 +18,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "X"
-code = 156
+code = 0x9C
 category = "Bit"
 base = "Hexadecimal"
 description = "入力リレー"
@@ -26,7 +26,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "Y"
-code = 157
+code = 0x9D
 category = "Bit"
 base = "Hexadecimal"
 description = "出力リレー"
@@ -34,7 +34,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "M"
-code = 144
+code = 0x90
 category = "Bit"
 base = "Decimal"
 description = "内部リレー"
@@ -42,7 +42,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "L"
-code = 146
+code = 0x92
 category = "Bit"
 base = "Decimal"
 description = "ラッチリレー"
@@ -50,7 +50,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "F"
-code = 147
+code = 0x93
 category = "Bit"
 base = "Decimal"
 description = "アナシエータ"
@@ -58,7 +58,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "V"
-code = 148
+code = 0x94
 category = "Bit"
 base = "Decimal"
 description = "エッジリレー"
@@ -66,7 +66,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "B"
-code = 160
+code = 0xA0
 category = "Bit"
 base = "Hexadecimal"
 description = "リンクリレー"
@@ -74,7 +74,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "D"
-code = 168
+code = 0xA8
 category = "Word"
 base = "Decimal"
 description = "データレジスタ"
@@ -82,7 +82,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "W"
-code = 180
+code = 0xB4
 category = "Word"
 base = "Hexadecimal"
 description = "リンクレジスタ"
@@ -90,7 +90,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "TS"
-code = 193
+code = 0xC1
 category = "Bit"
 base = "Decimal"
 description = "タイマ接点"
@@ -98,7 +98,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "TC"
-code = 192
+code = 0xC0
 category = "Bit"
 base = "Decimal"
 description = "タイマコイル"
@@ -106,7 +106,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "TN"
-code = 194
+code = 0xC2
 category = "Word"
 base = "Decimal"
 description = "タイマ現在値"
@@ -114,7 +114,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "LTS"
-code = 81
+code = 0x51
 category = "Bit"
 base = "Decimal"
 description = "ロングタイマ接点"
@@ -122,7 +122,7 @@ series = ["R"]
 
 [[device]]
 symbol = "LTC"
-code = 80
+code = 0x50
 category = "Bit"
 base = "Decimal"
 description = "ロングタイマコイル"
@@ -130,7 +130,7 @@ series = ["R"]
 
 [[device]]
 symbol = "LTN"
-code = 82
+code = 0x52
 category = "DoubleWord"
 base = "Decimal"
 description = "ロングタイマ現在値"
@@ -138,7 +138,7 @@ series = ["R"]
 
 [[device]]
 symbol = "STS"
-code = 199
+code = 0xC7
 category = "Bit"
 base = "Decimal"
 description = "積算タイマ接点"
@@ -146,7 +146,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "STC"
-code = 198
+code = 0xC6
 category = "Bit"
 base = "Decimal"
 description = "積算タイマコイル"
@@ -154,7 +154,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "STN"
-code = 200
+code = 0xC8
 category = "Word"
 base = "Decimal"
 description = "積算タイマ現在値"
@@ -162,7 +162,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "LSTS"
-code = 89
+code = 0x59
 category = "Bit"
 base = "Decimal"
 description = "ロング積算タイマ接点"
@@ -170,7 +170,7 @@ series = ["R"]
 
 [[device]]
 symbol = "LSTC"
-code = 88
+code = 0x58
 category = "Bit"
 base = "Decimal"
 description = "ロング積算タイマコイル"
@@ -178,7 +178,7 @@ series = ["R"]
 
 [[device]]
 symbol = "LSTN"
-code = 90
+code = 0x52
 category = "Word"
 base = "Decimal"
 description = "ロング積算タイマ現在値"
@@ -186,7 +186,7 @@ series = ["R"]
 
 [[device]]
 symbol = "CS"
-code = 196
+code = 0xC3
 category = "Bit"
 base = "Decimal"
 description = "カウンタ接点"
@@ -194,7 +194,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "CC"
-code = 195
+code = 0xC4
 category = "Bit"
 base = "Decimal"
 description = "カウンタコイル"
@@ -202,7 +202,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "CN"
-code = 197
+code = 0xC5
 category = "Word"
 base = "Decimal"
 description = "カウンタ現在値"
@@ -210,7 +210,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "LCS"
-code = 85
+code = 0x55
 category = "Bit"
 base = "Decimal"
 description = "ロングカウンタ接点"
@@ -218,7 +218,7 @@ series = ["R"]
 
 [[device]]
 symbol = "LCC"
-code = 84
+code = 0x54
 category = "Bit"
 base = "Decimal"
 description = "ロングカウンタコイル"
@@ -226,7 +226,7 @@ series = ["R"]
 
 [[device]]
 symbol = "LCN"
-code = 86
+code = 0x56
 category = "DoubleWord"
 base = "Decimal"
 description = "ロングカウンタ現在値"
@@ -234,7 +234,7 @@ series = ["R"]
 
 [[device]]
 symbol = "SB"
-code = 161
+code = 0xA1
 category = "Bit"
 base = "Hexadecimal"
 description = "リンク特殊リレー"
@@ -242,7 +242,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "SW"
-code = 181
+code = 0xB5
 category = "Word"
 base = "Hexadecimal"
 description = "リンク特殊レジスタ"
@@ -250,7 +250,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "S"
-code = 152
+code = 0x98
 category = "Bit"
 base = "Decimal"
 description = "ステップリレー"
@@ -258,7 +258,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "DX"
-code = 162
+code = 0xA2
 category = "Bit"
 base = "Hexadecimal"
 description = "ダイレクトアクセス入力"
@@ -266,7 +266,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "DY"
-code = 163
+code = 0xA3
 category = "Bit"
 base = "Hexadecimal"
 description = "ダイレクトアクセス出力"
@@ -274,7 +274,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "Z"
-code = 204
+code = 0xCC
 category = "Bit"
 base = "Decimal"
 description = "インデックスレジスタ"
@@ -282,7 +282,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "LZ"
-code = 98
+code = 0x62
 category = "Bit"
 base = "Decimal"
 description = "ロングインデックスレジスタ"
@@ -290,7 +290,7 @@ series = ["R"]
 
 [[device]]
 symbol = "R"
-code = 175
+code = 0xAF
 category = "Word"
 base = "Decimal"
 description = "ファイルレジスタ(ブロック切替方式)"
@@ -298,7 +298,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "ZR"
-code = 176
+code = 0xB0
 category = "Word"
 base = "Decimal"
 description = "ファイルレジスタ(連番アクセス方式)"
@@ -306,7 +306,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "RD"
-code = 44
+code = 0x2C
 category = "Word"
 base = "Decimal"
 description = "リフレッシュデータレジスタ"

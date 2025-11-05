@@ -19,7 +19,6 @@ struct DeviceRaw {
     pub category: String,
     pub base: Option<String>,
     pub description: Option<String>,
-    pub series: Option<Vec<String>>,
     // optional GUI display name
     pub gui_name: Option<String>,
     // optional compatible series list
