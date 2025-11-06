@@ -3,7 +3,7 @@
 このリポジトリは Tokio ベースの Rust ライブラリ `melsec_mc` で、Mitsubishi PLC の MC プロトコル（Ethernet, MC3E 相当）の低レベル送受信と小さなクライアントラッパーを提供します。
 
 要点（すぐ参照すると便利な箇所）
-- 高レベル公開型: `MelsecClient` (`src/transport.rs`, re-exported in `src/lib.rs`) — ソケット送受信、フレーム化、簡易リクエスト実行を持つ中心コンポーネント。
+- 高レベル公開型: `McClient` (`src/transport.rs`, re-exported in `src/lib.rs`) — ソケット送受信、フレーム化、簡易リクエスト実行を持つ中心コンポーネント。
 - リクエスト構築: `Mc3eRequest` と `Mc3eRequestBuilder` (`src/request.rs`) — サブヘッダ、アクセス経路、監視タイマ、要求データを組み立てる。使い方の一例: `Mc3eRequest::for_read_words_with_target(&target, "D", 0, 10)`。
 -- 応答解析: `parse_mc_payload` (`src/parser.rs`) は生の MC3E/MC4E ペイロードを解析し `McResponse` を返す。`end_code` / `has_end_code` の扱いに注意。
 - デバイス情報: `src/device.rs` はビルド時生成ファイル (`src/device_code_gen.rs`, `src/devices_gen.rs`) を `include!` して使う。これらは `build.rs` によって生成される（`cargo build` が自動で実行）。
@@ -13,7 +13,7 @@
 - 送受信 API:
   - 低レベル送信/受信: `send_raw` / `recv_raw`（`src/transport.rs`）
   - 高レベル交換: `fetch_and_extract` は受信後に長さプレフィックス除去と `parse_mc_payload` を実行し、エンドコードの検査を行う。
-- ConnectionTarget (`src/endpoint.rs`) を通して `access_route` や `monitor_timer` を一元管理する慣習がある。`MelsecClient` に `target` を設定しておくと `read_words_for` 等の簡易 API が使える。
+ - ConnectionTarget (`src/endpoint.rs`) を通して `access_route` や `monitor_timer` を一元管理する慣習がある。`McClient` に `target` を設定しておくと `read_words` 等の簡易 API が使える。
 - Device コードは `sled` キャッシュで上書き可能: `sled_cache` モジュールを参照。CI/ビルドで生成される `device_*_gen.rs` を手で編集しないでください。
 
 デバッグ／実行方法（ローカル）
