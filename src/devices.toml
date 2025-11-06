@@ -1,3 +1,5 @@
+# devices.toml - canonical device list (generated from previous device_gen)
+
 [[device]]
 symbol = "SM"
 code = 0x91
@@ -176,7 +178,7 @@ series = ["R"]
 
 [[device]]
 symbol = "LSTN"
-code = 0x5A
+code = 0x52
 category = "Word"
 base = "Decimal"
 description = "ロング積算タイマ現在値"
@@ -184,7 +186,7 @@ series = ["R"]
 
 [[device]]
 symbol = "CS"
-code = 0xC4
+code = 0xC3
 category = "Bit"
 base = "Decimal"
 description = "カウンタ接点"
@@ -192,7 +194,7 @@ series = ["Q","R"]
 
 [[device]]
 symbol = "CC"
-code = 0xC3
+code = 0xC4
 category = "Bit"
 base = "Decimal"
 description = "カウンタコイル"

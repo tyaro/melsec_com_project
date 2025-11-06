@@ -1,0 +1,1270 @@
+Build examples and upload artifacts (linux-aarch64)	Set up job	﻿2025-11-04T01:57:21.9484100Z Current runner version: '2.329.0'
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9508209Z ##[group]Runner Image Provisioner
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9509102Z Hosted Compute Agent
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9509636Z Version: 20251016.436
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9510433Z Commit: 8ab8ac8bfd662a3739dab9fe09456aba92132568
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9511182Z Build Date: 2025-10-15T20:44:12Z
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9511759Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9512318Z ##[group]Operating System
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9512822Z Ubuntu
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9513368Z 24.04.3
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9513797Z LTS
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9514237Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9514751Z ##[group]Runner Image
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9515339Z Image: ubuntu-24.04
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9515837Z Version: 20251030.96.2
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9516908Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20251030.96/images/ubuntu/Ubuntu2404-Readme.md
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9518317Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20251030.96
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9519506Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9520856Z ##[group]GITHUB_TOKEN Permissions
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9522730Z Contents: read
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9523266Z Metadata: read
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9523772Z Packages: read
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9524299Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9526562Z Secret source: Actions
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9527370Z Prepare workflow directory
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9841558Z Prepare all required actions
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:21.9880811Z Getting action download info
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:22.4733203Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:22.6554398Z Download action repository 'actions-rs/toolchain@v1' (SHA:16499b5e05bf2e26879000db0c1d13f7e13fa3af)
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:23.1258908Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:23.2623713Z Download action repository 'actions/upload-release-asset@v1' (SHA:e8f9f06c4b078e705bd2ea027f0926603fc9b4d5)
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:23.6864535Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Build examples and upload artifacts (linux-aarch64)	Set up job	2025-11-04T01:57:23.9011521Z Complete job name: Build examples and upload artifacts (linux-aarch64)
+Build examples and upload artifacts (linux-aarch64)	Checkout	﻿2025-11-04T01:57:23.9801954Z ##[group]Run actions/checkout@v4
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9803261Z with:
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9804047Z   repository: tyaro/melsec_com
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9805296Z   token: ***
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9806069Z   ssh-strict: true
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9806871Z   ssh-user: git
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9807700Z   persist-credentials: true
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9808612Z   clean: true
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9809429Z   sparse-checkout-cone-mode: true
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9810601Z   fetch-depth: 1
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9811398Z   fetch-tags: false
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9812223Z   show-progress: true
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9813042Z   lfs: false
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9813799Z   submodules: false
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9814623Z   set-safe-directory: true
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:23.9815747Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0883617Z Syncing repository: tyaro/melsec_com
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0886206Z ##[group]Getting Git version info
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0887800Z Working directory is '/home/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0890189Z [command]/usr/bin/git version
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0949239Z git version 2.51.2
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0974813Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0988636Z Temporarily overriding HOME='/home/runner/work/_temp/5ac4651c-134a-4e15-ab69-2785d562132d' before making global git config changes
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0993708Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.0997712Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1034978Z Deleting the contents of '/home/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1038107Z ##[group]Initializing the repository
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1042212Z [command]/usr/bin/git init /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1128574Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1132271Z hint: is subject to change. To configure the initial branch name to use in all
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1135104Z hint: of your new repositories, which will suppress this warning, call:
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1137123Z hint:
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1138821Z hint: 	git config --global init.defaultBranch <name>
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1140467Z hint:
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1141853Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1144324Z hint: 'development'. The just-created branch can be renamed via this command:
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1146039Z hint:
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1147111Z hint: 	git branch -m <name>
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1148290Z hint:
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1149912Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1152209Z Initialized empty Git repository in /home/runner/work/melsec_com/melsec_com/.git/
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1155633Z [command]/usr/bin/git remote add origin https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1179276Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1180888Z ##[group]Disabling automatic garbage collection
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1182633Z [command]/usr/bin/git config --local gc.auto 0
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1210105Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1211424Z ##[group]Setting up auth
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1216008Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1245164Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1576204Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1611797Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1830718Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1863636Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1866445Z ##[group]Fetching the repository
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.1882492Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1418eb4aa41e320b071ad75f5f5acef3ef4c472d:refs/remotes/origin/main
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5806020Z From https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5807662Z  * [new ref]         1418eb4aa41e320b071ad75f5f5acef3ef4c472d -> origin/main
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5836718Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5837504Z ##[group]Determining the checkout info
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5840001Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5845176Z [command]/usr/bin/git sparse-checkout disable
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5884980Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5911749Z ##[group]Checking out the ref
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5915860Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.5999281Z Switched to a new branch 'main'
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.6002353Z branch 'main' set up to track 'origin/main'.
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.6007377Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.6040518Z [command]/usr/bin/git log -1 --format=%H
+Build examples and upload artifacts (linux-aarch64)	Checkout	2025-11-04T01:57:24.6061948Z 1418eb4aa41e320b071ad75f5f5acef3ef4c472d
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	﻿2025-11-04T01:57:24.6250099Z ##[group]Run actions-rs/toolchain@v1
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.6250467Z with:
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.6250684Z   toolchain: stable
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.6250918Z   override: true
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.6251147Z   default: false
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.6251369Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.7198637Z [command]/home/runner/.cargo/bin/rustup show
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.7969115Z Default host: x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.7970077Z rustup home:  /home/runner/.rustup
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.7970576Z 
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8616758Z installed toolchains
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8617656Z --------------------
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8618235Z stable-x86_64-unknown-linux-gnu (active, default)
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8618688Z 
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8618852Z active toolchain
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8619247Z ----------------
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8619659Z name: stable-x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8620456Z active because: it's the default toolchain
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8620890Z installed targets:
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8621288Z   x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.8662353Z [command]/home/runner/.cargo/bin/rustup toolchain install stable
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:25.1033927Z info: syncing channel updates for 'stable-x86_64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:25.2277642Z info: latest update on 2025-10-30, rust version 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:25.2584715Z info: downloading component 'clippy'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:25.3236190Z info: downloading component 'rustfmt'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:25.3517643Z info: downloading component 'cargo'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:25.4015419Z info: downloading component 'rust-std'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:25.9354981Z info: downloading component 'rustc'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.2523140Z info: removing previous version of component 'clippy'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.2647420Z info: removing previous version of component 'rustfmt'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.2709026Z info: removing previous version of component 'cargo'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.2959047Z info: removing previous version of component 'rust-std'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.3065100Z info: removing previous version of component 'rustc'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.3310395Z info: installing component 'clippy'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.7105929Z info: installing component 'rustfmt'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:26.9461469Z info: installing component 'cargo'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:27.6439700Z info: installing component 'rust-std'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:29.5264822Z info: installing component 'rustc'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1139631Z 
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1238144Z   stable-x86_64-unknown-linux-gnu updated - rustc 1.91.0 (f8297e351 2025-10-28) (from rustc 1.90.0 (1159e78c4 2025-09-14))
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1239127Z 
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1272643Z [command]/home/runner/.cargo/bin/rustup override set stable
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1335659Z info: override toolchain for '/home/runner/work/melsec_com/melsec_com' set to 'stable-x86_64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1357309Z ##[group]Gathering installed versions
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1366728Z [command]/home/runner/.cargo/bin/rustc -V
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1880402Z rustc 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1919955Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1932916Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.1935120Z [command]/home/runner/.cargo/bin/cargo -V
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2388508Z cargo 1.91.0 (ea2d97820 2025-10-10)
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2403249Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2408859Z [command]/home/runner/.cargo/bin/rustup -V
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2460028Z rustup 1.28.2 (e4f3ad6f8 2025-04-28)
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2460733Z info: This is the version for the rustup toolchain manager, not the rustc compiler.
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2917547Z info: The currently active `rustc` version is `rustc 1.91.0 (f8297e351 2025-10-28)`
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2941003Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-aarch64)	Install Rust toolchain	2025-11-04T01:57:34.2943266Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	﻿2025-11-04T01:57:34.3862267Z ##[group]Run actions/cache@v4
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3862552Z with:
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3862744Z   path: ~/.cargo/registry
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	~/.cargo/git
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3863235Z   key: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3863696Z   enableCrossOsArchive: false
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3863930Z   fail-on-cache-miss: false
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3864131Z   lookup-only: false
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3864319Z   save-always: false
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.3864493Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:34.7753585Z Cache hit for: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:36.0936742Z Received 0 of 56579726 (0.0%), 0.0 MBs/sec
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:36.6699254Z Received 56579726 of 56579726 (100.0%), 34.2 MBs/sec
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:36.6700143Z Cache Size: ~54 MB (56579726 B)
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:36.6725957Z [command]/usr/bin/tar -xf /home/runner/work/_temp/9fcef08e-9057-4ac3-bb20-5f3a4615a934/cache.tzst -P -C /home/runner/work/melsec_com/melsec_com --use-compress-program unzstd
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:37.2998578Z Cache restored successfully
+Build examples and upload artifacts (linux-aarch64)	Cache cargo registry	2025-11-04T01:57:37.3194674Z Cache restored from key: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-aarch64)	Fetch dependencies	﻿2025-11-04T01:57:37.3306262Z ##[group]Run cargo fetch
+Build examples and upload artifacts (linux-aarch64)	Fetch dependencies	2025-11-04T01:57:37.3306559Z [36;1mcargo fetch[0m
+Build examples and upload artifacts (linux-aarch64)	Fetch dependencies	2025-11-04T01:57:37.3343384Z shell: /usr/bin/bash -e {0}
+Build examples and upload artifacts (linux-aarch64)	Fetch dependencies	2025-11-04T01:57:37.3343637Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	﻿2025-11-04T01:57:37.4667564Z ##[group]Run set -euo pipefail
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4667940Z [36;1mset -euo pipefail[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4668183Z [36;1mPLATFORM=linux-aarch64[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4668426Z [36;1mREFNAME=${GITHUB_REF##*/}[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4668682Z [36;1mif [ -z "$REFNAME" ]; then[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4668922Z [36;1m  REFNAME=${GITHUB_SHA:0:7}[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4669142Z [36;1mfi[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4669327Z [36;1mmkdir -p artifacts[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4669557Z [36;1m[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4669731Z [36;1mcase "$PLATFORM" in[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4670232Z [36;1m  linux-x86_64)[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4670497Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-x86_64.zip"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4670812Z [36;1m    echo "Building native linux x86_64"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4671119Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4671411Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4671665Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4671854Z [36;1m  linux-aarch64)[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4672153Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-aarch64.zip"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4672519Z [36;1m    echo "Building linux aarch64 using cross (Docker-backed)"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4672943Z [36;1m    # Install cross (uses Docker under the hood). Requires Docker on runner.[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4673321Z [36;1m    cargo install cross --locked || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4673630Z [36;1m    # Ensure the aarch64 target exists for fallbacks[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4673980Z [36;1m    rustup target add aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4674357Z [36;1m    # Try to build using cross for more reliable cross-compilation[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4674714Z [36;1m    if command -v cross >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4675113Z [36;1m      cross build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4675586Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4675926Z [36;1m    else[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4676179Z [36;1m      # Fallback to local cross compile if cross is not available[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4676567Z [36;1m      echo "cross not available; attempting local cross build"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4676908Z [36;1m      if command -v sudo >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4677315Z [36;1m        sudo apt-get update -y && sudo apt-get install -y gcc-aarch64-linux-gnu || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4677871Z [36;1m      fi[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4678188Z [36;1m      cargo build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4678676Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4679013Z [36;1m    fi[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4679185Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4679365Z [36;1m  macos-x86_64)[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4679626Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-x86_64.zip"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4680156Z [36;1m    echo "Building macOS (native)"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4680441Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4680740Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4680993Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4681178Z [36;1m  macos-aarch64)[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4681451Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-aarch64.zip"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4681806Z [36;1m    echo "Building macOS arm64 (native if runner is arm)"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4682234Z [36;1m    # On macOS runners, building for arm64 is typically native on Apple Silicon runners.[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4682696Z [36;1m    # Try building target if requested; fallback to native build.[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4683063Z [36;1m    rustup target add aarch64-apple-darwin || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4683381Z [36;1m    cargo build --release --examples || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4683672Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4684098Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4684267Z [36;1m  *)[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4684473Z [36;1m    echo "Unknown platform: $PLATFORM" >&2[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4684732Z [36;1m    exit 1[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4684910Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4685071Z [36;1mesac[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4685235Z [36;1m[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4685528Z [36;1m# Package artifacts: exclude debug symbols (.pdb) and dependency files (.d)[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4685899Z [36;1mcd "$EXAMPLES_DIR" || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4686282Z [36;1mzip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d" || true[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4686653Z [36;1mecho "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV[0m
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4721399Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4721731Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.4784455Z Building linux aarch64 using cross (Docker-backed)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.5400332Z     Updating crates.io index
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.6038101Z  Downloading crates ...
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.8461632Z   Downloaded cross v0.2.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.8687397Z   Installing cross v0.2.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:37.8699456Z     Updating crates.io index
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.0582865Z     Updating crates.io index
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1538387Z  Downloading crates ...
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1817301Z   Downloaded shell-words v1.1.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1842263Z   Downloaded atty v0.2.14
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1854469Z   Downloaded const-sha1 v0.2.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1873803Z   Downloaded directories v4.0.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1892348Z   Downloaded owo-colors v3.4.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1921406Z   Downloaded serde_ignored v0.1.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1937717Z   Downloaded version_check v0.9.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1951983Z   Downloaded termcolor v1.1.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1964302Z   Downloaded syn v1.0.98
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2059654Z   Downloaded miniz_oxide v0.5.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2082046Z   Downloaded thiserror-impl v1.0.31
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2094821Z   Downloaded clap_derive v3.2.7
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2113678Z   Downloaded semver v1.0.12
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2140571Z   Downloaded shell-escape v0.1.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2150572Z   Downloaded proc-macro-error v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2190358Z   Downloaded remove_dir_all v0.5.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2202175Z   Downloaded thiserror v1.0.31
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2247805Z   Downloaded ryu v1.0.10
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2281417Z   Downloaded rustc_version v0.4.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2293788Z   Downloaded adler v1.0.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2310269Z   Downloaded strsim v0.10.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2324127Z   Downloaded clap_lex v0.2.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2335041Z   Downloaded tempfile v3.3.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2362632Z   Downloaded which v4.2.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2381023Z   Downloaded unicode-ident v1.0.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2412723Z   Downloaded toml v0.5.9
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2442094Z   Downloaded serde v1.0.138
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2476007Z   Downloaded hashbrown v0.12.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2513630Z   Downloaded backtrace v0.3.66
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2577593Z   Downloaded serde_json v1.0.82
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2657585Z   Downloaded serde_derive v1.0.138
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2681719Z   Downloaded object v0.29.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2763647Z   Downloaded nix v0.24.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2860636Z   Downloaded clap v3.2.8
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2961207Z   Downloaded once_cell v1.13.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.2982221Z   Downloaded addr2line v0.17.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3001459Z   Downloaded textwrap v0.15.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3021203Z   Downloaded quote v1.0.20
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3047142Z   Downloaded indexmap v1.9.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3078523Z   Downloaded ctrlc v3.2.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3094384Z   Downloaded supports-color v1.3.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3107236Z   Downloaded rustc-demangle v0.1.21
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3122286Z   Downloaded fastrand v1.7.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3134460Z   Downloaded libc v0.2.126
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3378979Z   Downloaded os_str_bytes v6.1.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3397899Z   Downloaded either v1.7.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3410278Z   Downloaded dirs-sys v0.3.7
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3420037Z   Downloaded memchr v2.5.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3460468Z   Downloaded autocfg v1.1.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3475067Z   Downloaded gimli v0.26.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3607613Z   Downloaded proc-macro-error-attr v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3617261Z   Downloaded is_ci v1.1.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3626845Z   Downloaded cfg-if v1.0.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3637508Z   Downloaded heck v0.4.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3649276Z   Downloaded home v0.5.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3657689Z   Downloaded proc-macro2 v1.0.40
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3678072Z   Downloaded indenter v0.3.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3688906Z   Downloaded eyre v0.6.8
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3721404Z   Downloaded cc v1.0.73
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3743664Z   Downloaded itoa v1.0.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.3762441Z   Downloaded color-eyre v0.6.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.4083335Z    Compiling proc-macro2 v1.0.40
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.4083984Z    Compiling unicode-ident v1.0.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.4084495Z    Compiling quote v1.0.20
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.4084958Z    Compiling libc v0.2.126
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.4692550Z    Compiling syn v1.0.98
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.6538187Z    Compiling version_check v0.9.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.6542627Z    Compiling serde_derive v1.0.138
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.7876537Z    Compiling serde v1.0.138
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.8691213Z    Compiling proc-macro-error-attr v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.9090905Z    Compiling cfg-if v1.0.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.9364109Z    Compiling memchr v2.5.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.0774639Z    Compiling proc-macro-error v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.1484437Z    Compiling autocfg v1.1.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.1517390Z    Compiling cc v1.0.73
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.3864955Z    Compiling indexmap v1.9.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.7020650Z    Compiling atty v0.2.14
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.8123618Z    Compiling is_ci v1.1.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.8822969Z    Compiling bitflags v1.3.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.9106618Z    Compiling adler v1.0.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.9203413Z    Compiling backtrace v0.3.66
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.9913929Z    Compiling gimli v0.26.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:40.0222515Z    Compiling once_cell v1.13.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:40.1608309Z    Compiling eyre v0.6.8
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:40.2410945Z    Compiling semver v1.0.12
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:40.3646129Z    Compiling object v0.29.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:40.3763479Z    Compiling miniz_oxide v0.5.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.5167096Z    Compiling supports-color v1.3.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.7033741Z    Compiling os_str_bytes v6.1.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.8771386Z    Compiling rustc-demangle v0.1.21
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.4201209Z    Compiling addr2line v0.17.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.5134000Z    Compiling indenter v0.3.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.5583025Z    Compiling hashbrown v0.12.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.6852391Z    Compiling heck v0.4.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.8174427Z    Compiling serde_json v1.0.82
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.9595756Z    Compiling clap_derive v3.2.7
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:43.7028218Z    Compiling thiserror-impl v1.0.31
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:44.5962719Z    Compiling clap_lex v0.2.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:44.7665787Z    Compiling owo-colors v3.4.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:45.1890223Z    Compiling nix v0.24.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:45.2103383Z    Compiling dirs-sys v0.3.7
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:45.4838102Z    Compiling textwrap v0.15.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:45.7367853Z    Compiling either v1.7.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:45.8498570Z    Compiling termcolor v1.1.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:45.9281284Z    Compiling ryu v1.0.10
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.0931656Z    Compiling fastrand v1.7.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.1432568Z    Compiling itoa v1.0.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.2299552Z    Compiling strsim v0.10.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.2586433Z    Compiling cross v0.2.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.4505274Z    Compiling remove_dir_all v0.5.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.4665232Z    Compiling clap v3.2.8
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.4795844Z    Compiling tempfile v3.3.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.6820231Z    Compiling ctrlc v3.2.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.7604287Z    Compiling which v4.2.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.8450284Z    Compiling color-eyre v0.6.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.9533422Z    Compiling directories v4.0.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.1655072Z    Compiling rustc_version v0.4.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.5331245Z    Compiling thiserror v1.0.31
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.5721273Z    Compiling shell-escape v0.1.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.7034328Z    Compiling home v0.5.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.7378281Z    Compiling shell-words v1.1.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.7802697Z    Compiling const-sha1 v0.2.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.2725458Z    Compiling serde_ignored v0.1.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.3486213Z    Compiling toml v0.5.9
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:08.3209158Z     Finished `release` profile [optimized] target(s) in 30.79s
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:08.3271571Z   Installing /home/runner/.cargo/bin/cross
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:08.3272090Z   Installing /home/runner/.cargo/bin/cross-util
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:08.3274113Z    Installed package `cross v0.2.5` (executables `cross`, `cross-util`)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:08.4966048Z info: downloading component 'rust-std' for 'aarch64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:09.0615252Z info: installing component 'rust-std' for 'aarch64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:11.3358880Z info: syncing channel updates for 'stable-x86_64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:11.3496112Z 
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:11.3591598Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:11.3592082Z 
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:11.6132590Z info: downloading component 'rust-src'
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:11.6502016Z info: installing component 'rust-src'
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.0253043Z Unable to find image 'ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5' locally
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.6441504Z 0.2.5: Pulling from cross-rs/aarch64-unknown-linux-gnu
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7991244Z 58690f9b18fc: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7991703Z b51569e7c507: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7992365Z da8ef40b9eca: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7992637Z fb15d46c38dc: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7993010Z 9d5962c83f5f: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7993354Z 9cccf86b8f43: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7993711Z 4c6d73517e75: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7994038Z 4afe128e6862: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7994391Z 2765f54cfdee: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7994736Z 40c841a9d0e8: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7995085Z 70c492706cd4: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7995427Z b376264cc3c9: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7995772Z f94a42110e99: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7996035Z 29835156cc05: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7996387Z d48b139772fe: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7996730Z 55ba4d0a0c25: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7997279Z 5f4fa2c62d4d: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7997505Z 6bc43a1e4611: Pulling fs layer
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7997706Z 70c492706cd4: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7997890Z b376264cc3c9: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7998070Z f94a42110e99: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7998245Z 29835156cc05: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7998413Z 5f4fa2c62d4d: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7998589Z d48b139772fe: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7998770Z 55ba4d0a0c25: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7998947Z fb15d46c38dc: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7999116Z 6bc43a1e4611: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7999295Z 9d5962c83f5f: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7999468Z 2765f54cfdee: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.7999648Z 4afe128e6862: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.8000383Z 40c841a9d0e8: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.8000720Z 9cccf86b8f43: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:14.8001041Z 4c6d73517e75: Waiting
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.0225499Z da8ef40b9eca: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.0226180Z da8ef40b9eca: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.0349007Z b51569e7c507: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.0349381Z b51569e7c507: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.2460654Z fb15d46c38dc: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.2502433Z 9d5962c83f5f: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.4547643Z 4c6d73517e75: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.4548107Z 4c6d73517e75: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.8947458Z 58690f9b18fc: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.8949522Z 58690f9b18fc: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:16.0662008Z 2765f54cfdee: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:16.0662914Z 2765f54cfdee: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:16.7008423Z 4afe128e6862: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:16.7008963Z 4afe128e6862: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:16.9044139Z 40c841a9d0e8: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:16.9046113Z 40c841a9d0e8: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.0719206Z b376264cc3c9: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.0719737Z b376264cc3c9: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.3695144Z 70c492706cd4: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.3696736Z 70c492706cd4: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.5816472Z 29835156cc05: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.5817247Z 29835156cc05: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.6622655Z 58690f9b18fc: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.6654881Z f94a42110e99: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.6656850Z f94a42110e99: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.8266269Z d48b139772fe: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.8370477Z 9cccf86b8f43: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.8371097Z 9cccf86b8f43: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.9000462Z 55ba4d0a0c25: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:17.9000905Z 55ba4d0a0c25: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:18.0620579Z 6bc43a1e4611: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:18.2604852Z 5f4fa2c62d4d: Verifying Checksum
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:18.2605347Z 5f4fa2c62d4d: Download complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:19.1831008Z b51569e7c507: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:19.1978265Z da8ef40b9eca: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:19.2085529Z fb15d46c38dc: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:19.2175052Z 9d5962c83f5f: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:24.1159514Z 9cccf86b8f43: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:24.1239543Z 4c6d73517e75: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:26.2841700Z 4afe128e6862: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:26.2957886Z 2765f54cfdee: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:26.7185025Z 40c841a9d0e8: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:27.7093110Z 70c492706cd4: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:27.7173512Z b376264cc3c9: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.1137667Z f94a42110e99: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.1255885Z 29835156cc05: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.1461615Z d48b139772fe: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.1541455Z 55ba4d0a0c25: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.2929222Z 5f4fa2c62d4d: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.3019508Z 6bc43a1e4611: Pull complete
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.3055359Z Digest: sha256:7f8308a8734d9fcd2ebbe9a3e4bdea74af293f0799d80c3cc341e340cda49a4c
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.3065252Z Status: Downloaded newer image for ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.5696666Z    Compiling libc v0.2.177
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.5697249Z    Compiling proc-macro2 v1.0.103
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.5697746Z    Compiling unicode-ident v1.0.22
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.5698175Z    Compiling quote v1.0.41
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.6284292Z    Compiling cfg-if v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.6581966Z    Compiling serde_core v1.0.228
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:29.7911793Z    Compiling memchr v2.7.6
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:30.5934437Z    Compiling aho-corasick v1.1.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:30.7152032Z    Compiling syn v2.0.108
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:30.9392093Z    Compiling regex-syntax v0.8.8
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:32.4942945Z    Compiling winnow v0.7.13
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:33.9860044Z    Compiling parking_lot_core v0.8.6
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:34.1626371Z    Compiling crossbeam-utils v0.8.21
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:34.3602097Z    Compiling toml_parser v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:34.3990727Z    Compiling toml_datetime v0.7.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:34.6141881Z    Compiling serde_spanned v1.0.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:34.6886904Z    Compiling regex-automata v0.4.13
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:34.9433939Z    Compiling instant v0.1.13
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:34.9912402Z    Compiling scopeguard v1.2.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:35.0306197Z    Compiling log v0.4.28
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:35.2329683Z    Compiling utf8parse v0.2.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:35.2808526Z    Compiling toml_writer v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:35.4357317Z    Compiling crc32fast v1.5.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:35.6394817Z    Compiling smallvec v1.15.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:36.0868550Z    Compiling toml v0.9.8
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:36.1001369Z    Compiling anstyle-parse v0.2.7
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:36.2500018Z    Compiling lock_api v0.4.14
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:37.4096273Z    Compiling regex v1.12.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:38.9609321Z    Compiling rustix v1.1.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.0778479Z    Compiling is_terminal_polyfill v1.70.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.1179381Z    Compiling colorchoice v1.0.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.1670640Z    Compiling byteorder v1.5.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.2154755Z    Compiling serde v1.0.228
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.2431625Z    Compiling getrandom v0.3.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.3793648Z    Compiling anstyle v1.0.13
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.4446156Z    Compiling serde_json v1.0.145
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.4827876Z    Compiling anstyle-query v1.1.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.5277035Z    Compiling thiserror v2.0.17
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.5932978Z    Compiling anstream v0.6.21
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.6290709Z    Compiling fxhash v0.2.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.7854768Z    Compiling crossbeam-epoch v0.9.18
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:39.8411749Z    Compiling env_filter v0.1.4
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:40.1006970Z    Compiling melsec_mc v0.2.3 (/project)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:40.1761835Z    Compiling parking_lot v0.11.2
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:40.6201409Z    Compiling serde_derive v1.0.228
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:40.9222392Z    Compiling thiserror-impl v2.0.17
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:41.1601901Z    Compiling tokio-macros v2.6.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:41.9771109Z    Compiling mio v1.1.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:42.3295997Z    Compiling fs2 v0.4.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:42.4358100Z    Compiling socket2 v0.6.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:42.7217416Z    Compiling bitflags v2.10.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:43.0622593Z    Compiling jiff v0.2.15
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:43.5043493Z    Compiling itoa v1.0.15
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:43.5857290Z    Compiling ryu v1.0.20
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:43.8574386Z    Compiling bytes v1.10.1
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:43.9596541Z    Compiling once_cell v1.21.3
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:44.1318721Z    Compiling linux-raw-sys v0.11.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:44.5740702Z    Compiling pin-project-lite v0.2.16
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:44.6172555Z    Compiling tokio v1.48.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:47.8238436Z    Compiling env_logger v0.11.8
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:49.4315551Z    Compiling sled v0.34.7
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:52.4264454Z warning: melsec_mc@0.2.3: found generated files; skipping generation (set REGENERATE_DEVICES=1 to force)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:52.5708871Z    Compiling fastrand v2.3.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:58:52.7941861Z    Compiling tempfile v3.23.0
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.2776157Z     Finished `release` profile [optimized] target(s) in 35.80s
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.4720481Z   adding: send_parse_bytes (deflated 63%)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.5245658Z   adding: read_4e-df530df490adaff6 (deflated 64%)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.5768070Z   adding: send_parse_bytes-062ea2f49d015ff0 (deflated 63%)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.6271257Z   adding: send_custom_hex-f6def22e161642c3 (deflated 63%)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.7646689Z   adding: simple-a2b53c122a9c5bad (deflated 63%)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.8103238Z   adding: send_custom_hex (deflated 63%)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.9476773Z   adding: simple (deflated 63%)
+Build examples and upload artifacts (linux-aarch64)	Prepare and build for platform	2025-11-04T01:59:05.9995251Z   adding: read_4e (deflated 64%)
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	﻿2025-11-04T01:59:06.0088666Z ##[group]Run actions/upload-artifact@v4
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0088937Z with:
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0089121Z   name: build-artifacts-linux-aarch64
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0089412Z   path: artifacts/melsec_com-main-linux-aarch64.zip
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0089693Z   if-no-files-found: warn
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0090180Z   compression-level: 6
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0090378Z   overwrite: false
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0090572Z   include-hidden-files: false
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0090777Z env:
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0090976Z   ZIP_NAME: melsec_com-main-linux-aarch64.zip
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.0091229Z ##[endgroup]
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.2279135Z With the provided path, there will be 1 file uploaded
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.2290641Z Artifact name is valid!
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.2291008Z Root directory input is valid!
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:06.5425255Z Beginning upload of artifact content to blob storage
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:07.6570159Z Uploaded bytes 5049580
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:07.7362298Z Finished uploading artifact content to blob storage!
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:07.7365828Z SHA256 digest of uploaded artifact zip is 25a2f3137302bda3f0bdec3af16e06297908613ce91ac1c5f79c5f18f6cdeb8b
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:07.7368088Z Finalizing artifact upload
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:07.8907869Z Artifact build-artifacts-linux-aarch64.zip successfully finalized. Artifact ID 4456579797
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:07.8912910Z Artifact build-artifacts-linux-aarch64 has been successfully uploaded! Final size is 5049580 bytes. Artifact ID is 4456579797
+Build examples and upload artifacts (linux-aarch64)	Upload build artifact (fallback)	2025-11-04T01:59:07.8916155Z Artifact download URL: https://github.com/tyaro/melsec_com/actions/runs/19055285600/artifacts/4456579797
+Build examples and upload artifacts (linux-aarch64)	Post Cache cargo registry	﻿2025-11-04T01:59:08.0402645Z Post job cleanup.
+Build examples and upload artifacts (linux-aarch64)	Post Cache cargo registry	2025-11-04T01:59:08.1725972Z Cache hit occurred on the primary key Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209, not saving cache.
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	﻿2025-11-04T01:59:08.1833397Z Post job cleanup.
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.2773758Z [command]/usr/bin/git version
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.2808638Z git version 2.51.2
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.2851808Z Temporarily overriding HOME='/home/runner/work/_temp/d13a6c67-7c0a-4548-bbea-d030b38435eb' before making global git config changes
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.2853108Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.2858198Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.2893518Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.2925322Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.3147210Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.3167822Z http.https://github.com/.extraheader
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.3179553Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Build examples and upload artifacts (linux-aarch64)	Post Checkout	2025-11-04T01:59:08.3209342Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (linux-aarch64)	Complete job	﻿2025-11-04T01:59:08.3522279Z Cleaning up orphan processes
+Build examples and upload artifacts (macos-aarch64)	Set up job	﻿2025-11-04T01:57:10.6717130Z Current runner version: '2.329.0'
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6731900Z ##[group]Runner Image Provisioner
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6732390Z Hosted Compute Agent
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6732740Z Version: 20251016.436
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6733100Z Commit: 8ab8ac8bfd662a3739dab9fe09456aba92132568
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6733530Z Build Date: 2025-10-15T20:44:12Z
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6733890Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6734210Z ##[group]Operating System
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6734550Z macOS
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6734840Z 15.7.1
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6735130Z 24G231
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6735410Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6735700Z ##[group]Runner Image
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6736010Z Image: macos-15-arm64
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6736320Z Version: 20251021.0066
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6736990Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20251021.0066/images/macos/macos-15-arm64-Readme.md
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6737930Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20251021.0066
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6738610Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6739250Z ##[group]GITHUB_TOKEN Permissions
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6740180Z Contents: read
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6740480Z Metadata: read
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6740770Z Packages: read
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6741060Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6742280Z Secret source: Actions
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.6742650Z Prepare workflow directory
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.7023790Z Prepare all required actions
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:10.7067140Z Getting action download info
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:11.2393690Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:11.4698390Z Download action repository 'actions-rs/toolchain@v1' (SHA:16499b5e05bf2e26879000db0c1d13f7e13fa3af)
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:12.0963700Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:12.1784200Z Download action repository 'actions/upload-release-asset@v1' (SHA:e8f9f06c4b078e705bd2ea027f0926603fc9b4d5)
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:12.6814310Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Build examples and upload artifacts (macos-aarch64)	Set up job	2025-11-04T01:57:12.9045960Z Complete job name: Build examples and upload artifacts (macos-aarch64)
+Build examples and upload artifacts (macos-aarch64)	Checkout	﻿2025-11-04T01:57:12.9726090Z ##[group]Run actions/checkout@v4
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9727020Z with:
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9727500Z   repository: tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9728390Z   token: ***
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9728840Z   ssh-strict: true
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9729310Z   ssh-user: git
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9729800Z   persist-credentials: true
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9730340Z   clean: true
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9730820Z   sparse-checkout-cone-mode: true
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9731420Z   fetch-depth: 1
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9731890Z   fetch-tags: false
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9732380Z   show-progress: true
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9732890Z   lfs: false
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9733360Z   submodules: false
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9733900Z   set-safe-directory: true
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:12.9734570Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.2534470Z Syncing repository: tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.2536380Z ##[group]Getting Git version info
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.2555720Z Working directory is '/Users/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.2558170Z [command]/opt/homebrew/bin/git version
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3056960Z git version 2.50.1
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3093100Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3103500Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/5df6bac6-d055-4f78-8748-cd78c6420415/.gitconfig'
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3108460Z Temporarily overriding HOME='/Users/runner/work/_temp/5df6bac6-d055-4f78-8748-cd78c6420415' before making global git config changes
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3110560Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3118180Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3209120Z Deleting the contents of '/Users/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3211680Z ##[group]Initializing the repository
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3215460Z [command]/opt/homebrew/bin/git init /Users/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3448220Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3449960Z hint: is subject to change. To configure the initial branch name to use in all
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3451190Z hint: of your new repositories, which will suppress this warning, call:
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3452810Z hint:
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3453460Z hint: 	git config --global init.defaultBranch <name>
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3454230Z hint:
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3454880Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3455990Z hint: 'development'. The just-created branch can be renamed via this command:
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3456890Z hint:
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3457350Z hint: 	git branch -m <name>
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3457860Z hint:
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3458590Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3459830Z Initialized empty Git repository in /Users/runner/work/melsec_com/melsec_com/.git/
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3462100Z [command]/opt/homebrew/bin/git remote add origin https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3534930Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3535970Z ##[group]Disabling automatic garbage collection
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3537050Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3598000Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3598890Z ##[group]Setting up auth
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3602470Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.3658480Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.4628690Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.4699870Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.5460410Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.5529770Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.5530980Z ##[group]Fetching the repository
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:13.5549220Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1418eb4aa41e320b071ad75f5f5acef3ef4c472d:refs/remotes/origin/main
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0517830Z From https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0606730Z  * [new ref]         1418eb4aa41e320b071ad75f5f5acef3ef4c472d -> origin/main
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0609000Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0609840Z ##[group]Determining the checkout info
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0610790Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0611360Z [command]/opt/homebrew/bin/git sparse-checkout disable
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0679480Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0763330Z ##[group]Checking out the ref
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.0766000Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.1153990Z Switched to a new branch 'main'
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.1164170Z branch 'main' set up to track 'origin/main'.
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.1174060Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.1310750Z [command]/opt/homebrew/bin/git log -1 --format=%H
+Build examples and upload artifacts (macos-aarch64)	Checkout	2025-11-04T01:57:14.1367260Z 1418eb4aa41e320b071ad75f5f5acef3ef4c472d
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	﻿2025-11-04T01:57:14.1985860Z ##[group]Run actions-rs/toolchain@v1
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.1986620Z with:
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.1987100Z   toolchain: stable
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.1987600Z   override: true
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.1988180Z   default: false
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.1989510Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.3025510Z [command]/opt/homebrew/bin/rustup show
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.3479230Z Default host: aarch64-apple-darwin
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.3480220Z rustup home:  /Users/runner/.rustup
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.3480670Z 
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5201650Z installed toolchains
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5304010Z --------------------
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5407680Z stable-aarch64-apple-darwin (active, default)
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5510880Z 
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5615860Z active toolchain
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5767020Z ----------------
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5844320Z name: stable-aarch64-apple-darwin
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5846030Z active because: it's the default toolchain
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5847570Z installed targets:
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5848290Z   aarch64-apple-darwin
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.5849420Z [command]/opt/homebrew/bin/rustup toolchain install stable
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:14.9980430Z info: syncing channel updates for 'stable-aarch64-apple-darwin'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:15.1256890Z info: latest update on 2025-10-30, rust version 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:15.1477270Z info: downloading component 'clippy'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:15.1903890Z info: downloading component 'rustfmt'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:15.2326880Z info: downloading component 'cargo'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:15.3000550Z info: downloading component 'rust-std'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:15.8003310Z info: downloading component 'rustc'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.4196400Z info: removing previous version of component 'clippy'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.4299820Z info: removing previous version of component 'rustfmt'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.4401920Z info: removing previous version of component 'cargo'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.4503510Z info: removing previous version of component 'rust-std'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.4605710Z info: removing previous version of component 'rustc'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.4707990Z info: installing component 'clippy'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.7619090Z info: installing component 'rustfmt'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:16.9626370Z info: installing component 'cargo'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:17.7152890Z info: installing component 'rust-std'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:19.8319550Z info: installing component 'rustc'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.0311850Z 
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1340020Z   stable-aarch64-apple-darwin updated - rustc 1.91.0 (f8297e351 2025-10-28) (from rustc 1.90.0 (1159e78c4 2025-09-14))
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1351740Z 
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1352610Z info: self-update is disabled for this build of rustup
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1353190Z info: any updates to rustup will need to be fetched with your system package manager
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1491370Z [command]/opt/homebrew/bin/rustup override set stable
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1666540Z info: override toolchain for '/Users/runner/work/melsec_com/melsec_com' set to 'stable-aarch64-apple-darwin'
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1694000Z ##[group]Gathering installed versions
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.1703600Z [command]/Users/runner/.cargo/bin/rustc -V
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.2168690Z rustc 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.2217160Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.2257680Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.2261170Z [command]/Users/runner/.cargo/bin/cargo -V
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.2940050Z cargo 1.91.0 (ea2d97820 2025-10-10)
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.2947920Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.2953080Z [command]/opt/homebrew/bin/rustup -V
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.3046840Z rustup 1.28.2 (2025-04-28)
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.3052770Z info: This is the version for the rustup toolchain manager, not the rustc compiler.
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.3425400Z info: The currently active `rustc` version is `rustc 1.91.0 (f8297e351 2025-10-28)`
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.3432970Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	Install Rust toolchain	2025-11-04T01:57:24.3434620Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	﻿2025-11-04T01:57:24.4856080Z ##[group]Run actions/cache@v4
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4856440Z with:
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4856590Z   path: ~/.cargo/registry
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	~/.cargo/git
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4857040Z   key: macOS-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4857450Z   enableCrossOsArchive: false
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4857630Z   fail-on-cache-miss: false
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4857860Z   lookup-only: false
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4858060Z   save-always: false
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.4858290Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:24.9056670Z Cache hit for: macOS-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:26.2341000Z Received 0 of 56463256 (0.0%), 0.0 MBs/sec
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:26.9926760Z Received 56463256 of 56463256 (100.0%), 30.5 MBs/sec
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:27.0011200Z Cache Size: ~54 MB (56463256 B)
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:27.0014600Z [command]/opt/homebrew/bin/gtar -xf /Users/runner/work/_temp/2f0dca8a-2f83-433d-90ab-12a43a2f4488/cache.tzst -P -C /Users/runner/work/melsec_com/melsec_com --delay-directory-restore --use-compress-program unzstd
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:28.9285170Z Cache restored successfully
+Build examples and upload artifacts (macos-aarch64)	Cache cargo registry	2025-11-04T01:57:28.9531990Z Cache restored from key: macOS-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (macos-aarch64)	Fetch dependencies	﻿2025-11-04T01:57:28.9618920Z ##[group]Run cargo fetch
+Build examples and upload artifacts (macos-aarch64)	Fetch dependencies	2025-11-04T01:57:28.9619310Z [36;1mcargo fetch[0m
+Build examples and upload artifacts (macos-aarch64)	Fetch dependencies	2025-11-04T01:57:28.9668020Z shell: /bin/bash -e {0}
+Build examples and upload artifacts (macos-aarch64)	Fetch dependencies	2025-11-04T01:57:28.9668290Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	﻿2025-11-04T01:57:29.2403220Z ##[group]Run set -euo pipefail
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2403510Z [36;1mset -euo pipefail[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2403740Z [36;1mPLATFORM=macos-aarch64[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2403930Z [36;1mREFNAME=${GITHUB_REF##*/}[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2404140Z [36;1mif [ -z "$REFNAME" ]; then[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2404370Z [36;1m  REFNAME=${GITHUB_SHA:0:7}[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2404570Z [36;1mfi[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2404720Z [36;1mmkdir -p artifacts[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2404910Z [36;1m[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2405060Z [36;1mcase "$PLATFORM" in[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2405230Z [36;1m  linux-x86_64)[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2405450Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-x86_64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2405730Z [36;1m    echo "Building native linux x86_64"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2405960Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2406190Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2406410Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2406590Z [36;1m  linux-aarch64)[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2406840Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-aarch64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2407150Z [36;1m    echo "Building linux aarch64 using cross (Docker-backed)"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2407510Z [36;1m    # Install cross (uses Docker under the hood). Requires Docker on runner.[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2407870Z [36;1m    cargo install cross --locked || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2408130Z [36;1m    # Ensure the aarch64 target exists for fallbacks[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2408470Z [36;1m    rustup target add aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2408800Z [36;1m    # Try to build using cross for more reliable cross-compilation[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2409090Z [36;1m    if command -v cross >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2409400Z [36;1m      cross build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2409780Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2410250Z [36;1m    else[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2410460Z [36;1m      # Fallback to local cross compile if cross is not available[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2410900Z [36;1m      echo "cross not available; attempting local cross build"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2411220Z [36;1m      if command -v sudo >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2411660Z [36;1m        sudo apt-get update -y && sudo apt-get install -y gcc-aarch64-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2411930Z [36;1m      fi[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2412170Z [36;1m      cargo build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2412600Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2412860Z [36;1m    fi[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2412980Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2413230Z [36;1m  macos-x86_64)[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2413480Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-x86_64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2413730Z [36;1m    echo "Building macOS (native)"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2413950Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2414180Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2414460Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2414690Z [36;1m  macos-aarch64)[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2414890Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-aarch64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2415250Z [36;1m    echo "Building macOS arm64 (native if runner is arm)"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2415580Z [36;1m    # On macOS runners, building for arm64 is typically native on Apple Silicon runners.[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2415940Z [36;1m    # Try building target if requested; fallback to native build.[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2416280Z [36;1m    rustup target add aarch64-apple-darwin || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2416540Z [36;1m    cargo build --release --examples || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2416790Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2417200Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2417320Z [36;1m  *)[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2417500Z [36;1m    echo "Unknown platform: $PLATFORM" >&2[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2417730Z [36;1m    exit 1[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2417870Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2417990Z [36;1mesac[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2418120Z [36;1m[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2465490Z [36;1m# Package artifacts: exclude debug symbols (.pdb) and dependency files (.d)[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2465910Z [36;1mcd "$EXAMPLES_DIR" || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2466180Z [36;1mzip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d" || true[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2466510Z [36;1mecho "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV[0m
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2528860Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2529250Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.2847100Z Building macOS arm64 (native if runner is arm)
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.3876890Z info: component 'rust-std' for target 'aarch64-apple-darwin' is up to date
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.5191910Z    Compiling libc v0.2.177
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.5309130Z    Compiling proc-macro2 v1.0.103
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.5410770Z    Compiling unicode-ident v1.0.22
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:29.9958760Z    Compiling quote v1.0.41
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:34.8048300Z    Compiling serde_core v1.0.228
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:35.1210550Z    Compiling cfg-if v1.0.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:35.1941220Z    Compiling memchr v2.7.6
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:36.0016490Z    Compiling syn v2.0.108
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:36.2349320Z    Compiling aho-corasick v1.1.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:38.1100770Z    Compiling winnow v0.7.13
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.3993740Z    Compiling regex-syntax v0.8.8
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.6531040Z    Compiling crossbeam-utils v0.8.21
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:39.8242960Z    Compiling parking_lot_core v0.8.6
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:40.1206700Z    Compiling toml_parser v1.0.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:40.6598750Z    Compiling regex-automata v0.4.13
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.1178560Z    Compiling toml_datetime v0.7.3
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.3308660Z    Compiling serde_spanned v1.0.3
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.4363970Z    Compiling instant v0.1.13
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.5042130Z    Compiling log v0.4.28
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.7342800Z    Compiling utf8parse v0.2.2
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.7948260Z    Compiling smallvec v1.15.1
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:41.9619730Z    Compiling toml_writer v1.0.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.1177330Z    Compiling scopeguard v1.2.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.1583090Z    Compiling crc32fast v1.5.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.4264470Z    Compiling lock_api v0.4.14
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:42.6223870Z    Compiling toml v0.9.8
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:43.8659220Z    Compiling regex v1.12.2
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:45.6875650Z    Compiling anstyle-parse v0.2.7
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:46.8915670Z    Compiling anstyle v1.0.13
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.1068640Z    Compiling is_terminal_polyfill v1.70.2
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.1490830Z    Compiling anstyle-query v1.1.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.2034360Z    Compiling rustix v1.1.2
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.5142040Z    Compiling serde v1.0.228
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.7699460Z    Compiling colorchoice v1.0.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:47.8203040Z    Compiling byteorder v1.5.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.0018150Z    Compiling serde_json v1.0.145
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.0744630Z    Compiling thiserror v2.0.17
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.1764510Z    Compiling getrandom v0.3.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.4650790Z    Compiling fxhash v0.2.1
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.4761910Z    Compiling anstream v0.6.21
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.6778640Z    Compiling crossbeam-epoch v0.9.18
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.9604440Z    Compiling parking_lot v0.11.2
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:48.9806420Z    Compiling env_filter v0.1.4
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:49.7871420Z    Compiling melsec_mc v0.2.3 (/Users/runner/work/melsec_com/melsec_com)
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:50.1489930Z    Compiling serde_derive v1.0.228
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:50.2394740Z    Compiling tokio-macros v2.6.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:50.8167590Z    Compiling thiserror-impl v2.0.17
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:51.8406570Z    Compiling socket2 v0.6.1
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:52.5812260Z    Compiling mio v1.1.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:53.6669700Z    Compiling fs2 v0.4.3
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:53.6876150Z    Compiling errno v0.3.14
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:53.7832480Z    Compiling once_cell v1.21.3
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:53.8387780Z    Compiling itoa v1.0.15
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:53.9311190Z    Compiling bitflags v2.10.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:54.0554550Z    Compiling ryu v1.0.20
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:54.2880330Z    Compiling pin-project-lite v0.2.16
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:54.3491030Z    Compiling bytes v1.10.1
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:54.3908750Z    Compiling jiff v0.2.15
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:55.1695420Z    Compiling tokio v1.48.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:57:58.5146770Z    Compiling env_logger v0.11.8
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:58:01.0640200Z    Compiling sled v0.34.7
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:58:04.1978970Z warning: melsec_mc@0.2.3: found generated files; skipping generation (set REGENERATE_DEVICES=1 to force)
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:58:04.2234070Z    Compiling fastrand v2.3.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:58:04.4290830Z    Compiling tempfile v3.23.0
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.8062230Z     Finished `release` profile [optimized] target(s) in 46.35s
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.8289750Z zip I/O error: No such file or directory
+Build examples and upload artifacts (macos-aarch64)	Prepare and build for platform	2025-11-04T01:58:15.8293840Z zip error: Could not create output file (../../../../artifacts/melsec_com-main-macos-aarch64.zip)
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	﻿2025-11-04T01:58:15.8455220Z ##[group]Run actions/upload-artifact@v4
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8455530Z with:
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8455780Z   name: build-artifacts-macos-aarch64
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8456070Z   path: artifacts/melsec_com-main-macos-aarch64.zip
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8456340Z   if-no-files-found: warn
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8456610Z   compression-level: 6
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8456840Z   overwrite: false
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8457120Z   include-hidden-files: false
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8457350Z env:
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8457550Z   ZIP_NAME: melsec_com-main-macos-aarch64.zip
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:15.8457860Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	Upload build artifact (fallback)	2025-11-04T01:58:16.1779890Z ##[warning]No files were found with the provided path: artifacts/melsec_com-main-macos-aarch64.zip. No artifacts will be uploaded.
+Build examples and upload artifacts (macos-aarch64)	Post Cache cargo registry	﻿2025-11-04T01:58:16.3195800Z Post job cleanup.
+Build examples and upload artifacts (macos-aarch64)	Post Cache cargo registry	2025-11-04T01:58:16.4421360Z Cache hit occurred on the primary key macOS-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209, not saving cache.
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	﻿2025-11-04T01:58:16.4490780Z Post job cleanup.
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5389710Z [command]/opt/homebrew/bin/git version
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5608260Z git version 2.50.1
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5635300Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/ea002489-cdfd-4b0f-98e5-e96ac15b2962/.gitconfig'
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5641980Z Temporarily overriding HOME='/Users/runner/work/_temp/ea002489-cdfd-4b0f-98e5-e96ac15b2962' before making global git config changes
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5642670Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5650350Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5752500Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.5809130Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.6566820Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.6617560Z http.https://github.com/.extraheader
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.6627130Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+Build examples and upload artifacts (macos-aarch64)	Post Checkout	2025-11-04T01:58:16.6698720Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (macos-aarch64)	Complete job	﻿2025-11-04T01:58:16.7791080Z Cleaning up orphan processes
+Build examples and upload artifacts (linux-x86_64)	Set up job	﻿2025-11-04T01:57:10.5393741Z Current runner version: '2.329.0'
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5422288Z ##[group]Runner Image Provisioner
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5423451Z Hosted Compute Agent
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5424060Z Version: 20251016.436
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5424691Z Commit: 8ab8ac8bfd662a3739dab9fe09456aba92132568
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5425464Z Build Date: 2025-10-15T20:44:12Z
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5426074Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5426604Z ##[group]Operating System
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5427171Z Ubuntu
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5427681Z 24.04.3
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5428143Z LTS
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5428685Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5429203Z ##[group]Runner Image
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5429756Z Image: ubuntu-24.04
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5430325Z Version: 20251030.96.2
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5431292Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20251030.96/images/ubuntu/Ubuntu2404-Readme.md
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5432619Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20251030.96
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5434043Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5435202Z ##[group]GITHUB_TOKEN Permissions
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5437001Z Contents: read
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5437549Z Metadata: read
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5438154Z Packages: read
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5438669Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5440592Z Secret source: Actions
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5441376Z Prepare workflow directory
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5751388Z Prepare all required actions
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.5788712Z Getting action download info
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.8512530Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:10.9460132Z Download action repository 'actions-rs/toolchain@v1' (SHA:16499b5e05bf2e26879000db0c1d13f7e13fa3af)
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:11.1697021Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:11.3549431Z Download action repository 'actions/upload-release-asset@v1' (SHA:e8f9f06c4b078e705bd2ea027f0926603fc9b4d5)
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:11.5015662Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Build examples and upload artifacts (linux-x86_64)	Set up job	2025-11-04T01:57:11.7149445Z Complete job name: Build examples and upload artifacts (linux-x86_64)
+Build examples and upload artifacts (linux-x86_64)	Checkout	﻿2025-11-04T01:57:11.7933484Z ##[group]Run actions/checkout@v4
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7934857Z with:
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7935655Z   repository: tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7936852Z   token: ***
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7937673Z   ssh-strict: true
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7938485Z   ssh-user: git
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7939310Z   persist-credentials: true
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7940203Z   clean: true
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7941025Z   sparse-checkout-cone-mode: true
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7941997Z   fetch-depth: 1
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7942976Z   fetch-tags: false
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7943813Z   show-progress: true
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7944643Z   lfs: false
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7945395Z   submodules: false
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7946225Z   set-safe-directory: true
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.7947375Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9017559Z Syncing repository: tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9020957Z ##[group]Getting Git version info
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9022362Z Working directory is '/home/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9024750Z [command]/usr/bin/git version
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9072286Z git version 2.51.2
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9098339Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9111898Z Temporarily overriding HOME='/home/runner/work/_temp/219ab3b4-ec6f-4113-9a4b-7b665d693d69' before making global git config changes
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9115115Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9124460Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9159748Z Deleting the contents of '/home/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9163725Z ##[group]Initializing the repository
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9168597Z [command]/usr/bin/git init /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9265301Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9268450Z hint: is subject to change. To configure the initial branch name to use in all
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9271100Z hint: of your new repositories, which will suppress this warning, call:
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9272560Z hint:
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9273712Z hint: 	git config --global init.defaultBranch <name>
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9275131Z hint:
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9276532Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9278319Z hint: 'development'. The just-created branch can be renamed via this command:
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9279669Z hint:
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9280841Z hint: 	git branch -m <name>
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9282239Z hint:
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9283898Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9285773Z Initialized empty Git repository in /home/runner/work/melsec_com/melsec_com/.git/
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9288683Z [command]/usr/bin/git remote add origin https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9315961Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9317650Z ##[group]Disabling automatic garbage collection
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9319605Z [command]/usr/bin/git config --local gc.auto 0
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9347785Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9349255Z ##[group]Setting up auth
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9352557Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9382220Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9705237Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9734030Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9954763Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9986952Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:11.9988601Z ##[group]Fetching the repository
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.0004416Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1418eb4aa41e320b071ad75f5f5acef3ef4c472d:refs/remotes/origin/main
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1846983Z From https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1849257Z  * [new ref]         1418eb4aa41e320b071ad75f5f5acef3ef4c472d -> origin/main
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1866043Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1868298Z ##[group]Determining the checkout info
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1870778Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1874107Z [command]/usr/bin/git sparse-checkout disable
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1916280Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1946667Z ##[group]Checking out the ref
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.1949680Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.2034552Z Switched to a new branch 'main'
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.2037301Z branch 'main' set up to track 'origin/main'.
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.2044192Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.2075992Z [command]/usr/bin/git log -1 --format=%H
+Build examples and upload artifacts (linux-x86_64)	Checkout	2025-11-04T01:57:12.2097298Z 1418eb4aa41e320b071ad75f5f5acef3ef4c472d
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	﻿2025-11-04T01:57:12.2319451Z ##[group]Run actions-rs/toolchain@v1
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.2320425Z with:
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.2321116Z   toolchain: stable
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.2321875Z   override: true
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.2322610Z   default: false
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.2323521Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.3287846Z [command]/home/runner/.cargo/bin/rustup show
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.3634991Z Default host: x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.3636504Z rustup home:  /home/runner/.rustup
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.3637534Z 
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4251743Z installed toolchains
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4253667Z --------------------
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4255215Z stable-x86_64-unknown-linux-gnu (active, default)
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4256439Z 
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4256942Z active toolchain
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4258111Z ----------------
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4259391Z name: stable-x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4261036Z active because: it's the default toolchain
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4262598Z installed targets:
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4264008Z   x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:12.4296887Z [command]/home/runner/.cargo/bin/rustup toolchain install stable
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:13.6631393Z info: syncing channel updates for 'stable-x86_64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:14.4786057Z info: latest update on 2025-10-30, rust version 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:14.5303460Z info: downloading component 'clippy'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:14.6061539Z info: downloading component 'rustfmt'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:14.6746007Z info: downloading component 'cargo'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:14.7985202Z info: downloading component 'rust-std'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.0137370Z info: downloading component 'rustc'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.5025543Z info: removing previous version of component 'clippy'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.5044273Z info: removing previous version of component 'rustfmt'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.5057249Z info: removing previous version of component 'cargo'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.5108094Z info: removing previous version of component 'rust-std'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.5149284Z info: removing previous version of component 'rustc'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.5220054Z info: installing component 'clippy'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:15.8969513Z info: installing component 'rustfmt'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:16.1301990Z info: installing component 'cargo'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:16.8202368Z info: installing component 'rust-std'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:18.7051765Z info: installing component 'rustc'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.2577693Z 
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.2676030Z   stable-x86_64-unknown-linux-gnu updated - rustc 1.91.0 (f8297e351 2025-10-28) (from rustc 1.90.0 (1159e78c4 2025-09-14))
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.2676767Z 
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.2711484Z [command]/home/runner/.cargo/bin/rustup override set stable
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.2774742Z info: override toolchain for '/home/runner/work/melsec_com/melsec_com' set to 'stable-x86_64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.2793322Z ##[group]Gathering installed versions
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.2801219Z [command]/home/runner/.cargo/bin/rustc -V
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3318796Z rustc 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3359045Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3371613Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3374416Z [command]/home/runner/.cargo/bin/cargo -V
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3827530Z cargo 1.91.0 (ea2d97820 2025-10-10)
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3842516Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3847917Z [command]/home/runner/.cargo/bin/rustup -V
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.3897582Z rustup 1.28.2 (e4f3ad6f8 2025-04-28)
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.4346267Z info: This is the version for the rustup toolchain manager, not the rustc compiler.
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.4346865Z info: The currently active `rustc` version is `rustc 1.91.0 (f8297e351 2025-10-28)`
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.4370377Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	Install Rust toolchain	2025-11-04T01:57:23.4373963Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	﻿2025-11-04T01:57:23.5291337Z ##[group]Run actions/cache@v4
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5291602Z with:
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5291797Z   path: ~/.cargo/registry
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	~/.cargo/git
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5292258Z   key: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5292882Z   enableCrossOsArchive: false
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5293283Z   fail-on-cache-miss: false
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5293527Z   lookup-only: false
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5293716Z   save-always: false
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.5293893Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:23.7254290Z Cache hit for: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:24.0864619Z Received 56579726 of 56579726 (100.0%), 166.0 MBs/sec
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:24.0865955Z Cache Size: ~54 MB (56579726 B)
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:24.0897426Z [command]/usr/bin/tar -xf /home/runner/work/_temp/5ef61d99-683d-41aa-9ba1-a370efdff690/cache.tzst -P -C /home/runner/work/melsec_com/melsec_com --use-compress-program unzstd
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:24.7975078Z Cache restored successfully
+Build examples and upload artifacts (linux-x86_64)	Cache cargo registry	2025-11-04T01:57:24.8163729Z Cache restored from key: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-x86_64)	Fetch dependencies	﻿2025-11-04T01:57:24.8280081Z ##[group]Run cargo fetch
+Build examples and upload artifacts (linux-x86_64)	Fetch dependencies	2025-11-04T01:57:24.8280383Z [36;1mcargo fetch[0m
+Build examples and upload artifacts (linux-x86_64)	Fetch dependencies	2025-11-04T01:57:24.8316166Z shell: /usr/bin/bash -e {0}
+Build examples and upload artifacts (linux-x86_64)	Fetch dependencies	2025-11-04T01:57:24.8316424Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	﻿2025-11-04T01:57:24.9646111Z ##[group]Run set -euo pipefail
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9646466Z [36;1mset -euo pipefail[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9646701Z [36;1mPLATFORM=linux-x86_64[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9646935Z [36;1mREFNAME=${GITHUB_REF##*/}[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9647188Z [36;1mif [ -z "$REFNAME" ]; then[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9647434Z [36;1m  REFNAME=${GITHUB_SHA:0:7}[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9647654Z [36;1mfi[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9647833Z [36;1mmkdir -p artifacts[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9648034Z [36;1m[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9648220Z [36;1mcase "$PLATFORM" in[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9648432Z [36;1m  linux-x86_64)[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9648682Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-x86_64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9648996Z [36;1m    echo "Building native linux x86_64"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9649278Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9649561Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9649817Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9650001Z [36;1m  linux-aarch64)[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9650289Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-aarch64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9650654Z [36;1m    echo "Building linux aarch64 using cross (Docker-backed)"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9651070Z [36;1m    # Install cross (uses Docker under the hood). Requires Docker on runner.[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9651442Z [36;1m    cargo install cross --locked || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9651740Z [36;1m    # Ensure the aarch64 target exists for fallbacks[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9652088Z [36;1m    rustup target add aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9652466Z [36;1m    # Try to build using cross for more reliable cross-compilation[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9653004Z [36;1m    if command -v cross >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9653406Z [36;1m      cross build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9653883Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9654222Z [36;1m    else[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9654478Z [36;1m      # Fallback to local cross compile if cross is not available[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9654858Z [36;1m      echo "cross not available; attempting local cross build"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9655189Z [36;1m      if command -v sudo >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9655574Z [36;1m        sudo apt-get update -y && sudo apt-get install -y gcc-aarch64-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9656095Z [36;1m      fi[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9656402Z [36;1m      cargo build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9656862Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9657204Z [36;1m    fi[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9657378Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9657557Z [36;1m  macos-x86_64)[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9657811Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-x86_64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9658115Z [36;1m    echo "Building macOS (native)"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9658384Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9658666Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9658912Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9659089Z [36;1m  macos-aarch64)[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9659351Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-aarch64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9659690Z [36;1m    echo "Building macOS arm64 (native if runner is arm)"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9660133Z [36;1m    # On macOS runners, building for arm64 is typically native on Apple Silicon runners.[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9660594Z [36;1m    # Try building target if requested; fallback to native build.[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9660965Z [36;1m    rustup target add aarch64-apple-darwin || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9661276Z [36;1m    cargo build --release --examples || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9661571Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9661999Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9662169Z [36;1m  *)[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9662377Z [36;1m    echo "Unknown platform: $PLATFORM" >&2[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9662631Z [36;1m    exit 1[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9663048Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9663220Z [36;1mesac[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9663386Z [36;1m[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9663673Z [36;1m# Package artifacts: exclude debug symbols (.pdb) and dependency files (.d)[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9664113Z [36;1mcd "$EXAMPLES_DIR" || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9664452Z [36;1mzip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d" || true[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9664794Z [36;1mecho "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV[0m
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9697966Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9698290Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:24.9760651Z Building native linux x86_64
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:25.1019846Z    Compiling libc v0.2.177
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:25.1020338Z    Compiling proc-macro2 v1.0.103
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:25.1020775Z    Compiling unicode-ident v1.0.22
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:25.1021212Z    Compiling quote v1.0.41
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:25.1611681Z    Compiling cfg-if v1.0.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:25.1903197Z    Compiling serde_core v1.0.228
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:25.3175625Z    Compiling memchr v2.7.6
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:26.3518430Z    Compiling syn v2.0.108
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:26.4237711Z    Compiling aho-corasick v1.1.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:26.5717185Z    Compiling winnow v0.7.13
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:27.6018261Z    Compiling parking_lot_core v0.8.6
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:27.7008718Z    Compiling crossbeam-utils v0.8.21
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:27.9863492Z    Compiling regex-syntax v0.8.8
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:28.0630129Z    Compiling toml_parser v1.0.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:28.6539221Z    Compiling serde_spanned v1.0.3
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:28.7281702Z    Compiling toml_datetime v0.7.3
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:28.9292475Z    Compiling instant v0.1.13
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:28.9730053Z    Compiling utf8parse v0.2.2
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:29.0219117Z    Compiling log v0.4.28
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:29.2099951Z    Compiling regex-automata v0.4.13
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:29.9659764Z    Compiling crc32fast v1.5.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:30.0886228Z    Compiling toml_writer v1.0.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:30.2320367Z    Compiling scopeguard v1.2.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:30.2720967Z    Compiling smallvec v1.15.1
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:30.6979351Z    Compiling lock_api v0.4.14
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:30.8863316Z    Compiling toml v0.9.8
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:32.1526100Z    Compiling regex v1.12.2
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:33.0978589Z    Compiling anstyle-parse v0.2.7
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:33.8347874Z    Compiling serde_json v1.0.145
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:33.9144559Z    Compiling thiserror v2.0.17
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:34.0902544Z    Compiling anstyle v1.0.13
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:34.2875682Z    Compiling byteorder v1.5.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:34.4929172Z    Compiling anstyle-query v1.1.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:34.5373455Z    Compiling serde v1.0.228
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:34.6873007Z    Compiling colorchoice v1.0.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:34.7355425Z    Compiling getrandom v0.3.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:34.9425214Z    Compiling rustix v1.1.2
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:35.0118892Z    Compiling is_terminal_polyfill v1.70.2
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:35.0517269Z    Compiling anstream v0.6.21
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:35.2302530Z    Compiling fxhash v0.2.1
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:35.3401091Z    Compiling crossbeam-epoch v0.9.18
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:35.6979636Z    Compiling env_filter v0.1.4
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:35.7677717Z    Compiling melsec_mc v0.2.3 (/home/runner/work/melsec_com/melsec_com)
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:35.9323469Z    Compiling parking_lot v0.11.2
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:36.1011119Z    Compiling thiserror-impl v2.0.17
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:36.7273276Z    Compiling serde_derive v1.0.228
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:36.8689075Z    Compiling tokio-macros v2.6.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:37.1588214Z    Compiling fs2 v0.4.3
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:37.2603857Z    Compiling socket2 v0.6.1
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:37.3532699Z    Compiling mio v1.1.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:38.0508141Z    Compiling jiff v0.2.15
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:38.2130655Z    Compiling itoa v1.0.15
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:38.2900880Z    Compiling bitflags v2.10.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:38.6380832Z    Compiling linux-raw-sys v0.11.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:39.0659295Z    Compiling pin-project-lite v0.2.16
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:39.1085677Z    Compiling bytes v1.10.1
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:39.6676532Z    Compiling ryu v1.0.20
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:39.9352601Z    Compiling once_cell v1.21.3
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:40.8402532Z    Compiling tokio v1.48.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:42.1308371Z    Compiling env_logger v0.11.8
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:43.4000983Z    Compiling sled v0.34.7
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:46.1545044Z warning: melsec_mc@0.2.3: found generated files; skipping generation (set REGENERATE_DEVICES=1 to force)
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:46.2823383Z    Compiling fastrand v2.3.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:46.4830451Z    Compiling tempfile v3.23.0
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:58.3288395Z     Finished `release` profile [optimized] target(s) in 33.30s
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:58.3918014Z zip I/O error: No such file or directory
+Build examples and upload artifacts (linux-x86_64)	Prepare and build for platform	2025-11-04T01:57:58.3918787Z zip error: Could not create output file (../../../../artifacts/melsec_com-main-linux-x86_64.zip)
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	﻿2025-11-04T01:57:58.3997417Z ##[group]Run actions/upload-artifact@v4
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3997705Z with:
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3997901Z   name: build-artifacts-linux-x86_64
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3998187Z   path: artifacts/melsec_com-main-linux-x86_64.zip
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3998475Z   if-no-files-found: warn
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3998690Z   compression-level: 6
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3998885Z   overwrite: false
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3999097Z   include-hidden-files: false
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3999313Z env:
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3999514Z   ZIP_NAME: melsec_com-main-linux-x86_64.zip
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.3999760Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	Upload build artifact (fallback)	2025-11-04T01:57:58.6134480Z ##[warning]No files were found with the provided path: artifacts/melsec_com-main-linux-x86_64.zip. No artifacts will be uploaded.
+Build examples and upload artifacts (linux-x86_64)	Post Cache cargo registry	﻿2025-11-04T01:57:58.7729236Z Post job cleanup.
+Build examples and upload artifacts (linux-x86_64)	Post Cache cargo registry	2025-11-04T01:57:58.9024455Z Cache hit occurred on the primary key Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209, not saving cache.
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	﻿2025-11-04T01:57:58.9135879Z Post job cleanup.
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0063827Z [command]/usr/bin/git version
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0101198Z git version 2.51.2
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0142898Z Temporarily overriding HOME='/home/runner/work/_temp/728504d1-5cf8-4e0b-8a2d-21fb46002a8b' before making global git config changes
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0143799Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0148272Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0182436Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0215974Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0439252Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0459536Z http.https://github.com/.extraheader
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0472404Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Build examples and upload artifacts (linux-x86_64)	Post Checkout	2025-11-04T01:57:59.0503400Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (linux-x86_64)	Complete job	﻿2025-11-04T01:57:59.0843233Z Cleaning up orphan processes

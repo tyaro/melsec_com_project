@@ -10,6 +10,8 @@ pub enum MelsecError {
 
     #[error("protocol error: {0}")]
     Protocol(String),
+    #[error("already registered")]
+    AlreadyRegistered,
     #[error("no connection target set on client")]
     NoTarget,
 }

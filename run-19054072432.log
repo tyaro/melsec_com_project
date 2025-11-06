@@ -1,0 +1,866 @@
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	﻿2025-11-04T00:49:04.9402351Z Current runner version: '2.329.0'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9436645Z ##[group]Runner Image Provisioner
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9437963Z Hosted Compute Agent
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9439039Z Version: 20251016.436
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9440031Z Commit: 8ab8ac8bfd662a3739dab9fe09456aba92132568
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9441301Z Build Date: 2025-10-15T20:44:12Z
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9442288Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9443272Z ##[group]Operating System
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9444296Z Ubuntu
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9445151Z 24.04.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9445899Z LTS
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9446722Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9447516Z ##[group]Runner Image
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9448717Z Image: ubuntu-24.04
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9449790Z Version: 20251030.96.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9451561Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20251030.96/images/ubuntu/Ubuntu2404-Readme.md
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9454244Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20251030.96
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9456057Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9458196Z ##[group]GITHUB_TOKEN Permissions
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9461192Z Contents: read
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9461969Z Metadata: read
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9462738Z Packages: read
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9463629Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9466603Z Secret source: Actions
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9468296Z Prepare workflow directory
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9847062Z Prepare all required actions
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:04.9886594Z Getting action download info
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:05.3979102Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:05.7953801Z Download action repository 'actions-rs/toolchain@v1' (SHA:16499b5e05bf2e26879000db0c1d13f7e13fa3af)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.1986215Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.3006491Z Download action repository 'actions/upload-release-asset@v1' (SHA:e8f9f06c4b078e705bd2ea027f0926603fc9b4d5)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.6711359Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.8861413Z Complete job name: Build examples and upload artifacts (linux-x86_64)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9651573Z ##[group]Run actions/checkout@v4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9652868Z with:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9653615Z   repository: tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9654799Z   token: ***
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9655529Z   ssh-strict: true
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9656295Z   ssh-user: git
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9657071Z   persist-credentials: true
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9657937Z   clean: true
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9658893Z   sparse-checkout-cone-mode: true
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9659871Z   fetch-depth: 1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9660615Z   fetch-tags: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9661393Z   show-progress: true
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9662181Z   lfs: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9662886Z   submodules: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9663685Z   set-safe-directory: true
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:06.9664796Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0755461Z Syncing repository: tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0759843Z ##[group]Getting Git version info
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0762180Z Working directory is '/home/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0765344Z [command]/usr/bin/git version
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0846578Z git version 2.51.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0874847Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0891950Z Temporarily overriding HOME='/home/runner/work/_temp/7d81a10e-7682-4e78-a577-25dc377b4c8f' before making global git config changes
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0896756Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0906661Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0945783Z Deleting the contents of '/home/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0949591Z ##[group]Initializing the repository
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.0954715Z [command]/usr/bin/git init /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1068641Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1070958Z hint: is subject to change. To configure the initial branch name to use in all
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1073595Z hint: of your new repositories, which will suppress this warning, call:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1076031Z hint:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1077642Z hint: 	git config --global init.defaultBranch <name>
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1080166Z hint:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1081980Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1085263Z hint: 'development'. The just-created branch can be renamed via this command:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1087779Z hint:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1089221Z hint: 	git branch -m <name>
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1090600Z hint:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1092471Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1094613Z Initialized empty Git repository in /home/runner/work/melsec_com/melsec_com/.git/
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1097657Z [command]/usr/bin/git remote add origin https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1123381Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1125765Z ##[group]Disabling automatic garbage collection
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1127547Z [command]/usr/bin/git config --local gc.auto 0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1157686Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1159292Z ##[group]Setting up auth
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1164393Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1195642Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1582687Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1612340Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1833983Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1867724Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1869840Z ##[group]Fetching the repository
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.1884864Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2d38b19cffad504947b6b759f9d405d7b52a0032:refs/remotes/origin/main
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5216151Z From https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5218886Z  * [new ref]         2d38b19cffad504947b6b759f9d405d7b52a0032 -> origin/main
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5247538Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5249858Z ##[group]Determining the checkout info
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5251605Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5254506Z [command]/usr/bin/git sparse-checkout disable
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5292542Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5322904Z ##[group]Checking out the ref
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5325918Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5413291Z Switched to a new branch 'main'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5415826Z branch 'main' set up to track 'origin/main'.
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5424145Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5460720Z [command]/usr/bin/git log -1 --format=%H
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5483712Z 2d38b19cffad504947b6b759f9d405d7b52a0032
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5715199Z ##[group]Run actions-rs/toolchain@v1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5716155Z with:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5716795Z   toolchain: stable
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5717518Z   override: true
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5718494Z   default: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.5719228Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.6697025Z [command]/home/runner/.cargo/bin/rustup show
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7059391Z Default host: x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7060715Z rustup home:  /home/runner/.rustup
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7061461Z 
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7694633Z installed toolchains
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7697314Z --------------------
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7700823Z stable-x86_64-unknown-linux-gnu (active, default)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7702227Z 
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7702741Z active toolchain
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7704012Z ----------------
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7705350Z name: stable-x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7707161Z active because: it's the default toolchain
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7709180Z installed targets:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7710654Z   x86_64-unknown-linux-gnu
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.7741365Z [command]/home/runner/.cargo/bin/rustup toolchain install stable
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:07.9605935Z info: syncing channel updates for 'stable-x86_64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:08.1489072Z info: latest update on 2025-10-30, rust version 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:08.1783601Z info: downloading component 'clippy'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:08.3249169Z info: downloading component 'rustfmt'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:08.4125951Z info: downloading component 'cargo'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:08.6558590Z info: downloading component 'rust-std'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:09.0643923Z info: downloading component 'rustc'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:09.6608307Z info: removing previous version of component 'clippy'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:09.6623944Z info: removing previous version of component 'rustfmt'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:09.6634531Z info: removing previous version of component 'cargo'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:09.6681678Z info: removing previous version of component 'rust-std'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:09.6717199Z info: removing previous version of component 'rustc'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:09.6782871Z info: installing component 'clippy'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:10.0509193Z info: installing component 'rustfmt'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:10.2846485Z info: installing component 'cargo'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:10.9890922Z info: installing component 'rust-std'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:12.8779429Z info: installing component 'rustc'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5239732Z 
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5332127Z   stable-x86_64-unknown-linux-gnu updated - rustc 1.91.0 (f8297e351 2025-10-28) (from rustc 1.90.0 (1159e78c4 2025-09-14))
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5332997Z 
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5365422Z [command]/home/runner/.cargo/bin/rustup override set stable
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5432956Z info: override toolchain for '/home/runner/work/melsec_com/melsec_com' set to 'stable-x86_64-unknown-linux-gnu'
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5451919Z ##[group]Gathering installed versions
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5463569Z [command]/home/runner/.cargo/bin/rustc -V
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.5969270Z rustc 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6008343Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6021190Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6023804Z [command]/home/runner/.cargo/bin/cargo -V
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6483005Z cargo 1.91.0 (ea2d97820 2025-10-10)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6498616Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6504891Z [command]/home/runner/.cargo/bin/rustup -V
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6558884Z rustup 1.28.2 (e4f3ad6f8 2025-04-28)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.6559869Z info: This is the version for the rustup toolchain manager, not the rustc compiler.
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7017448Z info: The currently active `rustc` version is `rustc 1.91.0 (f8297e351 2025-10-28)`
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7041987Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7045412Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7972144Z ##[group]Run actions/cache@v4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7972415Z with:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7972649Z   path: ~/.cargo/registry
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	~/.cargo/git
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7973119Z   key: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7973581Z   enableCrossOsArchive: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7973818Z   fail-on-cache-miss: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7974025Z   lookup-only: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7974215Z   save-always: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:17.7974394Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.0775353Z Cache not found for input keys: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.0859206Z ##[group]Run cargo fetch
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.0859486Z [36;1mcargo fetch[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.0897278Z shell: /usr/bin/bash -e {0}
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.0897524Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.1535828Z     Updating crates.io index
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.4807041Z  Downloading crates ...
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6180518Z   Downloaded equivalent v1.0.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6378397Z   Downloaded windows-link v0.2.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6487271Z   Downloaded once_cell_polyfill v1.70.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6500727Z   Downloaded instant v0.1.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6516824Z   Downloaded fxhash v0.2.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6525872Z   Downloaded anstyle v1.0.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6546939Z   Downloaded utf8parse v0.2.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6557605Z   Downloaded serde_core v1.0.228
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6587682Z   Downloaded proc-macro2 v1.0.103
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6621605Z   Downloaded env_logger v0.11.8
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6649369Z   Downloaded quote v1.0.41
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6676553Z   Downloaded serde_spanned v1.0.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6688554Z   Downloaded fs2 v0.4.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6702495Z   Downloaded parking_lot_core v0.8.6
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6732669Z   Downloaded anstyle-parse v0.2.7
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6758417Z   Downloaded anstream v0.6.21
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6784620Z   Downloaded portable-atomic-util v0.2.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6801703Z   Downloaded indexmap v2.12.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6858663Z   Downloaded anstyle-wincon v3.0.10
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6882044Z   Downloaded memchr v2.7.6
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.6945007Z   Downloaded aho-corasick v1.1.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7010996Z   Downloaded portable-atomic v1.11.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7091829Z   Downloaded serde_json v1.0.145
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7172711Z   Downloaded winnow v0.7.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7271010Z   Downloaded regex-syntax v0.8.8
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7348790Z   Downloaded r-efi v5.3.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7412027Z   Downloaded rustix v1.1.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7692568Z   Downloaded wasip2 v1.0.1+wasi-0.2.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7764143Z   Downloaded mio v1.1.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7830174Z   Downloaded hashbrown v0.16.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.7887801Z   Downloaded regex-automata v0.4.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.8044176Z   Downloaded toml v0.9.8
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.8092701Z   Downloaded jiff v0.2.15
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.8247686Z   Downloaded serde v1.0.228
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.8288784Z   Downloaded tokio v1.48.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.8706343Z   Downloaded windows_aarch64_msvc v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.8835862Z   Downloaded windows_i686_gnu v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9046111Z   Downloaded windows_x86_64_msvc v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9169535Z   Downloaded bytes v1.10.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9217368Z   Downloaded ryu v1.0.20
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9253307Z   Downloaded winapi v0.3.9
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9653678Z   Downloaded jiff-static v0.2.15
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9681279Z   Downloaded crossbeam-utils v0.8.21
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9713556Z   Downloaded wit-bindgen v0.46.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9747118Z   Downloaded getrandom v0.3.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9784940Z   Downloaded bitflags v2.10.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9831119Z   Downloaded thiserror v2.0.17
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9898608Z   Downloaded wasi v0.11.1+wasi-snapshot-preview1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:18.9918544Z   Downloaded windows_aarch64_gnullvm v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.0036513Z   Downloaded pin-project-lite v0.2.16
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.0096669Z   Downloaded unicode-ident v1.0.22
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.0128700Z   Downloaded windows-sys v0.60.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.0790993Z   Downloaded winapi-i686-pc-windows-gnu v0.4.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.2223891Z   Downloaded linux-raw-sys v0.11.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.2773178Z   Downloaded once_cell v1.21.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.2801422Z   Downloaded crossbeam-epoch v0.9.18
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.2827359Z   Downloaded log v0.4.28
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.2853213Z   Downloaded bitflags v1.3.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.2886650Z   Downloaded syn v2.0.108
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.2992486Z   Downloaded windows-sys v0.61.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3641342Z   Downloaded toml_writer v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3656376Z   Downloaded anstyle-query v1.1.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3669287Z   Downloaded colorchoice v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3682040Z   Downloaded is_terminal_polyfill v1.70.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3692588Z   Downloaded env_filter v0.1.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3707092Z   Downloaded itoa v1.0.15
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3722487Z   Downloaded byteorder v1.5.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3739779Z   Downloaded scopeguard v1.2.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3753026Z   Downloaded lock_api v0.4.14
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3767842Z   Downloaded fastrand v2.3.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.3782171Z   Downloaded winapi-x86_64-pc-windows-gnu v0.4.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5280449Z   Downloaded tempfile v3.23.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5311108Z   Downloaded redox_syscall v0.2.16
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5336987Z   Downloaded parking_lot v0.11.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5360791Z   Downloaded cfg-if v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5374908Z   Downloaded errno v0.3.14
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5391327Z   Downloaded thiserror-impl v2.0.17
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5407734Z   Downloaded libc v0.2.177
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5681143Z   Downloaded toml_parser v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5705461Z   Downloaded serde_derive v1.0.228
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5739606Z   Downloaded tokio-macros v2.6.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5751469Z   Downloaded windows_i686_gnullvm v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5875947Z   Downloaded windows_x86_64_gnullvm v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.5991188Z   Downloaded toml_datetime v0.7.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.6005965Z   Downloaded sled v0.34.7
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.6107477Z   Downloaded smallvec v1.15.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.6131225Z   Downloaded socket2 v0.6.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.6148669Z   Downloaded regex v1.12.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.6240659Z   Downloaded crc32fast v1.5.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.6732807Z   Downloaded windows_i686_msvc v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:19.9239326Z   Downloaded windows_x86_64_gnu v0.53.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.1775050Z   Downloaded windows-targets v0.53.5
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2084269Z ##[group]Run set -euo pipefail
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2084616Z [36;1mset -euo pipefail[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2084840Z [36;1mPLATFORM=linux-x86_64[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2085076Z [36;1mREFNAME=${GITHUB_REF##*/}[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2085318Z [36;1mif [ -z "$REFNAME" ]; then[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2085564Z [36;1m  REFNAME=${GITHUB_SHA:0:7}[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2085799Z [36;1mfi[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2085981Z [36;1mmkdir -p artifacts[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2086182Z [36;1m[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2086348Z [36;1mcase "$PLATFORM" in[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2086561Z [36;1m  linux-x86_64)[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2086808Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-x86_64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2087117Z [36;1m    echo "Building native linux x86_64"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2087391Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2087677Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2087932Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2088358Z [36;1m  linux-aarch64)[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2088624Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-aarch64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2088991Z [36;1m    echo "Building linux aarch64 using cross (Docker-backed)"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2089408Z [36;1m    # Install cross (uses Docker under the hood). Requires Docker on runner.[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2089769Z [36;1m    cargo install cross --locked || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2090240Z [36;1m    # Ensure the aarch64 target exists for fallbacks[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2090574Z [36;1m    rustup target add aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2090944Z [36;1m    # Try to build using cross for more reliable cross-compilation[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2091284Z [36;1m    if command -v cross >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2091676Z [36;1m      cross build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2092145Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2092462Z [36;1m    else[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2092716Z [36;1m      # Fallback to local cross compile if cross is not available[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2093082Z [36;1m      echo "cross not available; attempting local cross build"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2093410Z [36;1m      if command -v sudo >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2093800Z [36;1m        sudo apt-get update -y && sudo apt-get install -y gcc-aarch64-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2094153Z [36;1m      fi[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2094467Z [36;1m      cargo build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2094924Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2095247Z [36;1m    fi[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2095414Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2095588Z [36;1m  macos-x86_64)[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2095845Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-x86_64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2096136Z [36;1m    echo "Building macOS (native)"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2096409Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2096682Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2096931Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2097104Z [36;1m  macos-aarch64)[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2097361Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-aarch64.zip"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2097707Z [36;1m    echo "Building macOS arm64 (native if runner is arm)"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2098366Z [36;1m    # On macOS runners, building for arm64 is typically native on Apple Silicon runners.[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2098824Z [36;1m    # Try building target if requested; fallback to native build.[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2099175Z [36;1m    rustup target add aarch64-apple-darwin || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2099487Z [36;1m    cargo build --release --examples || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2099926Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2100178Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2100344Z [36;1m  *)[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2100539Z [36;1m    echo "Unknown platform: $PLATFORM" >&2[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2100783Z [36;1m    exit 1[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2100955Z [36;1m    ;;[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2101118Z [36;1mesac[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2101273Z [36;1m[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2101563Z [36;1m# Package artifacts: exclude debug symbols (.pdb) and dependency files (.d)[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2101921Z [36;1mcd "$EXAMPLES_DIR" || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2102226Z [36;1mzip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d" || true[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2102562Z [36;1mecho "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV[0m
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2136230Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2136550Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.2200620Z Building native linux x86_64
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.3543881Z    Compiling libc v0.2.177
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.3545092Z    Compiling proc-macro2 v1.0.103
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.3546116Z    Compiling unicode-ident v1.0.22
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.3546867Z    Compiling quote v1.0.41
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.4176530Z    Compiling cfg-if v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.4456887Z    Compiling serde_core v1.0.228
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:20.5163667Z    Compiling memchr v2.7.6
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:21.4084389Z    Compiling syn v2.0.108
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:21.6488918Z    Compiling aho-corasick v1.1.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:21.8473146Z    Compiling crossbeam-utils v0.8.21
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:21.9924277Z    Compiling regex-syntax v0.8.8
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:22.9391253Z    Compiling parking_lot_core v0.8.6
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:23.1973140Z    Compiling winnow v0.7.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:24.7122303Z    Compiling toml_parser v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.1764006Z    Compiling regex-automata v0.4.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.3387445Z    Compiling serde_spanned v1.0.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.4163424Z    Compiling toml_datetime v0.7.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.6343653Z    Compiling instant v0.1.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.6797895Z    Compiling utf8parse v0.2.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.7299580Z    Compiling toml_writer v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.8747801Z    Compiling scopeguard v1.2.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:25.9172669Z    Compiling log v0.4.28
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:26.1144357Z    Compiling smallvec v1.15.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:26.3099726Z    Compiling crc32fast v1.5.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:26.6872081Z    Compiling lock_api v0.4.14
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:26.8703487Z    Compiling toml v0.9.8
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:28.3088783Z    Compiling regex v1.12.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:28.6311091Z    Compiling anstyle-parse v0.2.7
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:29.4075582Z    Compiling colorchoice v1.0.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:29.4584407Z    Compiling byteorder v1.5.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:29.6705809Z    Compiling getrandom v0.3.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:29.8004721Z    Compiling anstyle v1.0.13
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:29.8364471Z    Compiling rustix v1.1.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.0204016Z    Compiling anstyle-query v1.1.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.0493804Z    Compiling serde_json v1.0.145
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.0729455Z    Compiling serde v1.0.228
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.1343755Z    Compiling is_terminal_polyfill v1.70.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.1727543Z    Compiling thiserror v2.0.17
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.2396940Z    Compiling anstream v0.6.21
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.5115676Z    Compiling fxhash v0.2.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.5787865Z    Compiling crossbeam-epoch v0.9.18
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.6930240Z    Compiling env_filter v0.1.4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:30.9953338Z    Compiling melsec_mc v0.2.3 (/home/runner/work/melsec_com/melsec_com)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:31.1591317Z    Compiling parking_lot v0.11.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:31.8980505Z    Compiling serde_derive v1.0.228
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:31.9197752Z    Compiling thiserror-impl v2.0.17
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:32.0982102Z    Compiling tokio-macros v2.6.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:32.5906756Z    Compiling mio v1.1.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:33.0369514Z    Compiling socket2 v0.6.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:33.2950583Z    Compiling fs2 v0.4.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:33.4046267Z    Compiling ryu v1.0.20
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:33.6705057Z    Compiling bitflags v2.10.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:33.9975652Z    Compiling linux-raw-sys v0.11.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:34.0141211Z    Compiling once_cell v1.21.3
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:34.1872764Z    Compiling pin-project-lite v0.2.16
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:34.2275006Z    Compiling bytes v1.10.1
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:34.4353541Z    Compiling itoa v1.0.15
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:34.5163304Z    Compiling jiff v0.2.15
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:35.1425316Z    Compiling tokio v1.48.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:38.5908887Z    Compiling env_logger v0.11.8
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:39.8835240Z    Compiling sled v0.34.7
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:41.3553793Z warning: melsec_mc@0.2.3: found generated files; skipping generation (set REGENERATE_DEVICES=1 to force)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:41.4824209Z    Compiling fastrand v2.3.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:41.6841160Z    Compiling tempfile v3.23.0
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.4999477Z     Finished `release` profile [optimized] target(s) in 34.23s
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5594246Z zip I/O error: No such file or directory
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5595066Z zip error: Could not create output file (../../../../artifacts/melsec_com-main-linux-x86_64.zip)
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5679204Z ##[group]Run actions/upload-artifact@v4
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5679482Z with:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5679656Z   name: build-artifacts-
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5679902Z   path: artifacts/melsec_com-main-linux-x86_64.zip
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5680175Z   if-no-files-found: warn
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5680383Z   compression-level: 6
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5680765Z   overwrite: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5680977Z   include-hidden-files: false
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5681185Z env:
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5681372Z   ZIP_NAME: melsec_com-main-linux-x86_64.zip
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.5681618Z ##[endgroup]
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.7818793Z ##[warning]No files were found with the provided path: artifacts/melsec_com-main-linux-x86_64.zip. No artifacts will be uploaded.
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:54.9397338Z Post job cleanup.
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:55.0870639Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/melsec_com/melsec_com --files-from manifest.txt --use-compress-program zstdmt
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:56.8362892Z Sent 56579726 of 56579726 (100.0%), 57.0 MBs/sec
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:56.8949547Z Cache saved with key: Linux-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:56.9090020Z Post job cleanup.
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0018358Z [command]/usr/bin/git version
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0055489Z git version 2.51.2
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0097703Z Temporarily overriding HOME='/home/runner/work/_temp/07a9e050-a044-4ce0-bb66-dc1a307fde24' before making global git config changes
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0098857Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0103286Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0137938Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0170019Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0395372Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0416196Z http.https://github.com/.extraheader
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0428944Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0458535Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (linux-x86_64)	UNKNOWN STEP	2025-11-04T00:49:57.0779441Z Cleaning up orphan processes
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	﻿2025-11-04T00:49:03.8313050Z Current runner version: '2.329.0'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8330830Z ##[group]Runner Image Provisioner
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8331460Z Hosted Compute Agent
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8331780Z Version: 20251016.436
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8332130Z Commit: 8ab8ac8bfd662a3739dab9fe09456aba92132568
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8332590Z Build Date: 2025-10-15T20:44:12Z
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8332940Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8333360Z ##[group]Operating System
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8333820Z macOS
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8334200Z 15.7.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8334530Z 24G231
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8334820Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8335160Z ##[group]Runner Image
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8335470Z Image: macos-15-arm64
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8335790Z Version: 20251021.0066
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8336500Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20251021.0066/images/macos/macos-15-arm64-Readme.md
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8337490Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20251021.0066
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8338110Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8338750Z ##[group]GITHUB_TOKEN Permissions
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8339700Z Contents: read
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8339990Z Metadata: read
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8340300Z Packages: read
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8340620Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8341940Z Secret source: Actions
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8342300Z Prepare workflow directory
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8560570Z Prepare all required actions
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:03.8589700Z Getting action download info
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:04.2618420Z Download action repository 'actions/checkout@v4' (SHA:08eba0b27e820071cde6df949e0beb9ba4906955)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:04.6052610Z Download action repository 'actions-rs/toolchain@v1' (SHA:16499b5e05bf2e26879000db0c1d13f7e13fa3af)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:05.6509480Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:05.7465840Z Download action repository 'actions/upload-release-asset@v1' (SHA:e8f9f06c4b078e705bd2ea027f0926603fc9b4d5)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.5821260Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7539330Z Complete job name: Build examples and upload artifacts (macos-aarch64)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7974320Z ##[group]Run actions/checkout@v4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7975160Z with:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7975700Z   repository: tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7976570Z   token: ***
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7977080Z   ssh-strict: true
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7977600Z   ssh-user: git
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7978130Z   persist-credentials: true
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7978710Z   clean: true
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7979240Z   sparse-checkout-cone-mode: true
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7979870Z   fetch-depth: 1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7980380Z   fetch-tags: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7980890Z   show-progress: true
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7981400Z   lfs: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7981870Z   submodules: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7982390Z   set-safe-directory: true
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:06.7983070Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.0789380Z Syncing repository: tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.0792090Z ##[group]Getting Git version info
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.0793020Z Working directory is '/Users/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.0794420Z [command]/opt/homebrew/bin/git version
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1682300Z git version 2.50.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1890420Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1918270Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/d23e8716-cb4c-4a94-bbe7-a352aee49e8c/.gitconfig'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1920420Z Temporarily overriding HOME='/Users/runner/work/_temp/d23e8716-cb4c-4a94-bbe7-a352aee49e8c' before making global git config changes
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1922370Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1924090Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1980730Z Deleting the contents of '/Users/runner/work/melsec_com/melsec_com'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1984570Z ##[group]Initializing the repository
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.1987660Z [command]/opt/homebrew/bin/git init /Users/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2201270Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2209670Z hint: is subject to change. To configure the initial branch name to use in all
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2212700Z hint: of your new repositories, which will suppress this warning, call:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2234660Z hint:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2236170Z hint: 	git config --global init.defaultBranch <name>
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2237450Z hint:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2238590Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2240070Z hint: 'development'. The just-created branch can be renamed via this command:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2241380Z hint:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2241980Z hint: 	git branch -m <name>
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2242920Z hint:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2244190Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2245830Z Initialized empty Git repository in /Users/runner/work/melsec_com/melsec_com/.git/
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2248980Z [command]/opt/homebrew/bin/git remote add origin https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2308240Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2313820Z ##[group]Disabling automatic garbage collection
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2314940Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2363410Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2364370Z ##[group]Setting up auth
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2368570Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.2423660Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.3264860Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.3317670Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.4289160Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.4599310Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.4600430Z ##[group]Fetching the repository
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:07.4607780Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +2d38b19cffad504947b6b759f9d405d7b52a0032:refs/remotes/origin/main
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.0788070Z From https://github.com/tyaro/melsec_com
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.0793010Z  * [new ref]         2d38b19cffad504947b6b759f9d405d7b52a0032 -> origin/main
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1108700Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1210530Z ##[group]Determining the checkout info
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1311750Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1412010Z [command]/opt/homebrew/bin/git sparse-checkout disable
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1715150Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1934090Z ##[group]Checking out the ref
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1934710Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1935550Z Switched to a new branch 'main'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1935950Z branch 'main' set up to track 'origin/main'.
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1936830Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1938870Z [command]/opt/homebrew/bin/git log -1 --format=%H
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.1939580Z 2d38b19cffad504947b6b759f9d405d7b52a0032
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.2025810Z ##[group]Run actions-rs/toolchain@v1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.2026030Z with:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.2026150Z   toolchain: stable
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.2026280Z   override: true
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.2026410Z   default: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.2026730Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.2928590Z [command]/opt/homebrew/bin/rustup show
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.3301240Z Default host: aarch64-apple-darwin
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.3301780Z rustup home:  /Users/runner/.rustup
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.3302060Z 
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.3787490Z installed toolchains
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.3904140Z --------------------
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4044530Z stable-aarch64-apple-darwin (active, default)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4122560Z 
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4136500Z active toolchain
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4137430Z ----------------
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4138080Z name: stable-aarch64-apple-darwin
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4138440Z active because: it's the default toolchain
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4138790Z installed targets:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4139120Z   aarch64-apple-darwin
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.4140010Z [command]/opt/homebrew/bin/rustup toolchain install stable
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.6533580Z info: syncing channel updates for 'stable-aarch64-apple-darwin'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.8556200Z info: latest update on 2025-10-30, rust version 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.8778540Z info: downloading component 'clippy'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:08.9895150Z info: downloading component 'rustfmt'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:09.0906830Z info: downloading component 'cargo'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:09.2440390Z info: downloading component 'rust-std'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:09.6039700Z info: downloading component 'rustc'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.3048260Z info: removing previous version of component 'clippy'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.3077460Z info: removing previous version of component 'rustfmt'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.3090030Z info: removing previous version of component 'cargo'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.3165910Z info: removing previous version of component 'rust-std'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.3227720Z info: removing previous version of component 'rustc'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.3305460Z info: installing component 'clippy'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.5103760Z info: installing component 'rustfmt'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:10.8538670Z info: installing component 'cargo'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:11.5145080Z info: installing component 'rust-std'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:13.3025830Z info: installing component 'rustc'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.6967420Z 
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8689720Z   stable-aarch64-apple-darwin updated - rustc 1.91.0 (f8297e351 2025-10-28) (from rustc 1.90.0 (1159e78c4 2025-09-14))
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8694580Z 
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8694960Z info: self-update is disabled for this build of rustup
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8696020Z info: any updates to rustup will need to be fetched with your system package manager
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8794330Z [command]/opt/homebrew/bin/rustup override set stable
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8926920Z info: override toolchain for '/Users/runner/work/melsec_com/melsec_com' set to 'stable-aarch64-apple-darwin'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8951250Z ##[group]Gathering installed versions
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.8962290Z [command]/Users/runner/.cargo/bin/rustc -V
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.9403390Z rustc 1.91.0 (f8297e351 2025-10-28)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.9434910Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.9444870Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:16.9446120Z [command]/Users/runner/.cargo/bin/cargo -V
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0119350Z cargo 1.91.0 (ea2d97820 2025-10-10)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0128410Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0132950Z [command]/opt/homebrew/bin/rustup -V
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0224990Z rustup 1.28.2 (2025-04-28)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0232400Z info: This is the version for the rustup toolchain manager, not the rustc compiler.
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0563650Z info: The currently active `rustc` version is `rustc 1.91.0 (f8297e351 2025-10-28)`
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0571610Z ##[warning]The `set-output` command is deprecated and will be disabled soon. Please upgrade to using Environment Files. For more information see: https://github.blog/changelog/2022-10-11-github-actions-deprecating-save-state-and-set-output-commands/
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.0573140Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1687390Z ##[group]Run actions/cache@v4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1687660Z with:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1687840Z   path: ~/.cargo/registry
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	~/.cargo/git
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1688220Z   key: macOS-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1688570Z   enableCrossOsArchive: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1688740Z   fail-on-cache-miss: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1688930Z   lookup-only: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1689210Z   save-always: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.1689430Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.4465480Z Cache not found for input keys: macOS-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.4520520Z ##[group]Run cargo fetch
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.4520750Z [36;1mcargo fetch[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.4569170Z shell: /bin/bash -e {0}
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.4569380Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.5620830Z     Updating crates.io index
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.8895040Z  Downloading crates ...
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.9841390Z   Downloaded equivalent v1.0.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:17.9919920Z   Downloaded pin-project-lite v0.2.16
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0051940Z   Downloaded utf8parse v0.2.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0069790Z   Downloaded fs2 v0.4.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0092450Z   Downloaded byteorder v1.5.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0143260Z   Downloaded windows-targets v0.53.5
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0157240Z   Downloaded windows-link v0.2.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0168370Z   Downloaded proc-macro2 v1.0.103
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0250140Z   Downloaded colorchoice v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0277290Z   Downloaded anstyle-query v1.1.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0292820Z   Downloaded once_cell_polyfill v1.70.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0347560Z   Downloaded redox_syscall v0.2.16
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0478410Z   Downloaded serde_spanned v1.0.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0567740Z   Downloaded socket2 v0.6.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0669210Z   Downloaded tokio-macros v2.6.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0752750Z   Downloaded wasi v0.11.1+wasi-snapshot-preview1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0839330Z   Downloaded errno v0.3.14
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.0932070Z   Downloaded tempfile v3.23.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1040750Z   Downloaded r-efi v5.3.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1192390Z   Downloaded wit-bindgen v0.46.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1307520Z   Downloaded lock_api v0.4.14
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1378710Z   Downloaded crossbeam-utils v0.8.21
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1463470Z   Downloaded memchr v2.7.6
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1589770Z   Downloaded anstyle-wincon v3.0.10
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1635650Z   Downloaded aho-corasick v1.1.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1757910Z   Downloaded anstream v0.6.21
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1810420Z   Downloaded regex v1.12.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1947290Z   Downloaded anstyle-parse v0.2.7
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.1995080Z   Downloaded regex-syntax v0.8.8
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.2128510Z   Downloaded anstyle v1.0.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.2178030Z   Downloaded env_filter v0.1.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.2224720Z   Downloaded libc v0.2.177
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.2671130Z   Downloaded tokio v1.48.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.3421720Z   Downloaded jiff-static v0.2.15
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.3477650Z   Downloaded portable-atomic v1.11.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.3607120Z   Downloaded portable-atomic-util v0.2.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.3648680Z   Downloaded env_logger v0.11.8
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.3705340Z   Downloaded windows_aarch64_gnullvm v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.3883870Z   Downloaded serde_json v1.0.145
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4039540Z   Downloaded windows_x86_64_gnullvm v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4202000Z   Downloaded crc32fast v1.5.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4248510Z   Downloaded serde v1.0.228
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4319290Z   Downloaded windows_x86_64_msvc v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4493820Z   Downloaded crossbeam-epoch v0.9.18
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4554820Z   Downloaded windows_aarch64_msvc v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4711000Z   Downloaded smallvec v1.15.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.4755200Z   Downloaded windows_x86_64_gnu v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.5086450Z   Downloaded bitflags v1.3.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.5614520Z   Downloaded parking_lot_core v0.8.6
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.5658580Z   Downloaded windows_i686_msvc v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.5826390Z   Downloaded parking_lot v0.11.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.5889440Z   Downloaded wasip2 v1.0.1+wasi-0.2.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.5996330Z   Downloaded rustix v1.1.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.6452340Z   Downloaded getrandom v0.3.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.6513980Z   Downloaded once_cell v1.21.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.6559960Z   Downloaded bitflags v2.10.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.6657310Z   Downloaded thiserror-impl v2.0.17
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.6693760Z   Downloaded thiserror v2.0.17
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.6809120Z   Downloaded windows_i686_gnullvm v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.6952530Z   Downloaded regex-automata v0.4.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.7183900Z   Downloaded bytes v1.10.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.7252220Z   Downloaded jiff v0.2.15
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.7483150Z   Downloaded mio v1.1.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.7584400Z   Downloaded hashbrown v0.16.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.7660030Z   Downloaded indexmap v2.12.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.7736620Z   Downloaded syn v2.0.108
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.7888730Z   Downloaded windows_i686_gnu v0.53.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8128950Z   Downloaded winnow v0.7.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8283430Z   Downloaded serde_derive v1.0.228
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8335130Z   Downloaded sled v0.34.7
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8484170Z   Downloaded serde_core v1.0.228
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8534490Z   Downloaded toml_datetime v0.7.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8568660Z   Downloaded toml_parser v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8605310Z   Downloaded toml_writer v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8628110Z   Downloaded toml v0.9.8
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8696040Z   Downloaded is_terminal_polyfill v1.70.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8714770Z   Downloaded itoa v1.0.15
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8740890Z   Downloaded ryu v1.0.20
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.8789330Z   Downloaded winapi v0.3.9
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9389910Z   Downloaded fxhash v0.2.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9403440Z   Downloaded log v0.4.28
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9440670Z   Downloaded instant v0.1.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9462740Z   Downloaded cfg-if v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9496400Z   Downloaded scopeguard v1.2.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9517540Z   Downloaded fastrand v2.3.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9546200Z   Downloaded quote v1.0.41
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:18.9597180Z   Downloaded unicode-ident v1.0.22
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.0082010Z   Downloaded windows-sys v0.61.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.1021090Z   Downloaded windows-sys v0.60.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.1930750Z   Downloaded linux-raw-sys v0.11.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.2774230Z   Downloaded winapi-i686-pc-windows-gnu v0.4.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.5264940Z   Downloaded winapi-x86_64-pc-windows-gnu v0.4.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7618310Z ##[group]Run set -euo pipefail
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7618600Z [36;1mset -euo pipefail[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7618780Z [36;1mPLATFORM=macos-aarch64[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7618950Z [36;1mREFNAME=${GITHUB_REF##*/}[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7619140Z [36;1mif [ -z "$REFNAME" ]; then[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7619310Z [36;1m  REFNAME=${GITHUB_SHA:0:7}[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7619460Z [36;1mfi[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7619580Z [36;1mmkdir -p artifacts[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7619730Z [36;1m[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7619840Z [36;1mcase "$PLATFORM" in[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7619990Z [36;1m  linux-x86_64)[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7620170Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-x86_64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7620410Z [36;1m    echo "Building native linux x86_64"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7620670Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7620910Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7621380Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7621560Z [36;1m  linux-aarch64)[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7621760Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-linux-aarch64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7622040Z [36;1m    echo "Building linux aarch64 using cross (Docker-backed)"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7622360Z [36;1m    # Install cross (uses Docker under the hood). Requires Docker on runner.[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7622660Z [36;1m    cargo install cross --locked || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7622890Z [36;1m    # Ensure the aarch64 target exists for fallbacks[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7623160Z [36;1m    rustup target add aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7623460Z [36;1m    # Try to build using cross for more reliable cross-compilation[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7623730Z [36;1m    if command -v cross >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7624040Z [36;1m      cross build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7624410Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7624650Z [36;1m    else[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7624860Z [36;1m      # Fallback to local cross compile if cross is not available[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7625140Z [36;1m      echo "cross not available; attempting local cross build"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7625390Z [36;1m      if command -v sudo >/dev/null 2>&1; then[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7625700Z [36;1m        sudo apt-get update -y && sudo apt-get install -y gcc-aarch64-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7625970Z [36;1m      fi[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7626200Z [36;1m      cargo build --release --examples --target aarch64-unknown-linux-gnu || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7626550Z [36;1m      EXAMPLES_DIR="target/aarch64-unknown-linux-gnu/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7626810Z [36;1m    fi[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7626920Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7627070Z [36;1m  macos-x86_64)[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7627260Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-x86_64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7627500Z [36;1m    echo "Building macOS (native)"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7627700Z [36;1m    cargo build --release --examples[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7627910Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7628110Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7628240Z [36;1m  macos-aarch64)[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7628440Z [36;1m    ZIP_NAME="melsec_com-${REFNAME}-macos-aarch64.zip"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7628690Z [36;1m    echo "Building macOS arm64 (native if runner is arm)"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7629040Z [36;1m    # On macOS runners, building for arm64 is typically native on Apple Silicon runners.[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7629380Z [36;1m    # Try building target if requested; fallback to native build.[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7629650Z [36;1m    rustup target add aarch64-apple-darwin || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7629900Z [36;1m    cargo build --release --examples || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7630310Z [36;1m    EXAMPLES_DIR="target/release/examples"[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7630510Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7630620Z [36;1m  *)[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7630760Z [36;1m    echo "Unknown platform: $PLATFORM" >&2[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7630940Z [36;1m    exit 1[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7631060Z [36;1m    ;;[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7631180Z [36;1mesac[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7631290Z [36;1m[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7631500Z [36;1m# Package artifacts: exclude debug symbols (.pdb) and dependency files (.d)[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7631760Z [36;1mcd "$EXAMPLES_DIR" || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7632000Z [36;1mzip -r "../../../../artifacts/${ZIP_NAME}" . -x "*.pdb" "*.d" || true[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7632240Z [36;1mecho "ZIP_NAME=${ZIP_NAME}" >> $GITHUB_ENV[0m
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7661490Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7661700Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.7914430Z Building macOS arm64 (native if runner is arm)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.8864850Z info: component 'rust-std' for target 'aarch64-apple-darwin' is up to date
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:19.9956900Z    Compiling libc v0.2.177
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:20.0074490Z    Compiling proc-macro2 v1.0.103
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:20.0175640Z    Compiling unicode-ident v1.0.22
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:20.2785580Z    Compiling quote v1.0.41
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:22.6378640Z    Compiling cfg-if v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:22.7271460Z    Compiling serde_core v1.0.228
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:23.0595220Z    Compiling memchr v2.7.6
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:23.9297000Z    Compiling syn v2.0.108
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:24.2294770Z    Compiling aho-corasick v1.1.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:27.1254240Z    Compiling parking_lot_core v0.8.6
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:27.5183930Z    Compiling crossbeam-utils v0.8.21
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:27.8147210Z    Compiling winnow v0.7.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:28.6711620Z    Compiling regex-syntax v0.8.8
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:29.7604000Z    Compiling serde_spanned v1.0.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:29.8206640Z    Compiling toml_datetime v0.7.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:29.9633870Z    Compiling instant v0.1.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:30.0137130Z    Compiling scopeguard v1.2.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:30.0741080Z    Compiling toml_writer v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:30.1850930Z    Compiling regex-automata v0.4.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:30.3159510Z    Compiling toml_parser v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:30.8806810Z    Compiling utf8parse v0.2.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:30.9311070Z    Compiling log v0.4.28
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:31.0716710Z    Compiling smallvec v1.15.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:31.2438350Z    Compiling crc32fast v1.5.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:31.7973960Z    Compiling anstyle-parse v0.2.7
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:31.9341570Z    Compiling toml v0.9.8
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:33.0235090Z    Compiling lock_api v0.4.14
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:33.1582400Z    Compiling regex v1.12.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:35.3693490Z    Compiling getrandom v0.3.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:35.5786050Z    Compiling is_terminal_polyfill v1.70.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:35.5949900Z    Compiling serde v1.0.228
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:35.6251890Z    Compiling colorchoice v1.0.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:35.6702920Z    Compiling rustix v1.1.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:35.8616150Z    Compiling anstyle v1.0.13
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:35.9577190Z    Compiling thiserror v2.0.17
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.0321760Z    Compiling anstyle-query v1.1.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.0832630Z    Compiling serde_json v1.0.145
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.1864810Z    Compiling byteorder v1.5.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.3157860Z    Compiling anstream v0.6.21
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.3494900Z    Compiling fxhash v0.2.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.5357220Z    Compiling crossbeam-epoch v0.9.18
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.6527210Z    Compiling env_filter v0.1.4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:36.7933610Z    Compiling parking_lot v0.11.2
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:37.3286600Z    Compiling melsec_mc v0.2.3 (/Users/runner/work/melsec_com/melsec_com)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:37.5653150Z    Compiling thiserror-impl v2.0.17
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:37.6273930Z    Compiling tokio-macros v2.6.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:38.0349280Z    Compiling serde_derive v1.0.228
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:38.3772030Z    Compiling socket2 v0.6.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:38.8862490Z    Compiling mio v1.1.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:39.4388440Z    Compiling fs2 v0.4.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:39.5014390Z    Compiling errno v0.3.14
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:39.5580740Z    Compiling pin-project-lite v0.2.16
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:39.5826400Z    Compiling itoa v1.0.15
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:39.6280850Z    Compiling bytes v1.10.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:39.7720550Z    Compiling jiff v0.2.15
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:40.2211680Z    Compiling once_cell v1.21.3
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:40.3178780Z    Compiling ryu v1.0.20
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:40.4843570Z    Compiling bitflags v2.10.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:41.9306420Z    Compiling env_logger v0.11.8
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:43.0356570Z    Compiling tokio v1.48.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:44.1709360Z    Compiling sled v0.34.7
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:49.6457370Z warning: melsec_mc@0.2.3: found generated files; skipping generation (set REGENERATE_DEVICES=1 to force)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:49.7262140Z    Compiling fastrand v2.3.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:49.9342780Z    Compiling tempfile v3.23.0
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.7764960Z     Finished `release` profile [optimized] target(s) in 39.83s
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.7977390Z zip I/O error: No such file or directory
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.7978050Z zip error: Could not create output file (../../../../artifacts/melsec_com-main-macos-aarch64.zip)
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8182420Z ##[group]Run actions/upload-artifact@v4
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8182930Z with:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8183300Z   name: build-artifacts-
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8183720Z   path: artifacts/melsec_com-main-macos-aarch64.zip
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8184830Z   if-no-files-found: warn
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8185280Z   compression-level: 6
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8185630Z   overwrite: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8185800Z   include-hidden-files: false
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8186080Z env:
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8186330Z   ZIP_NAME: melsec_com-main-macos-aarch64.zip
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:49:59.8186830Z ##[endgroup]
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:00.4706180Z ##[warning]No files were found with the provided path: artifacts/melsec_com-main-macos-aarch64.zip. No artifacts will be uploaded.
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:00.6926260Z Post job cleanup.
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:00.8535180Z [command]/opt/homebrew/bin/gtar --posix -cf cache.tzst --exclude cache.tzst -P -C /Users/runner/work/melsec_com/melsec_com --files-from manifest.txt --delay-directory-restore --use-compress-program zstdmt
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.2388600Z Sent 54657024 of 56463256 (96.8%), 51.9 MBs/sec
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.6072890Z Sent 56463256 of 56463256 (100.0%), 39.2 MBs/sec
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.6722500Z Cache saved with key: macOS-cargo-registry-be44e19d1dc6938618ec378d5e6bac0ae0d815876fd1f532eb357fa3e57ea209
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.6877120Z Post job cleanup.
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.7882890Z [command]/opt/homebrew/bin/git version
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.8066160Z git version 2.50.1
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.8089810Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/bf83184b-063f-45ac-860d-03c2e6a42aa6/.gitconfig'
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.8097730Z Temporarily overriding HOME='/Users/runner/work/_temp/bf83184b-063f-45ac-860d-03c2e6a42aa6' before making global git config changes
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.8098450Z Adding repository directory to the temporary git global config as a safe directory
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.8102000Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/melsec_com/melsec_com
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.8196970Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.8256990Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.9021270Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.9075420Z http.https://github.com/.extraheader
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.9088300Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.9142630Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build examples and upload artifacts (macos-aarch64)	UNKNOWN STEP	2025-11-04T00:50:06.9931660Z Cleaning up orphan processes

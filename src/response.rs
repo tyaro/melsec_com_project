@@ -1,64 +1,64 @@
-/// Structured representation of an MC3E response (parsed reply payload).
-///
-/// This mirrors the previous `Mc3eFrame` shape but provides a clearer
-/// name for response frames. A compatibility type alias `Mc3eFrame` is also
-/// provided so existing code continues to compile.
+use crate::error::MelsecError;
+use crate::mc_frame::parse_frame;
+
 pub struct McResponse {
     pub subheader: [u8; 2],
-    /// access route is returned verbatim (5 bytes)
     pub access_route: [u8; 5],
-    /// data length as provided by the device (16-bit little-endian).
     pub request_data_len: u16,
     pub data: Vec<u8>,
     pub end_code: Option<u16>,
     pub has_end_code: bool,
-    /// Optional serial number for MC4E frames (present when parser detects MC4E layout).
     pub serial_number: Option<u16>,
 }
-
-// Preferred new alias for frames
-pub type McFrame = McResponse;
-
-// Backwards compatibility: keep the old name but mark deprecated.
-#[deprecated(note = "Use `McFrame` or `McResponse` instead")]
-pub type Mc3eFrame = McResponse;
-
 impl McResponse {
-    /// Return true if response indicates success (end_code == 0 or no end_code present).
-    pub fn is_success(&self) -> bool {
+    /// Non-panicking constructor which returns a Result.
+    /// Prefer this in runtime code paths where malformed payloads should
+    /// be handled instead of panicking.
+    ///
+    /// # Errors
+    ///
+    /// Returns `Err(MelsecError)` when `parse_mc_payload` fails.
+    pub fn try_new(payload: &[u8]) -> Result<Self, MelsecError> {
+        parse_mc_payload(payload)
+    }
+    #[must_use]
+    pub const fn is_success(&self) -> bool {
         match self.end_code {
-            Some(code) => code == 0x0000,
+            Some(code) => code == 0,
             None => true,
         }
     }
+}
 
-    /// Return end code value if present.
-    pub fn end_code_value(&self) -> Option<u16> {
-        self.end_code
-    }
+pub fn parse_mc_payload(payload: &[u8]) -> Result<McResponse, MelsecError> {
+    let pr = parse_frame(payload)?;
+    let data_slice = if payload.len() >= pr.data_offset {
+        &payload[pr.data_offset..std::cmp::min(payload.len(), pr.data_offset + pr.data_bytes)]
+    } else {
+        &[]
+    };
+    Ok(McResponse {
+        subheader: pr.subheader,
+        access_route: pr.access_route,
+        request_data_len: pr.request_data_len,
+        data: data_slice.to_vec(),
+        end_code: pr.end_code,
+        has_end_code: pr.has_end_code,
+        serial_number: pr.serial_number,
+    })
+}
 
-    /// Interpret payload `data` as little-endian 16-bit words.
-    /// If data length is odd, the last byte is ignored.
-    pub fn data_as_words(&self) -> Vec<u16> {
-        let mut out = Vec::with_capacity(self.data.len() / 2);
-        for i in 0..(self.data.len() / 2) {
-            let lo = self.data[i * 2] as u16;
-            let hi = self.data[i * 2 + 1] as u16;
-            out.push((hi << 8) | lo);
-        }
-        out
-    }
+// NOTE: the old `parse_mc3e_payload` compatibility wrapper was removed. Use
+// `parse_mc_payload` directly.
 
-    /// Interpret payload `data` as bits (each byte is 0x00 or non-zero), truncated to `count`.
-    pub fn data_as_bits(&self, count: usize) -> Vec<bool> {
-        let mut out = Vec::with_capacity(count);
-        for i in 0..count {
-            if i < self.data.len() {
-                out.push(self.data[i] != 0x00);
-            } else {
-                out.push(false);
-            }
-        }
-        out
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_simple() {
+        let p = vec![0x50, 0x00, 0x00, 0x00];
+        let r = parse_mc_payload(&p).expect("parse_mc_payload should succeed for simple payload");
+        assert_eq!(r.subheader, [0x50, 0x00]);
     }
 }
