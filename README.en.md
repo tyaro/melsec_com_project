@@ -1,5 +1,7 @@
 # melsec_mc
 
+[![crates.io](https://img.shields.io/crates/v/melsec_mc.svg)](https://crates.io/crates/melsec_mc) [![docs.rs](https://docs.rs/melsec_mc/badge.svg)](https://docs.rs/melsec_mc) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Publish Workflow](https://github.com/tyaro/melsec_com/actions/workflows/publish.yml/badge.svg)](https://github.com/tyaro/melsec_com/actions/workflows/publish.yml)
+
 A lightweight Rust library that provides sending/receiving and a small client for Mitsubishi Electric PLCs using the MC protocol (Ethernet / MC4E compatible).
 
 Version: 0.4.0
