@@ -1,6 +1,6 @@
 [package]
 name = "melsec_mc"
-version = "0.2.3"
+version = "0.3.0"
 edition = "2021"
 authors = [""]
 description = "A small Rust library to talk to Mitsubishi PLCs via MC Protocol (Ethernet) - transport layer and helpers"

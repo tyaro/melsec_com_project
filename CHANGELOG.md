@@ -1,34 +1,37 @@
 # Changelog
 
-## Unreleased - 2025-11-04
+## v0.3.0 - 2025-11-07
 
-- Remove deprecated `parse_mc3e_payload` compatibility wrapper and migrate codebase to `parse_mc_payload`.
-  - `src/parser.rs`: remove `parse_mc3e_payload` wrapper and use `parse_mc_payload` as the single parser API.
-  - Examples and tests updated to call `parse_mc_payload` instead of `parse_mc3e_payload`.
-  - Documentation and internal comments updated (`.github/copilot-instructions.md`, inline comments).
-  - Fix: repaired `tests/examples_dry_run.rs` which was corrupted during the rename sweep.
+### Changed
 
-Notes
-- This is a breaking change for any external code that still calls `parse_mc3e_payload`.
-  - Migration: replace calls like
+- Harden public APIs and remove panics/unwrap/expect/eprintln! from public paths. Prefer returning `Result<..., MelsecError>` and logging via the `log` facade.
+- Centralized runtime configuration and logging initialization.
+- Migration: replaced `McResponse::new` with fallible `McResponse::try_new` and updated call sites.
+- `error_codes` registry: registration now merges new error code entries instead of overwriting the registry; added regression tests for merge behavior.
+- Added generic typed read/write helpers:
+  - `FromWords` trait + `McClient::read_words_as<T: FromWords>` which interprets `count` as element-count (internally multiplies by `T::WORDS`).
+  - `ToWords` trait + `McClient::write_words_as<T: ToWords>` for typed writes and write/read verification.
+  - Implementations provided for common types: `u16`, `i16`, `u32`, `i32`, `f32`, and `[bool; 16]`.
+- Read API is tolerant: when parsing element-by-element, parse failures for some elements are logged and the reader continues to collect successfully parsed elements when possible.
 
-```rust
-// before
-let frame = melsec_mc::parser::parse_mc3e_payload(&buf)?;
+### Added
 
-// after
-let frame = melsec_mc::parser::parse_mc_payload(&buf)?;
-```
+- Examples for real-device testing and debugging:
+  - `examples/read_f32_test.rs`, `examples/read_f32_range.rs`, `examples/dump_words.rs`, `examples/write_various_types.rs`.
+- `docs/registry_policy.md` describing registry merge/set-once policies.
+- GitHub Actions CI workflow to run fmt / clippy (warnings as errors) / tests on PRs and pushes.
+
+### Fixed
+
+- Clippy and minor lint fixes across examples and core code (use `is_empty`, iterator idioms, replace approximate float with `std::f32::consts::PI`, etc.).
+
+### Notes
 
 - Local verification performed:
-  - `cargo test --all` — all tests passed.
-  - `cargo clippy --all-targets -- -D warnings` — no warnings.
+  - `cargo test` — all tests passed locally.
+  - `cargo clippy --all-targets --all-features -- -D warnings` — no warnings locally.
 
-Branch / PR
-- Branch: `refactor/remove-parse-mc3e` (pushed)
-- PR: to be created / open (see repo pull requests)
-
-If you want a short-lived deprecated shim instead of immediate removal, I can add one on a separate branch and extend the deprecation period.
+See the `Unreleased` section below for prior notes.
 # Changelog
 
 ## v0.2.0 - YYYY-MM-DD
