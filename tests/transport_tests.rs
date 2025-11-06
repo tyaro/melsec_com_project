@@ -6,7 +6,7 @@ use melsec_mc::transport::{send_and_recv_tcp, send_and_recv_udp};
 use melsec_mc::error::MelsecError;
 
 #[tokio::test]
-#[ignore]
+#[ignore = "integration test that talks to a real device"]
 async fn roundtrip_tcp_local_echo() -> Result<(), MelsecError> {
     // start a Tokio TCP listener on ephemeral port
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
@@ -41,7 +41,7 @@ async fn roundtrip_tcp_local_echo() -> Result<(), MelsecError> {
 }
 
 #[tokio::test]
-#[ignore]
+#[ignore = "integration test that talks to a real device"]
 async fn roundtrip_udp_local_echo() -> Result<(), MelsecError> {
     // start a Tokio UDP listener on ephemeral port
     let sock = UdpSocket::bind("127.0.0.1:0").await.expect("bind udp");
@@ -49,7 +49,7 @@ async fn roundtrip_udp_local_echo() -> Result<(), MelsecError> {
 
     // spawn server task (move the bound socket into the task)
     let server = {
-        let mut srv_sock = sock;
+        let srv_sock = sock;
         tokio::spawn(async move {
             let mut buf = [0u8; 2048];
             if let Ok(Ok((_n, src))) = tokio::time::timeout(Duration::from_secs(3), srv_sock.recv_from(&mut buf)).await {

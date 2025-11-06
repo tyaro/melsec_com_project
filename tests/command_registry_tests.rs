@@ -14,8 +14,8 @@ response_format = ["count:blocks_words_le"]
 
 #[test]
 fn load_simple_commands_and_build_read_words() {
-    let reg = CommandRegistry::from_str(SIMPLE_READ_WORDS).expect("load simple toml");
-    let spec = reg.get(Command::ReadWords).expect("read_words spec present");
+    let registry = SIMPLE_READ_WORDS.parse::<CommandRegistry>().expect("load simple toml");
+    let spec = registry.get(Command::ReadWords).expect("read_words spec present");
 
     // Build a minimal request params matching the request_format in the simple TOML
     let params = json!({
@@ -24,9 +24,9 @@ fn load_simple_commands_and_build_read_words() {
         "count": 4u64
     });
 
-    let req = spec.build_request(&params, None).expect("build req");
+    let request_bytes = spec.build_request(&params, None).expect("build req");
     // command_code is 0x0401 -> little-endian 2 bytes per commands.toml semantics
-    assert_eq!(req[0], 0x01);
-    assert_eq!(req[1], 0x04);
-    assert!(req.len() >= 6);
+    assert_eq!(request_bytes[0], 0x01);
+    assert_eq!(request_bytes[1], 0x04);
+    assert!(request_bytes.len() >= 6);
 }

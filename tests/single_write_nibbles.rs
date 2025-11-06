@@ -53,11 +53,11 @@ async fn single_write_nibbles() {
     let reg = GLOBAL_COMMAND_REGISTRY.get().expect("global registry");
     let read_spec = reg.get(Command::ReadBits).expect("read_bits spec");
     let read_data = read_spec.build_request(&read_params, Some(client.plc_series)).expect("build read request");
-    let read_payload = McRequest::new().with_access_route(client.target.access_route.clone()).with_request_data(read_data).build();
-    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let read_payload = McRequest::new().with_access_route(client.target.access_route).try_with_request_data(read_data).expect("build request").build();
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
 
     let read_raw = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("initial read send/recv");
-    let resp = melsec_mc::response::McResponse::new(&read_raw);
+    let resp = melsec_mc::response::McResponse::try_new(&read_raw).expect("parse response");
     assert!(!resp.has_end_code || resp.end_code == Some(0));
     let original = resp.data.clone();
 
@@ -69,23 +69,23 @@ async fn single_write_nibbles() {
 
     // verify read back
     let read_raw2 = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("verify read send/recv");
-    let resp2 = melsec_mc::response::McResponse::new(&read_raw2);
+    let resp2 = melsec_mc::response::McResponse::try_new(&read_raw2).expect("parse response");
     assert!(!resp2.has_end_code || resp2.end_code == Some(0));
 
     // parse and check values as booleans
-    let parsed_json = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 4u64 }], "start_addr": addr as u64, "device_code": dev.device_code_q() as u64, "count": 4u64 }), &resp2.data).expect("parse response");
+    let parsed_json = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 4u64 }], "start_addr": u64::from(addr), "device_code": u64::from(dev.device_code_q()), "count": 4u64 }), &resp2.data).expect("parse response");
     let db = parsed_json.get("data_blocks").and_then(|v| v.as_array()).expect("data_blocks array");
     let vals = db[0].as_array().unwrap();
     let read_bools: Vec<bool> = vals.iter().map(|v| v.as_bool().unwrap_or(false)).collect();
 
-    println!("sent bools: {:?}", bools);
-    println!("read bools: {:?}", read_bools);
+    println!("sent bools: {bools:?}");
+    println!("read bools: {read_bools:?}");
 
     // basic equality check
     assert_eq!(read_bools, bools, "bool readback mismatch");
 
     // restore original (best-effort) by writing bits interpreted from original
-    let orig_parsed = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 4u64 }], "start_addr": addr as u64, "device_code": dev.device_code_q() as u64, "count": 4u64 }), &original).ok();
+    let orig_parsed = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 4u64 }], "start_addr": u64::from(addr), "device_code": u64::from(dev.device_code_q()), "count": 4u64 }), &original).ok();
     if let Some(orig_json) = orig_parsed {
         if let Some(db2) = orig_json.get("data_blocks").and_then(|v| v.as_array()) {
             let vals2 = db2[0].as_array().unwrap();

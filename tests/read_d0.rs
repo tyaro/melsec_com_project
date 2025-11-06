@@ -60,24 +60,24 @@ async fn read_d0_16bits() {
     let request_data = match spec.build_request(&params, Some(client.plc_series)) {
         Ok(rd) => rd,
         Err(e) => {
-            eprintln!("build_request rejected: {} (treating as skipped)", e);
+            eprintln!("build_request rejected: {e} (treating as skipped)");
             return;
         }
     };
-    let read_payload = McRequest::new().with_access_route(client.target.access_route.clone()).with_request_data(request_data).build();
+    let read_payload = McRequest::new().with_access_route(client.target.access_route).try_with_request_data(request_data).expect("build request").build();
 
-    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
     let read_raw = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("read send/recv");
-    eprintln!("READ SENT: {}", read_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
-    eprintln!("READ RECV: {}", read_raw.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
+    eprintln!("READ SENT: {}", read_payload.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" "));
+    eprintln!("READ RECV: {}", read_raw.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" "));
 
-    let resp = McResponse::new(&read_raw);
+    let resp = McResponse::try_new(&read_raw).expect("parse response");
     assert!(!resp.has_end_code || resp.end_code == Some(0), "read returned error");
     let data_bytes = resp.data;
 
     // parse using command spec (will respect commands.toml nibble settings)
     let parsed = spec.parse_response(&params, &data_bytes).expect("parse response");
-    eprintln!("PARSED: {}", parsed);
+    eprintln!("PARSED: {parsed}");
 
     // If response contains nibble blocks, print bit-like booleans where non-zero -> true
     if let Some(db) = parsed.get("data_blocks").and_then(|v| v.as_array()) {
@@ -85,7 +85,7 @@ async fn read_d0_16bits() {
                 if let Some(arr) = db[0].as_array() {
                     // parse booleans returned for nibble/bit blocks
                     let bits: Vec<bool> = arr.iter().map(|n| n.as_bool().unwrap_or(false)).collect();
-                    eprintln!("BITS D0..D15: {:?}", bits);
+                    eprintln!("BITS D0..D15: {bits:?}");
                 }
         }
     }

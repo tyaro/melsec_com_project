@@ -55,6 +55,7 @@ async fn real_write_and_verify_m0_19() {
     if !allow_write() { eprintln!("skipping write test (set RUN_REAL_WRITE=1 to enable)"); return; }
 
     let client = build_client();
+    melsec_mc::announce("real_write_and_verify_m0_19", "Write 20 bits M0..M19 then read back and verify pattern");
     let device = "M0";
     let (dev, addr) = parse_device_and_address(device).expect("parse device");
 
@@ -69,22 +70,22 @@ async fn real_write_and_verify_m0_19() {
     let reg = GLOBAL_COMMAND_REGISTRY.get().expect("global registry");
     let read_spec = reg.get(Command::ReadBits).expect("read_bits spec");
     let read_data = read_spec.build_request(&read_params, Some(client.plc_series)).expect("build read request");
-    let read_payload = McRequest::new().with_access_route(client.target.access_route.clone()).with_request_data(read_data).build();
-    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let read_payload = McRequest::new().with_access_route(client.target.access_route).try_with_request_data(read_data).expect("build request").build();
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
     let read_raw = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("read send/recv");
-    eprintln!("READ SENT: {}", read_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
-    eprintln!("READ RECV: {}", read_raw.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
+    eprintln!("READ SENT: {}", read_payload.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" "));
+    eprintln!("READ RECV: {}", read_raw.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" "));
 
     // Parse MC response and extract data bytes
-    let resp = McResponse::new(&read_raw);
+    let resp = McResponse::try_new(&read_raw).expect("parse response");
     assert!(!resp.has_end_code || resp.end_code == Some(0), "read returned error");
     let data_bytes = resp.data;
 
     // Use CommandSpec::parse_response to decode nibble blocks as defined in commands.toml
     let parse_params = serde_json::json!({
         "data_blocks": [{ "count": 20u64 }],
-        "start_addr": addr as u64,
-        "device_code": dev.device_code_q() as u64,
+        "start_addr": u64::from(addr),
+        "device_code": u64::from(dev.device_code_q()),
         "count": 20u64
     });
     let parsed = read_spec.parse_response(&parse_params, &data_bytes).expect("parse response");
@@ -92,11 +93,11 @@ async fn real_write_and_verify_m0_19() {
     let vals = db[0].as_array().unwrap();
     // convert nibble values to booleans (>0 => true)
     let bits: Vec<bool> = vals.iter().map(|n| n.as_bool().unwrap_or(false)).collect();
-    eprintln!("READ BITS M0..M19: {:?}", bits);
+    eprintln!("READ BITS M0..M19: {bits:?}");
 
     // expected pattern: true,false,true,false,... starting with M0=true
-    for i in 0..20 {
+    for (i, val) in bits.iter().enumerate().take(20) {
         let expected = (i % 2) == 0;
-        assert_eq!(bits[i], expected, "bit {} mismatch", i);
+    assert_eq!(*val, expected, "bit {i} mismatch");
     }
 }

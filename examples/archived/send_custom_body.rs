@@ -20,7 +20,7 @@ fn main() {
     // Build MC payload
     let mc_payload = melsec_mc::request::McRequest::new()
         .with_access_route(melsec_mc::endpoint::ConnectionTarget::new().access_route.clone())
-        .with_request_data(request_data.clone())
+    .try_with_request_data(request_data.clone()).expect("build request")
         .build();
 
     println!("MC payload (framed) hex: {}", hex(&mc_payload));
@@ -31,7 +31,7 @@ fn main() {
         Ok(buf) => {
             println!("SENT: {}", hex(&mc_payload));
             println!("RECV raw: {}", hex(&buf));
-            let resp = melsec_mc::response::McResponse::new(&buf);
+            let resp = melsec_mc::response::McResponse::try_new(&buf).expect("parse response");
             println!("has_end_code={}, end_code={:?}", resp.has_end_code, resp.end_code);
             if resp.has_end_code {
                 if let Some(code) = resp.end_code {

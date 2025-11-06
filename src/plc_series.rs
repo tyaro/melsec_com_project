@@ -1,22 +1,36 @@
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub enum PLCSeries {
     Q,
     R,
 }
 impl PLCSeries {
     /// Parse PLC series from string like "Q" or "R".
-    pub fn from_str(s: &str) -> Option<PLCSeries> {
+    #[allow(clippy::should_implement_trait)]
+    #[must_use]
+    pub fn from_str(s: &str) -> Option<Self> {
         match s {
-            "Q" | "q" => Some(PLCSeries::Q),
-            "R" | "r" => Some(PLCSeries::R),
+            "Q" | "q" => Some(Self::Q),
+            "R" | "r" => Some(Self::R),
             _ => None,
         }
     }
-    pub fn as_str(&self) -> &'static str {
+
+    #[must_use]
+    pub const fn as_str(&self) -> &'static str {
         match self {
-            PLCSeries::Q => "Q",
-            PLCSeries::R => "R",
+            Self::Q => "Q",
+            Self::R => "R",
         }
+    }
+}
+
+impl std::str::FromStr for PLCSeries {
+    type Err = ();
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::from_str(s).ok_or(())
     }
 }
 

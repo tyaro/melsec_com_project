@@ -66,10 +66,12 @@ async fn real_read_words_tcp() {
     if !should_run() { eprintln!("skipping real_read_words_tcp (set RUN_REAL_TESTS=1 to enable)"); return; }
     init_defaults().expect("init defaults");
     let client = test_client_for(melsec_mc::mc_define::Protocol::Tcp, env_tcp_port());
+    // Announce test purpose
+    melsec_mc::announce("real_read_words_tcp", "Real read words over TCP (D500 default)");
     // Read from device and count specified by env (defaults to D500, 2)
     let device = env::var("REAL_READ_WORD_DEVICE").unwrap_or_else(|_| "D500".to_string());
     let count = env::var("REAL_READ_WORD_COUNT").ok().and_then(|s| s.parse::<u16>().ok()).unwrap_or(2u16);
-    eprintln!("real_read_words_tcp: device={} count={}", device, count);
+    eprintln!("real_read_words_tcp: device={device} count={count}");
 
     // Build request and send raw to capture send/recv bytes
     let params = create_read_words_params(&device, count);
@@ -77,33 +79,33 @@ async fn real_read_words_tcp() {
     let spec = reg.get(Command::ReadWords).expect("command spec");
     let request_data = spec.build_request(&params, Some(client.plc_series)).expect("build_request");
     let mc_payload = McRequest::new()
-        .with_access_route(client.target.access_route.clone())
-        .with_request_data(request_data)
+        .with_access_route(client.target.access_route)
+    .try_with_request_data(request_data).expect("build request")
         .build();
 
-    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
     // send raw and print hex dump of send/recv
     let raw_buf = match client.protocol {
         Protocol::Tcp => match melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &mc_payload, timeout).await {
             Ok(b) => b,
-            Err(e) => { eprintln!("raw tcp send/recv failed: {} (treating test as skipped)", e); return; }
+            Err(e) => { eprintln!("raw tcp send/recv failed: {e} (treating test as skipped)"); return; }
         },
         Protocol::Udp => match melsec_mc::transport::send_and_recv_udp(&client.target.addr, &mc_payload, timeout).await {
             Ok(b) => b,
-            Err(e) => { eprintln!("raw udp send/recv failed: {} (treating test as skipped)", e); return; }
+            Err(e) => { eprintln!("raw udp send/recv failed: {e} (treating test as skipped)"); return; }
         },
     };
-    let send_hex = mc_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<String>>().join(" ");
-    let recv_hex = raw_buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<String>>().join(" ");
-    eprintln!("SENT: {}", send_hex);
-    eprintln!("RECV: {}", recv_hex);
+    let send_hex = mc_payload.iter().map(|b| format!("{b:02X}")).collect::<Vec<String>>().join(" ");
+    let recv_hex = raw_buf.iter().map(|b| format!("{b:02X}")).collect::<Vec<String>>().join(" ");
+    eprintln!("SENT: {send_hex}");
+    eprintln!("RECV: {recv_hex}");
 
     // also use client helper to parse into JSON
     let res = match client.read_words(&device, count).await {
-        Ok(r) => r,
-        Err(e) => { eprintln!("read_words tcp helper failed: {} (treating as skipped)", e); return; }
+    Ok(r) => r,
+    Err(e) => { eprintln!("read_words tcp helper failed: {e} (treating as skipped)"); return; }
     };
-    println!("read_words tcp response (D500..): {}", res);
+    println!("read_words tcp response (D500..): {res}");
 }
 
 #[tokio::test]
@@ -111,12 +113,13 @@ async fn real_read_bits_udp() {
     if !should_run() { eprintln!("skipping real_read_bits_udp (set RUN_REAL_TESTS=1 to enable)"); return; }
     init_defaults().expect("init defaults");
     let client = test_client_for(melsec_mc::mc_define::Protocol::Udp, env_udp_port());
+    melsec_mc::announce("real_read_bits_udp", "Real read bits over UDP (M0 default)");
     // Read bits starting at M0 (8 bits)
     let res = match client.read_bits("M0", 8).await {
-        Ok(r) => r,
-        Err(e) => { eprintln!("read_bits failed: {} (treating as skipped)", e); return; }
+    Ok(r) => r,
+    Err(e) => { eprintln!("read_bits failed: {e} (treating as skipped)"); return; }
     };
-    println!("read_bits response (M0..): {}", res);
+    println!("read_bits response (M0..): {res}");
 }
 
 #[tokio::test]
@@ -125,6 +128,7 @@ async fn real_write_words_tcp() {
     if !allow_write() { eprintln!("skipping write test (set RUN_REAL_WRITE=1 to enable)"); return; }
     init_defaults().expect("init defaults");
     let client = test_client_for(melsec_mc::mc_define::Protocol::Tcp, env_tcp_port());
+    melsec_mc::announce("real_write_words_tcp", "Real write words over TCP (D500+), requires RUN_REAL_WRITE=1");
     // Safety: allow only D addresses >= 500 for write tests
     if let Ok((dev, addr)) = parse_device_and_address("D500") {
         if dev.symbol_str() != "D" || addr < 500 {
@@ -134,13 +138,13 @@ async fn real_write_words_tcp() {
     // Write to D500 and D501 then read back
     let write_vals = [1234u16, 5678u16];
     let res = match client.write_words("D500", &write_vals).await {
-        Ok(r) => r,
-        Err(e) => { eprintln!("write_words failed: {} (treating as skipped)", e); return; }
+    Ok(r) => r,
+    Err(e) => { eprintln!("write_words failed: {e} (treating as skipped)"); return; }
     };
-    println!("write_words tcp response: {}", res);
+    println!("write_words tcp response: {res}");
     // read back
     let read_back = client.read_words("D500", 2).await.expect("read back");
-    println!("read back D500..: {}", read_back);
+    println!("read back D500..: {read_back}");
     // extract numeric values from JSON and assert
     let nums = collect_numbers(&read_back, 2);
     assert_eq!(nums.len(), 2, "expected 2 numbers in read back");
@@ -153,6 +157,7 @@ async fn real_write_bits_udp() {
     if !allow_write() { eprintln!("skipping write test (set RUN_REAL_WRITE=1 to enable)"); return; }
     init_defaults().expect("init defaults");
     let client = test_client_for(melsec_mc::mc_define::Protocol::Udp, env_udp_port());
+    melsec_mc::announce("real_write_bits_udp", "Real write bits over UDP (M0+), requires RUN_REAL_WRITE=1");
     // Safety: allow M addresses >= 0 (M0 allowed)
     if let Ok((dev, _addr)) = parse_device_and_address("M0") {
         if dev.symbol_str() != "M" {

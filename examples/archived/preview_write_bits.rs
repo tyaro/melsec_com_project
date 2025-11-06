@@ -28,7 +28,7 @@ fn main() {
     // build full MC request (no network send)
     let mc_payload = melsec_mc::request::McRequest::new()
         .with_access_route(melsec_mc::endpoint::ConnectionTarget::new().access_route.clone())
-        .with_request_data(request_data.clone())
+    .try_with_request_data(request_data.clone()).expect("build request")
         .build();
 
     println!("Request data (body) hex:\n{}", hex(&request_data));

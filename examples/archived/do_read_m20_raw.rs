@@ -17,7 +17,7 @@ fn main() {
     // build MC payload
     let mc_payload = melsec_mc::request::McRequest::new()
         .with_access_route(melsec_mc::endpoint::ConnectionTarget::new().access_route.clone())
-        .with_request_data(request_data.clone())
+    .try_with_request_data(request_data.clone()).expect("build request")
         .build();
 
     println!("SENT (body) : {}", hex(&request_data));
@@ -28,7 +28,7 @@ fn main() {
     match melsec_mc::transport::send_and_recv_tcp(&addr, &mc_payload, Some(std::time::Duration::from_secs(5))) {
         Ok(buf) => {
             println!("RECV raw: {}", hex(&buf));
-            let resp = melsec_mc::response::McResponse::new(&buf);
+            let resp = melsec_mc::response::McResponse::try_new(&buf).expect("parse response");
             println!("has_end_code={}, end_code={:?}", resp.has_end_code, resp.end_code);
             println!("resp.data (hex): {}", hex(&resp.data));
             // attempt parse using spec

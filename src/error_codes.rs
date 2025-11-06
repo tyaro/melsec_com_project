@@ -44,7 +44,7 @@ where
     D: serde::Deserializer<'de>,
 {
     struct V;
-    impl<'de> serde::de::Visitor<'de> for V {
+    impl serde::de::Visitor<'_> for V {
         type Value = u16;
         fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             write!(f, "hex string like 0xNNNN or integer")
@@ -53,24 +53,27 @@ where
         where
             E: serde::de::Error,
         {
-            Ok(v as u16)
+            u16::try_from(v).map_err(|_| E::custom(format!("value out of range: {v}")))
         }
         fn visit_i64<E>(self, v: i64) -> Result<Self::Value, E>
         where
             E: serde::de::Error,
         {
-            Ok(v as u16)
+            if v < 0 {
+                return Err(E::custom(format!("negative value: {v}")));
+            }
+                let uv = u64::try_from(v).map_err(|_| E::custom(format!("value out of range: {v}")))?;
+                u16::try_from(uv).map_err(|_| E::custom(format!("value out of range: {v}")))
         }
         fn visit_str<E>(self, s: &str) -> Result<Self::Value, E>
         where
             E: serde::de::Error,
         {
             let s = s.trim();
-            if let Some(s) = s.strip_prefix("0x") {
-                u16::from_str_radix(s, 16).map_err(|e| E::custom(format!("parse hex: {}", e)))
-            } else {
-                s.parse::<u16>().map_err(|e| E::custom(format!("parse int: {}", e)))
-            }
+            s.strip_prefix("0x").map_or_else(
+                || s.parse::<u16>().map_err(|e| E::custom(format!("parse int: {e}"))),
+                |s| u16::from_str_radix(s, 16).map_err(|e| E::custom(format!("parse hex: {e}"))),
+            )
         }
     }
     deserializer.deserialize_any(V)
@@ -96,17 +99,18 @@ pub struct ErrorRegistry {
 }
 
 impl ErrorRegistry {
-    /// Parse a TOML string into an ErrorRegistry
+    /// Parse a TOML string into an `ErrorRegistry`
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Result<Self, MelsecError> {
         let parsed: ErrorCodesToml = toml::from_str(s).map_err(|e| {
             let s = e.to_string();
-            MelsecError::Protocol(format!("error_codes.toml parse error: {}", s))
+            MelsecError::Protocol(format!("error_codes.toml parse error: {s}"))
         })?;
         Ok(Self { codes: parsed.codes })
     }
 
     pub fn from_path(path: &Path) -> Result<Self, MelsecError> {
-        let s = fs::read_to_string(path).map_err(|e| MelsecError::Protocol(format!("read error_codes.toml: {}", e)))?;
+    let s = fs::read_to_string(path).map_err(|e| MelsecError::Protocol(format!("read error_codes.toml: {e}")))?;
         Self::from_str(&s)
     }
 
@@ -125,21 +129,26 @@ impl ErrorRegistry {
     pub fn validate_str(s: &str) -> Result<(), MelsecError> {
         let _ = toml::from_str::<ErrorCodesToml>(s).map_err(|e| {
             let s = e.to_string();
-            MelsecError::Protocol(format!("error_codes.toml parse error: {}", s))
+            MelsecError::Protocol(format!("error_codes.toml parse error: {s}"))
         })?;
         Ok(())
     }
 
     /// Register parsed codes into the global registry (in-memory map). Fails if already set.
     pub fn register_codes(&self) -> Result<(), MelsecError> {
-        let mut map: HashMap<u16, ErrorEntryOwned> = HashMap::new();
-        for e in self.codes.iter() {
+        // Attempt to initialize the global registry exactly once. If another thread
+        // already initialized it, return AlreadyRegistered so callers can decide how
+        // to handle the situation. This avoids silently overwriting an existing
+        // registry which could hide races.
+        let mut map = HashMap::new();
+            for e in &self.codes {
             map.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
         }
-        ERROR_REGISTRY
-            .set(RwLock::new(map))
-            .map_err(|_| MelsecError::Protocol("error registry already registered".into()))?;
-        Ok(())
+        let rw = RwLock::new(map);
+        match ERROR_REGISTRY.set(rw) {
+            Ok(()) => Ok(()),
+            Err(_existing) => Err(MelsecError::AlreadyRegistered),
+        }
     }
 
     /// Convenience: parse from path and register
@@ -160,11 +169,19 @@ impl ErrorRegistry {
         let p = exe.parent().map(|p| p.join("define").join("error_codes.toml"));
         if let Some(p) = p {
             if p.exists() {
-                let s = fs::read_to_string(&p).map_err(|e| MelsecError::Protocol(format!("read error_codes.toml: {}", e)))?;
+                let s = fs::read_to_string(&p).map_err(|e| MelsecError::Protocol(format!("read error_codes.toml: {e}")))?;
                 return Self::validate_str(&s);
             }
         }
         Err(MelsecError::Protocol("define/error_codes.toml not found next to exe".into()))
+    }
+}
+
+impl std::str::FromStr for ErrorRegistry {
+    type Err = MelsecError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Self::from_str(s)
     }
 }
 
@@ -176,62 +193,35 @@ fn get_global_registry() -> Option<std::sync::RwLockReadGuard<'static, HashMap<u
 
 /// Backward-compatible convenience wrappers (call the ErrorRegistry helpers)
 pub fn register_error_codes_from_str(s: &str) -> Result<(), MelsecError> {
-    let reg = ErrorRegistry::from_str(s)?;
-    // If registry already set, overwrite like previous behavior by replacing the map
-    if let Some(cell) = ERROR_REGISTRY.get() {
-        // attempt to acquire write lock; if poisoned, recover the inner map
-        let mut w = match cell.write() {
-            Ok(guard) => guard,
-            Err(poison) => poison.into_inner(),
-        };
-        w.clear();
-        for e in reg.codes.iter() {
-            w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
-        }
-        Ok(())
-    } else {
-        // Try to register; if another thread set the registry concurrently, fall back to overwrite
-        match reg.register_codes() {
-            Ok(()) => Ok(()),
-            Err(e) => {
-                let msg = format!("{}", e);
-                if msg.contains("error registry already registered") {
-                    if let Some(cell) = ERROR_REGISTRY.get() {
-                        let mut w = match cell.write() {
-                            Ok(guard) => guard,
-                            Err(poison) => poison.into_inner(),
-                        };
-                        w.clear();
-                        for e in reg.codes.iter() {
-                            w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
-                        }
-                        Ok(())
-                    } else {
-                        Err(e)
-                    }
-                } else {
-                    Err(e)
-                }
-            }
-        }
+    // Backwards-compatible wrapper: parse the TOML and *overwrite* the in-memory
+    // registry (used by tests that expect registration to replace previous values).
+    let reg = s.parse::<ErrorRegistry>()?;
+    let cell = ERROR_REGISTRY.get_or_init(|| RwLock::new(HashMap::new()));
+    let mut w = match cell.write() {
+        Ok(g) => g,
+        Err(poison) => poison.into_inner(),
+    };
+    w.clear();
+    for e in &reg.codes {
+        w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
     }
+    drop(w);
+    Ok(())
 }
 
 pub fn register_error_codes_from_path(path: &Path) -> Result<(), MelsecError> {
     let reg = ErrorRegistry::from_path(path)?;
-    if let Some(cell) = ERROR_REGISTRY.get() {
-        let mut w = match cell.write() {
-            Ok(guard) => guard,
-            Err(poison) => poison.into_inner(),
-        };
-        w.clear();
-        for e in reg.codes.iter() {
-            w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
-        }
-        Ok(())
-    } else {
-        reg.register_codes()
+    let cell = ERROR_REGISTRY.get_or_init(|| RwLock::new(HashMap::new()));
+    let mut w = match cell.write() {
+        Ok(g) => g,
+        Err(poison) => poison.into_inner(),
+    };
+    w.clear();
+    for e in &reg.codes {
+        w.insert(e.code, ErrorEntryOwned { code: e.code, name: e.name.clone(), description: e.description.clone(), category: e.category });
     }
+    drop(w);
+    Ok(())
 }
 
 pub fn register_error_codes_from_exe_define() -> Result<(), MelsecError> {
@@ -244,48 +234,61 @@ pub fn register_error_codes_from_src() -> Result<(), MelsecError> {
     match register_error_codes_from_str(s) {
         Ok(()) => Ok(()),
         Err(e) => {
-            let msg = format!("{}", e);
-            if msg.contains("error registry already registered") {
-                // Another thread/process registered concurrently; treat as ok.
+            // Prefer the typed error if available; fall back to legacy string matching
+            // for older error messages produced before `AlreadyRegistered` existed.
+            if matches!(&e, MelsecError::AlreadyRegistered) {
                 Ok(())
             } else {
-                Err(e)
+                let msg = format!("{e}");
+                if msg.contains("error registry already registered") {
+                    // Another thread/process registered concurrently; treat as ok.
+                    Ok(())
+                } else {
+                    Err(e)
+                }
             }
         }
     }
 }
 
 /// コード説明を返す。登録があればそちらを優先し、なければ既存のハードコード版へフォールバックする。
+#[must_use]
 pub fn code_description(code: u16) -> Option<String> {
     get_global_registry()
         .and_then(|map| map.get(&code).and_then(|e| e.description.clone()))
 }
 
 /// Return registered error code name (e.g. "MC_ERR_C061") if available
+#[must_use]
 pub fn code_name(code: u16) -> Option<String> {
     get_global_registry()
         .and_then(|map| map.get(&code).and_then(|e| e.name.clone()))
 }
 
 /// カテゴリ判定: 登録があればそれを優先、無ければ従来の範囲判定へフォールバック
+#[must_use]
 pub fn code_category(code: u16) -> ErrorCategory {
     get_global_registry().and_then(|map| map.get(&code).and_then(|e| e.category)).unwrap_or(ErrorCategory::Unknown)
 }
 
 /// 簡易判定ヘルパー
-pub fn is_network_error(code: u16) -> bool {
+#[must_use]
+pub const fn is_network_error(code: u16) -> bool {
     matches!(code, 0xC000..=0xC0FF)
 }
 
+#[must_use]
 pub fn is_buffer_error(code: u16) -> bool {
     (0x00A0..=0xFFFF).contains(&code)
 }
 
-pub fn is_transport_error(code: u16) -> bool {
+#[must_use]
+pub const fn is_transport_error(code: u16) -> bool {
     matches!(code, 0xC030..=0xC04F)
 }
 
-pub fn is_icmp_error(code: u16) -> bool {
+#[must_use]
+pub const fn is_icmp_error(code: u16) -> bool {
     matches!(code, 0xC044..=0xC048)
 }
 

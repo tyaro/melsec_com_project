@@ -52,11 +52,11 @@ async fn single_write_words() {
     let reg = GLOBAL_COMMAND_REGISTRY.get().expect("global registry");
     let read_spec = reg.get(Command::ReadWords).expect("read_words spec");
     let read_data = read_spec.build_request(&read_params, Some(client.plc_series)).expect("build read request");
-    let read_payload = McRequest::new().with_access_route(client.target.access_route.clone()).with_request_data(read_data).build();
-    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let read_payload = McRequest::new().with_access_route(client.target.access_route).try_with_request_data(read_data).expect("build request").build();
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
 
     let read_raw = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("initial read send/recv");
-    let resp = melsec_mc::response::McResponse::new(&read_raw);
+    let resp = melsec_mc::response::McResponse::try_new(&read_raw).expect("parse response");
     assert!(!resp.has_end_code || resp.end_code == Some(0));
     let original = resp.data.clone();
 
@@ -66,26 +66,26 @@ async fn single_write_words() {
 
     // verify read back
     let read_raw2 = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("verify read send/recv");
-    let resp2 = melsec_mc::response::McResponse::new(&read_raw2);
+    let resp2 = melsec_mc::response::McResponse::try_new(&read_raw2).expect("parse response");
     assert!(!resp2.has_end_code || resp2.end_code == Some(0));
 
-    let parsed_json = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 2u64 }], "start_addr": addr as u64, "device_code": dev.device_code_q() as u64, "count": 2u64 }), &resp2.data).expect("parse response");
+    let parsed_json = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 2u64 }], "start_addr": u64::from(addr), "device_code": u64::from(dev.device_code_q()), "count": 2u64 }), &resp2.data).expect("parse response");
     let db = parsed_json.get("data_blocks").and_then(|v| v.as_array()).expect("data_blocks array");
     let vals = db[0].as_array().unwrap();
-    let read_words: Vec<u16> = vals.iter().map(|v| v.as_u64().unwrap_or(0) as u16).collect();
+    let read_words: Vec<u16> = vals.iter().map(|v| u16::try_from(v.as_u64().unwrap_or(0)).unwrap_or(0)).collect();
 
-    println!("sent words: {:04X?}", write_vals);
-    println!("read words: {:04X?}", read_words);
+    println!("sent words: {write_vals:04X?}");
+    println!("read words: {read_words:04X?}");
 
     // equality check
     assert_eq!(read_words, write_vals, "word readback mismatch");
 
     // restore original if possible
-    let orig_parsed = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 2u64 }], "start_addr": addr as u64, "device_code": dev.device_code_q() as u64, "count": 2u64 }), &original).ok();
+    let orig_parsed = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 2u64 }], "start_addr": u64::from(addr), "device_code": u64::from(dev.device_code_q()), "count": 2u64 }), &original).ok();
     if let Some(orig_json) = orig_parsed {
         if let Some(db2) = orig_json.get("data_blocks").and_then(|v| v.as_array()) {
             let vals2 = db2[0].as_array().unwrap();
-            let orig_words: Vec<u16> = vals2.iter().map(|n| n.as_u64().unwrap_or(0) as u16).collect();
+            let orig_words: Vec<u16> = vals2.iter().map(|n| u16::try_from(n.as_u64().unwrap_or(0)).unwrap_or(0)).collect();
             let _ = client.write_words(device, &orig_words).await;
         }
     }

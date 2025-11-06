@@ -4,9 +4,7 @@ use melsec_mc::{init_defaults, ConnectionTarget};
 use melsec_mc::mc_client::McClient;
 use serde_json::Value as JsonValue;
 use melsec_mc::device::parse_device_and_address;
-use melsec_mc::command_registry::GLOBAL_COMMAND_REGISTRY;
 use melsec_mc::mc_define::Protocol;
-use std::time::Duration;
 
 fn should_run() -> bool {
     env::var("RUN_REAL_TESTS").map(|v| v == "1").unwrap_or(false)
@@ -73,6 +71,7 @@ fn collect_bools(v: &JsonValue, n: usize) -> Vec<bool> {
     out
 }
 
+#[allow(dead_code)]
 fn should_skip_on_err<E: std::fmt::Display>(res: Result<JsonValue, E>, msg: &str) -> Option<JsonValue> {
     match res {
         Ok(v) => Some(v),
@@ -97,8 +96,8 @@ async fn perform_flip_test(client: &McClient, device: &str, count: usize) {
         Err(e) => { eprintln!("initial read_bits_failed: {} (skipping)", e); return; }
     };
     let orig_bools = collect_bools(&orig, count);
-    if orig_bools.len() != count { eprintln!("unexpected read length {} (skip)", orig_bools.len()); return; }
-    eprintln!("orig {}: {:?}", device, orig_bools);
+    if orig_bools.len() != count { eprintln!("unexpected read length {len} (skip)", len = orig_bools.len()); return; }
+    eprintln!("orig {device}: {orig_bools:?}");
 
     // invert
     let inv: Vec<bool> = orig_bools.iter().map(|b| !b).collect();
@@ -106,15 +105,15 @@ async fn perform_flip_test(client: &McClient, device: &str, count: usize) {
     // write inverted
     let wr = match client.write_bits(device, &inv).await {
         Ok(r) => r,
-        Err(e) => { eprintln!("write_bits failed: {} (skipping restore)", e); return; }
+        Err(e) => { eprintln!("write_bits failed: {e} (skipping restore)"); return; }
     };
-    eprintln!("wrote inverted: {}", wr);
+    eprintln!("wrote inverted: {wr}");
 
     // read back and verify
     let read_back = match client.read_bits(device, count as u16).await {
         Ok(r) => r,
         Err(e) => {
-            eprintln!("read_back failed: {}", e);
+            eprintln!("read_back failed: {e}");
             // if skipping restore requested, do not attempt to write original back
             if std::env::var("REAL_SKIP_RESTORE").map(|v| v == "1").unwrap_or(false) {
                 eprintln!("REAL_SKIP_RESTORE=1 set; not restoring original bits");
@@ -125,16 +124,16 @@ async fn perform_flip_test(client: &McClient, device: &str, count: usize) {
         }
     };
     let read_bools = collect_bools(&read_back, count);
-    eprintln!("read back {}: {:?}", device, read_bools);
+    eprintln!("read back {device}: {read_bools:?}");
     if read_bools != inv {
-        eprintln!("read back did not match inverted bits (got {:?}, expected {:?})", read_bools, inv);
+    eprintln!("read back did not match inverted bits (got {read_bools:?}, expected {inv:?})");
         // restore only if not explicitly skipping
         if std::env::var("REAL_SKIP_RESTORE").map(|v| v == "1").unwrap_or(false) {
             eprintln!("REAL_SKIP_RESTORE=1 set; not restoring original bits despite mismatch");
         } else {
             let _ = match client.write_bits(device, &orig_bools).await {
-                Ok(r) => { eprintln!("restored: {}", r); Ok(()) },
-                Err(e) => { eprintln!("failed to restore original bits: {}", e); Err(()) }
+                Ok(r) => { eprintln!("restored: {r}"); Ok(()) },
+                Err(e) => { eprintln!("failed to restore original bits: {e}"); Err(()) }
             };
         }
         panic!("read back did not match inverted bits");
@@ -158,6 +157,8 @@ async fn real_flip_bits_tcp() {
     init_defaults().expect("init defaults");
     let client = test_client_for(Protocol::Tcp, env_tcp_port());
 
+    melsec_mc::announce("real_flip_bits_tcp", "Flip M20..M30 (invert then restore) over TCP; requires RUN_REAL_WRITE=1");
+
     // flip M20..M30 (11 points)
     perform_flip_test(&client, "M20", 11).await;
 }
@@ -168,6 +169,8 @@ async fn real_flip_bits_udp() {
     if !allow_write() { eprintln!("skipping write test (set RUN_REAL_WRITE=1 to enable)"); return; }
     init_defaults().expect("init defaults");
     let client = test_client_for(Protocol::Udp, env_udp_port());
+
+    melsec_mc::announce("real_flip_bits_udp", "Flip M20..M30 (invert then restore) over UDP; requires RUN_REAL_WRITE=1");
 
     // flip M20..M30 (11 points)
     perform_flip_test(&client, "M20", 11).await;

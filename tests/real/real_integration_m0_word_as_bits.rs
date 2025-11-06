@@ -50,7 +50,7 @@ fn validate_response(resp: &JsonValue) {
     assert!(!data_blocks.is_empty(), "data_blocks empty");
     let first_block = data_blocks[0].as_array().expect("first data block not array");
     assert!(!first_block.is_empty(), "first data block empty");
-    let word = first_block[0].as_u64().expect("word not numeric") as u16;
+    let word = u16::try_from(first_block[0].as_u64().expect("word not numeric")).unwrap_or(0);
 
     let bit_blocks = resp.get("bit_blocks").and_then(|v| v.as_array()).expect("bit_blocks missing");
     assert!(!bit_blocks.is_empty(), "bit_blocks empty");
@@ -68,10 +68,11 @@ fn validate_response(resp: &JsonValue) {
 async fn real_integration_m0_word_as_bits_tcp() {
     if !should_run() { eprintln!("skipping real_integration_m0_word_as_bits_tcp (set RUN_REAL_TESTS=1 to enable)"); return; }
     let client = test_client_for(Protocol::Tcp, env_tcp_port());
+    melsec_mc::announce("real_integration_m0_word_as_bits_tcp", "Integration: read M0 as 1 word and validate generated bit_blocks (TCP)");
     eprintln!("integration test: read M0 as 1 word over TCP and validate bit_blocks");
     let res = match client.read_words("M0", 1).await {
         Ok(r) => r,
-        Err(e) => { panic!("read_words failed: {}", e); }
+        Err(e) => { panic!("read_words failed: {e}"); }
     };
     validate_response(&res);
 }
@@ -80,10 +81,11 @@ async fn real_integration_m0_word_as_bits_tcp() {
 async fn real_integration_m0_word_as_bits_udp() {
     if !should_run() { eprintln!("skipping real_integration_m0_word_as_bits_udp (set RUN_REAL_TESTS=1 to enable)"); return; }
     let client = test_client_for(Protocol::Udp, env_udp_port());
+    melsec_mc::announce("real_integration_m0_word_as_bits_udp", "Integration: read M0 as 1 word and validate generated bit_blocks (UDP)");
     eprintln!("integration test: read M0 as 1 word over UDP and validate bit_blocks");
     let res = match client.read_words("M0", 1).await {
         Ok(r) => r,
-        Err(e) => { panic!("read_words failed: {}", e); }
+        Err(e) => { panic!("read_words failed: {e}"); }
     };
     validate_response(&res);
 }

@@ -54,14 +54,15 @@ async fn real_write_4bit_m0_1() {
     if !allow_write() { eprintln!("skipping write test (set RUN_REAL_WRITE=1 to enable)"); return; }
 
     let client = build_client();
+    melsec_mc::announce("real_write_4bit_m0_1", "Write 4-bit (nibble) payload (high-first) to M0..M1");
     let device = "M0";
     // parse device
     let (dev, addr) = parse_device_and_address(device).expect("parse device");
 
     // Build params manually for high-first nibble ordering: M0=ON, M1=OFF -> byte 0x10
     let params = json!({
-        "start_addr": addr as u64,
-        "device_code": dev.device_code_q() as u64,
+        "start_addr": u64::from(addr),
+        "device_code": u64::from(dev.device_code_q()),
         "count": 2u64,
         // payload is array of bytes (rest). single byte 0x10 encodes [M0=1, M1=0] in high-first order
         "payload": [0x10u8]
@@ -72,18 +73,18 @@ async fn real_write_4bit_m0_1() {
     let request_data = spec.build_request(&params, Some(client.plc_series)).expect("build_request");
 
     let mc_payload = McRequest::new()
-        .with_access_route(client.target.access_route.clone())
-        .with_request_data(request_data)
+        .with_access_route(client.target.access_route)
+    .try_with_request_data(request_data).expect("build request")
         .build();
 
-    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
     let raw_buf = match client.protocol {
         Protocol::Tcp => melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &mc_payload, timeout).await.expect("tcp send/recv"),
         Protocol::Udp => melsec_mc::transport::send_and_recv_udp(&client.target.addr, &mc_payload, timeout).await.expect("udp send/recv"),
     };
 
-    let send_hex = mc_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<String>>().join(" ");
-    let recv_hex = raw_buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<String>>().join(" ");
-    eprintln!("SENT: {}", send_hex);
-    eprintln!("RECV: {}", recv_hex);
+    let send_hex = mc_payload.iter().map(|b| format!("{b:02X}")).collect::<Vec<String>>().join(" ");
+    let recv_hex = raw_buf.iter().map(|b| format!("{b:02X}")).collect::<Vec<String>>().join(" ");
+    eprintln!("SENT: {send_hex}");
+    eprintln!("RECV: {recv_hex}");
 }

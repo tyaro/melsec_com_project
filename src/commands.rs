@@ -4,8 +4,10 @@ use std::str::FromStr;
 
 /// Centralized command id enum. These variant names are chosen to match the ids
 /// used in `commands.toml` so serde can deserialize unit-variant strings like
-/// "read_blocks" directly into `Command::read_blocks`.
-#[derive(Debug, Deserialize, PartialEq, Eq, Hash, Clone)]
+/// `"read_blocks"` directly into `Command::read_blocks`.
+///
+///
+#[derive(Debug, Deserialize, PartialEq, Eq, Hash, Clone, Copy)]
 #[serde(rename_all = "snake_case")]
 pub enum Command {
     ReadWords,
@@ -19,36 +21,38 @@ pub enum Command {
     WriteBlocks,
 }
 impl Command {
-    pub fn as_str(&self) -> &'static str {
+    #[must_use]
+    pub const fn as_str(&self) -> &'static str {
         match self {
-            Command::ReadWords => "read_words",
-            Command::WriteWords => "write_words",
-            Command::ReadBits => "read_bits",
-            Command::WriteBits => "write_bits",
-            Command::ReadRandomWords => "read_random_words",
-            Command::WriteRandomWords => "write_random_words",
-            Command::WriteRandomBits => "write_random_bits",
-            Command::ReadBlocks => "read_blocks",
-            Command::WriteBlocks => "write_blocks",
+            Self::ReadWords => "read_words",
+            Self::WriteWords => "write_words",
+            Self::ReadBits => "read_bits",
+            Self::WriteBits => "write_bits",
+            Self::ReadRandomWords => "read_random_words",
+            Self::WriteRandomWords => "write_random_words",
+            Self::WriteRandomBits => "write_random_bits",
+            Self::ReadBlocks => "read_blocks",
+            Self::WriteBlocks => "write_blocks",
         }
     }
-    pub fn is_read(&self) -> bool {
-        matches!(
-            self,
-            Command::ReadWords | Command::ReadBits | Command::ReadBlocks
-        )
+    #[must_use]
+    pub const fn is_read(&self) -> bool {
+        matches!(self, Self::ReadWords | Self::ReadBits | Self::ReadBlocks)
     }
-    pub fn is_write(&self) -> bool {
-        matches!(
-            self,
-            Command::WriteWords | Command::WriteBits | Command::WriteBlocks
-        )
+
+    #[must_use]
+    pub const fn is_write(&self) -> bool {
+        matches!(self, Self::WriteWords | Self::WriteBits | Self::WriteBlocks)
     }
-    pub fn is_block_command(&self) -> bool {
-        matches!(self, Command::ReadBlocks | Command::WriteBlocks)
+
+    #[must_use]
+    pub const fn is_block_command(&self) -> bool {
+        matches!(self, Self::ReadBlocks | Self::WriteBlocks)
     }
-    pub fn is_word_command(&self) -> bool {
-        matches!(self, Command::ReadWords | Command::WriteWords)
+
+    #[must_use]
+    pub const fn is_word_command(&self) -> bool {
+        matches!(self, Self::ReadWords | Self::WriteWords)
     }
 }
 impl FromStr for Command {
@@ -56,16 +60,16 @@ impl FromStr for Command {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
-            "read_words" => Ok(Command::ReadWords),
-            "write_words" => Ok(Command::WriteWords),
-            "read_bits" => Ok(Command::ReadBits),
-            "write_bits" => Ok(Command::WriteBits),
-            "read_blocks" => Ok(Command::ReadBlocks),
-            "write_blocks" => Ok(Command::WriteBlocks),
-            "read_random_words" => Ok(Command::ReadRandomWords),
-            "write_random_words" => Ok(Command::WriteRandomWords),
-            "write_random_bits" => Ok(Command::WriteRandomBits),
-            other => Err(format!("unknown command id: {}", other)),
+            "read_words" => Ok(Self::ReadWords),
+            "write_words" => Ok(Self::WriteWords),
+            "read_bits" => Ok(Self::ReadBits),
+            "write_bits" => Ok(Self::WriteBits),
+            "read_blocks" => Ok(Self::ReadBlocks),
+            "write_blocks" => Ok(Self::WriteBlocks),
+            "read_random_words" => Ok(Self::ReadRandomWords),
+            "write_random_words" => Ok(Self::WriteRandomWords),
+            "write_random_bits" => Ok(Self::WriteRandomBits),
+            other => Err(format!("unknown command id: {other}")),
         }
     }
 }

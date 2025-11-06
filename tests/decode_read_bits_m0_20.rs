@@ -7,7 +7,7 @@ use melsec_mc::{init_defaults, command_registry::create_read_bits_params, reques
 async fn decode_read_bits_m0_20() {
     init_defaults().ok();
 
-    if env::var("RUN_REAL_TESTS").map(|v| v == "1").unwrap_or(false) == false {
+    if !env::var("RUN_REAL_TESTS").map(|v| v == "1").unwrap_or(false) {
         eprintln!("skipping decode_read_bits_m0_20 (set RUN_REAL_TESTS=1)");
         return;
     }
@@ -23,25 +23,25 @@ async fn decode_read_bits_m0_20() {
     let spec = reg.get(melsec_mc::commands::Command::ReadBits).expect("ReadBits spec");
     let params = create_read_bits_params(device, count);
     let request_data = spec.build_request(&params, Some(melsec_mc::plc_series::PLCSeries::R)).expect("build request");
-    let mc_payload = McRequest::new().with_request_data(request_data.clone()).build();
+    let mc_payload = McRequest::new().try_with_request_data(request_data.clone()).expect("build request").build();
 
-    let send_hex = mc_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
-    eprintln!("SENT: {}", send_hex);
+    let send_hex = mc_payload.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" ");
+    eprintln!("SENT: {send_hex}");
 
     let timeout = Some(Duration::from_secs(5));
-    let tcp_addr = format!("{}:{}", addr, tcp_port);
+    let tcp_addr = format!("{addr}:{tcp_port}");
     let buf = match melsec_mc::transport::send_and_recv_tcp(&tcp_addr, &mc_payload, timeout).await {
         Ok(b) => b,
-        Err(e) => { eprintln!("TCP ERROR: {}", e); return; }
+        Err(e) => { eprintln!("TCP ERROR: {e}"); return; }
     };
-    let recv_hex = buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
-    eprintln!("RECV: {}", recv_hex);
+    let recv_hex = buf.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" ");
+    eprintln!("RECV: {recv_hex}");
 
-    let resp = melsec_mc::response::McResponse::new(&buf);
-    eprintln!("parsed end_code: {:?}, data_len: {}", resp.end_code, resp.request_data_len);
+    let resp = melsec_mc::response::McResponse::try_new(&buf).expect("parse response");
+    eprintln!("parsed end_code: {end:?}, data_len: {len}", end = resp.end_code, len = resp.request_data_len);
 
     let data = resp.data;
-    eprintln!("data bytes: {}", data.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" "));
+    eprintln!("data bytes: {}", data.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" "));
 
     // decode bits LSB-first
     let mut on_indices = Vec::new();
@@ -53,5 +53,5 @@ async fn decode_read_bits_m0_20() {
         } else { false };
         if bit { on_indices.push(i); }
     }
-    eprintln!("ON indices among M{}..M{}: {:?}", 0, count-1, on_indices);
+    eprintln!("ON indices among M{}..M{}: {on_indices:?}", 0, count-1);
 }

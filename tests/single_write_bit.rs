@@ -50,26 +50,26 @@ async fn single_write_bit() {
     let reg = GLOBAL_COMMAND_REGISTRY.get().expect("global registry");
     let read_spec = reg.get(Command::ReadBits).expect("read_bits spec");
     let read_data = read_spec.build_request(&read_params, Some(client.plc_series)).expect("build read request");
-    let read_payload = melsec_mc::request::McRequest::new().with_access_route(client.target.access_route.clone()).with_request_data(read_data).build();
-    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let read_payload = melsec_mc::request::McRequest::new().with_access_route(client.target.access_route).try_with_request_data(read_data).expect("build request").build();
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
 
     let read_raw = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("initial read send/recv");
-    let resp = melsec_mc::response::McResponse::new(&read_raw);
+    let resp = melsec_mc::response::McResponse::try_new(&read_raw).expect("parse response");
     assert!(!resp.has_end_code || resp.end_code == Some(0));
-    let parsed = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 1u64 }], "start_addr": addr as u64, "device_code": dev.device_code_q() as u64, "count": 1u64 }), &resp.data).expect("parse response");
+    let parsed = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 1u64 }], "start_addr": u64::from(addr), "device_code": u64::from(dev.device_code_q()), "count": 1u64 }), &resp.data).expect("parse response");
     // parse_response returns booleans for nibble/bit blocks; read as bool rather than u64
     // parse_response returns data_blocks: [ [point0, point1, ...] ] (array of blocks)
     let orig_val = parsed.get("data_blocks")
         .and_then(|v| v.as_array())
-        .and_then(|a| a.get(0))
+        .and_then(|a| a.first())
         .and_then(|blk| blk.as_array())
-        .and_then(|b| b.get(0))
-        .and_then(|n| n.as_bool())
+        .and_then(|b| b.first())
+        .and_then(serde_json::Value::as_bool)
         .unwrap_or(false);
 
     // write the inverse of original (toggle)
     let new_val = !orig_val;
-    println!("original: {}, writing: {}", orig_val, new_val);
+    println!("original: {orig_val}, writing: {new_val}");
     let _ = client.write_bits(device, &[new_val]).await.expect("write_bits");
 
     // short delay to allow PLC to apply
@@ -77,18 +77,18 @@ async fn single_write_bit() {
 
     // verify
     let read_raw2 = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("verify read send/recv");
-    let resp2 = melsec_mc::response::McResponse::new(&read_raw2);
+    let resp2 = melsec_mc::response::McResponse::try_new(&read_raw2).expect("parse response");
     assert!(!resp2.has_end_code || resp2.end_code == Some(0));
-    let parsed2 = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 1u64 }], "start_addr": addr as u64, "device_code": dev.device_code_q() as u64, "count": 1u64 }), &resp2.data).expect("parse response");
+    let parsed2 = read_spec.parse_response(&serde_json::json!({ "data_blocks": [{ "count": 1u64 }], "start_addr": u64::from(addr), "device_code": u64::from(dev.device_code_q()), "count": 1u64 }), &resp2.data).expect("parse response");
     let read_val = parsed2.get("data_blocks")
         .and_then(|v| v.as_array())
-        .and_then(|a| a.get(0))
+        .and_then(|a| a.first())
         .and_then(|blk| blk.as_array())
-        .and_then(|b| b.get(0))
-        .and_then(|n| n.as_bool())
+        .and_then(|b| b.first())
+        .and_then(serde_json::Value::as_bool)
         .unwrap_or(false);
 
-    println!("read back: {}", read_val);
+    println!("read back: {read_val}");
     assert_eq!(read_val, new_val, "single bit writeback mismatch");
 
     // restore

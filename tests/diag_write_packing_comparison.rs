@@ -58,26 +58,26 @@ fn pack_bits_msb_first(bools: &[bool]) -> Vec<u8> {
 fn diag_compare_write_bits_packings() {
     // target: M0, booleans: [true, false, true]
     let bools = [true, false, true];
-    let nib_vals: Vec<u8> = bools.iter().map(|&b| if b { 1u8 } else { 0u8 }).collect();
+    let nib_vals: Vec<u8> = bools.iter().map(|&b| u8::from(b)).collect();
 
-    let payload_byte_per_bit: Vec<u8> = bools.iter().map(|&b| if b { 1u8 } else { 0u8 }).collect();
+    let payload_byte_per_bit: Vec<u8> = bools.iter().map(|&b| u8::from(b)).collect();
     let payload_nibble_high = pack_nibbles_high_first(&nib_vals);
     let payload_nibble_low = pack_nibbles_low_first(&nib_vals);
     let payload_bits_lsb = pack_bits_lsb_first(&bools);
-    let payload_bits_msb = pack_bits_msb_first(&bools);
+    let payload_bits_msb_v = pack_bits_msb_first(&bools);
 
-    let reg = CommandRegistry::from_str(include_str!("../src/commands.toml")).expect("load commands");
-    let spec = reg.get(Command::WriteBits).expect("spec");
+    let registry = include_str!("../src/commands.toml").parse::<CommandRegistry>().expect("load commands");
+    let spec = registry.get(Command::WriteBits).expect("spec");
 
     let variants = vec![
         ("byte_per_bit", payload_byte_per_bit),
         ("nibble_high_first", payload_nibble_high),
         ("nibble_low_first", payload_nibble_low),
         ("bits_lsb_first", payload_bits_lsb),
-        ("bits_msb_first", payload_bits_msb),
+    ("bits_msb_first", payload_bits_msb_v),
     ];
 
-    for (name, payload) in variants.into_iter() {
+    for (name, payload) in variants {
         let params = {
             // create params map similar to create_write_bits_params but with arbitrary payload
             let mut p = create_write_bits_params("M0", &bools);
@@ -87,13 +87,13 @@ fn diag_compare_write_bits_packings() {
             }
             p
         };
-        let req = spec.build_request(&params, None).expect("build_request");
-        let hex = req.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ");
-        println!("Variant {} -> REQUEST: {}", name, hex);
-        if req.len() >= 10 {
-            let device_code = req[7];
-            let count = u16::from_le_bytes([req[8], req[9]]);
-            println!("  device_code=0x{:02X}, count={}, payload_len={}", device_code, count, req.len()-10);
+        let request_bytes = spec.build_request(&params, None).expect("build_request");
+        let hex = request_bytes.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(" ");
+        println!("Variant {name} -> REQUEST: {hex}");
+        if request_bytes.len() >= 10 {
+            let device_code = request_bytes[7];
+            let count = u16::from_le_bytes([request_bytes[8], request_bytes[9]]);
+            println!("  device_code=0x{device_code:02X}, count={count}, payload_len={}", request_bytes.len()-10);
         }
     }
 }

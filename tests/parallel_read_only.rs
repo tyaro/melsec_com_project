@@ -43,15 +43,15 @@ async fn parallel_read_only() {
     let h1 = tokio::spawn(async move {
     let client = build_client_for(&dev1_ip, dev1_port, 0u8).with_client_name("ronly_dev1");
         let device = "M1000";
-        let (dev, addr) = parse_device_and_address(device).expect("parse device");
+    let (_dev, _addr) = parse_device_and_address(device).expect("parse device");
         let read_params = create_read_bits_params(device, 20);
         let reg = GLOBAL_COMMAND_REGISTRY.get().expect("global registry");
         let read_spec = reg.get(Command::ReadBits).expect("read_bits spec");
         let read_data = read_spec.build_request(&read_params, Some(client.plc_series)).expect("build read request");
-        let read_payload = melsec_mc::request::McRequest::new().with_access_route(client.target.access_route.clone()).with_request_data(read_data).build();
-        let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let read_payload = melsec_mc::request::McRequest::new().with_access_route(client.target.access_route).try_with_request_data(read_data).expect("build request").build();
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
         let buf = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("send/recv dev1");
-        let resp = melsec_mc::response::McResponse::new(&buf);
+    let resp = melsec_mc::response::McResponse::try_new(&buf).expect("parse response");
         assert!(!resp.has_end_code || resp.end_code == Some(0));
         Ok::<(), Box<dyn std::error::Error + Send + Sync>>(())
     });
@@ -59,15 +59,15 @@ async fn parallel_read_only() {
     let h2 = tokio::spawn(async move {
     let client = build_client_for(&dev2_ip, dev2_port, 0u8).with_client_name("ronly_dev2");
         let device = "M1100";
-        let (dev, addr) = parse_device_and_address(device).expect("parse device");
+    let (_dev, _addr) = parse_device_and_address(device).expect("parse device");
         let read_params = create_read_bits_params(device, 20);
         let reg = GLOBAL_COMMAND_REGISTRY.get().expect("global registry");
         let read_spec = reg.get(Command::ReadBits).expect("read_bits spec");
         let read_data = read_spec.build_request(&read_params, Some(client.plc_series)).expect("build read request");
-        let read_payload = melsec_mc::request::McRequest::new().with_access_route(client.target.access_route.clone()).with_request_data(read_data).build();
-        let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
+    let read_payload = melsec_mc::request::McRequest::new().with_access_route(client.target.access_route).try_with_request_data(read_data).expect("build request").build();
+    let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(u64::from(client.monitoring_timer))) } else { None };
         let buf = melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &read_payload, timeout).await.expect("send/recv dev2");
-        let resp = melsec_mc::response::McResponse::new(&buf);
+    let resp = melsec_mc::response::McResponse::try_new(&buf).expect("parse response");
         assert!(!resp.has_end_code || resp.end_code == Some(0));
         Ok::<(), Box<dyn std::error::Error + Send + Sync>>(())
     });

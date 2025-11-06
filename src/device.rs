@@ -15,11 +15,7 @@ pub enum NumberBase {
     Decimal,     // 10進数
     Hexadecimal, // 16進数
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize, Serialize)]
-pub enum PLCSeries {
-    Q,
-    R,
-}
+use crate::plc_series::PLCSeries;
 // DeviceCode implemented in `src/device_code.rs` (TOML-driven)
 // include! is used so DeviceCode is defined in the `crate::device` module scope
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/device_code.rs"));
@@ -31,18 +27,21 @@ pub struct Device {
     pub base: NumberBase,        // 表記が10進数or16進数
     pub device_code: DeviceCode, // デバイスコード
     pub description: String,     // 説明
-    /// Which PLC series this device is supported on (e.g. [PLCSeries::Q], [PLCSeries::R], or [PLCSeries::Q, PLCSeries::R]).
+    /// Which PLC series this device is supported on (e.g. [`PLCSeries::Q`], [`PLCSeries::R`], or [`PLCSeries::Q`, `PLCSeries::R`]).
     /// Stored as an owned Vec so devices can be loaded at runtime from TOML.
     pub supported_series: Vec<PLCSeries>,
 }
 impl Device {
     /// Get the device symbol as a &str.
+    #[must_use]
     pub fn symbol_str(&self) -> &'static str {
         self.device_code.as_str()
     }
+    #[must_use]
     pub fn device_code_q(&self) -> u8 {
         u8::from(self.device_code)
     }
+    #[must_use]
     pub fn device_code_r(&self) -> u16 {
         u16::from(u8::from(self.device_code))
     }
@@ -56,7 +55,18 @@ static COMPILED_DEVICES_STORE: once_cell::sync::OnceCell<Vec<Device>> = once_cel
 fn get_compiled_devices_slice() -> &'static [Device] {
     COMPILED_DEVICES_STORE.get_or_init(|| {
         let s = include_str!("./devices.toml");
-        parse_devices_toml(s).expect("failed parse embedded devices.toml")
+        // Attempt to parse the embedded devices TOML. In the rare case this
+        // fails (corrupted embed), avoid an immediate panic in library code
+        // and fallback to an empty device list while logging the error so
+        // integrators can notice and fix the embedded resource. This change
+        // reduces runtime panics while still surfacing the problem via stderr.
+        match parse_devices_toml(s) {
+            Ok(v) => v,
+            Err(e) => {
+                    log::error!("failed parse embedded devices.toml: {}", e);
+                Vec::new()
+            }
+        }
     })
     .as_slice()
 }
@@ -74,17 +84,14 @@ fn get_runtime_devices_slice() -> &'static [Device] {
                 // try to set runtime store; ignore if already set
                 let _ = RUNTIME_DEVICES_STORE.set(vec);
             } else {
-                eprintln!("failed parse define/device.toml at {}", p.display());
+                log::error!("failed parse define/device.toml at {}", p.display());
             }
         }
     }
-    if let Some(v) = RUNTIME_DEVICES_STORE.get() {
-        v.as_slice()
-    } else {
-        get_compiled_devices_slice()
-    }
+    RUNTIME_DEVICES_STORE.get().map_or_else(|| get_compiled_devices_slice(), |v| v.as_slice())
 }
 
+#[must_use]
 pub fn get_q_devices() -> Vec<Device> {
     get_runtime_devices_slice()
         .iter()
@@ -93,6 +100,7 @@ pub fn get_q_devices() -> Vec<Device> {
         .collect()
 }
 
+#[must_use]
 pub fn get_r_devices() -> Vec<Device> {
     get_runtime_devices_slice()
         .iter()
@@ -104,7 +112,7 @@ pub fn get_r_devices() -> Vec<Device> {
 /// Map from symbol string to Device reference for O(1) lookup.
 static DEVICE_BY_SYMBOL: Lazy<HashMap<&'static str, &'static Device>> = Lazy::new(|| {
     let mut m = HashMap::new();
-    for d in get_runtime_devices_slice().iter() {
+    for d in get_runtime_devices_slice() {
         m.insert(d.symbol_str(), d);
     }
     m
@@ -113,7 +121,7 @@ static DEVICE_BY_SYMBOL: Lazy<HashMap<&'static str, &'static Device>> = Lazy::ne
 /// Map from numeric device code (u8) to Device reference for O(1) lookup.
 static DEVICE_BY_CODE: Lazy<HashMap<u8, &'static Device>> = Lazy::new(|| {
     let mut m = HashMap::new();
-    for d in get_runtime_devices_slice().iter() {
+    for d in get_runtime_devices_slice() {
         m.insert(u8::from(d.device_code), d);
     }
     m
@@ -135,14 +143,19 @@ pub fn device_by_code(code: u8) -> Option<&'static Device> {
 }
 
 /// Parse a combined device string like "D100" or "W1FFF" into a `&Device` and a
-/// numeric address (u32). The parsing uses the `Device::base` (Decimal/Hexadecimal)
-/// defined for the device to decide the numeric base for the address portion.
+/// numeric address (u32).
+///
+/// The parsing uses the `Device::base` (Decimal/Hexadecimal) defined for the
+/// device to decide the numeric base for the address portion.
 ///
 /// Rules:
 /// - Leading ASCII letters form the device symbol (e.g. "D", "TS", "LTN").
 /// - The remainder is interpreted as the numeric address using the device's base.
 /// - Whitespace around the input is ignored. Letters are case-insensitive.
 /// - Validates resulting address fits within 3 bytes (0..=0xFFFFFF) as MC3E start-address.
+/// # Errors
+///
+/// Returns `MelsecError` when the input is invalid or the device/symbol is unknown.
 pub fn parse_device_and_address(s: &str) -> Result<(&'static Device, u32), MelsecError> {
     let s = s.trim();
     if s.is_empty() {
@@ -161,49 +174,35 @@ pub fn parse_device_and_address(s: &str) -> Result<(&'static Device, u32), Melse
     }
     // If no symbol letters found, error
     if sym_len == 0 {
-        return Err(MelsecError::Protocol(format!(
-            "invalid device string: {}",
-            s
-        )));
+        return Err(MelsecError::Protocol(format!("invalid device string: {s}")));
     }
     let symbol = &up[..sym_len];
     let num_part = s[s
         .char_indices()
         .nth(sym_len)
-        .map(|(byte_idx, _)| byte_idx)
-        .unwrap_or(s.len())..]
+        .map_or(s.len(), |(byte_idx, _)| byte_idx)..]
         .trim();
     if num_part.is_empty() {
-        return Err(MelsecError::Protocol(format!(
-            "missing numeric address in device string: {}",
-            s
-        )));
+        return Err(MelsecError::Protocol(format!("missing numeric address in device string: {s}")));
     }
 
     let device = device_by_symbol(symbol)
-        .ok_or_else(|| MelsecError::Protocol(format!("unknown device symbol: {}", symbol)))?;
+        .ok_or_else(|| MelsecError::Protocol(format!("unknown device symbol: {symbol}")))?;
 
     let addr_res = match device.base {
         NumberBase::Decimal => num_part.parse::<u32>(),
         NumberBase::Hexadecimal => u32::from_str_radix(num_part, 16),
     };
-    let addr = addr_res.map_err(|_| {
-        MelsecError::Protocol(format!(
-            "invalid numeric address '{}' for device {}",
-            num_part, symbol
-        ))
-    })?;
-    // MC3E start address is 3 bytes little-endian (max 0xFFFFFF)
-    if addr > 0xFFFFFF {
-        return Err(MelsecError::Protocol(format!(
-            "address out of range (max 0xFFFFFF): {}",
-            addr
-        )));
+    let addr = addr_res.map_err(|_| MelsecError::Protocol(format!("invalid numeric address '{num_part}' for device {symbol}")))?;
+    // MC3E start address is 3 bytes little-endian (max 0xFF_FFFF)
+    if addr > 0x00FF_FFFF {
+        return Err(MelsecError::Protocol(format!("address out of range (max 0xFFFFFF): {addr}")));
     }
     Ok((device, addr))
 }
 
 /// Return path to `define/device.toml` next to the running executable, if present.
+#[must_use]
 pub fn find_define_device_toml() -> Option<std::path::PathBuf> {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
@@ -237,36 +236,33 @@ fn parse_devices_toml(s: &str) -> Result<Vec<Device>, crate::error::MelsecError>
         series: Vec<String>,
     }
 
-    let rf: RawFile = toml::from_str(s).map_err(|e| crate::error::MelsecError::Protocol(format!("parse devices.toml: {}", e)))?;
+    let rf: RawFile = toml::from_str(s).map_err(|e| crate::error::MelsecError::Protocol(format!("parse devices.toml: {e}")))?;
     let mut out: Vec<Device> = Vec::with_capacity(rf.devices.len());
-    for d in rf.devices.into_iter() {
+    for d in rf.devices {
         let category = match d.category.as_str() {
             "Bit" => DeviceType::Bit,
             "Word" => DeviceType::Word,
             "DoubleWord" => DeviceType::DoubleWord,
-            other => return Err(crate::error::MelsecError::Protocol(format!("invalid category for {}: {}", d.symbol, other))),
+            other => return Err(crate::error::MelsecError::Protocol(format!("invalid category for {symbol}: {other}", symbol = d.symbol, other = other))),
         };
         let base = match d.base.as_str() {
             "Decimal" => NumberBase::Decimal,
             "Hexadecimal" => NumberBase::Hexadecimal,
-            other => return Err(crate::error::MelsecError::Protocol(format!("invalid base for {}: {}", d.symbol, other))),
+            other => return Err(crate::error::MelsecError::Protocol(format!("invalid base for {symbol}: {other}", symbol = d.symbol, other = other))),
         };
         // Map series strings to PLCSeries
         let mut series_tokens: Vec<PLCSeries> = Vec::new();
-            for s in d.series.iter() {
+            for s in &d.series {
                 match s.as_str() {
                     "Q" => series_tokens.push(PLCSeries::Q),
                     "R" => series_tokens.push(PLCSeries::R),
-                    other => return Err(crate::error::MelsecError::Protocol(format!("invalid series for {}: {}", d.symbol, other))),
+                    other => return Err(crate::error::MelsecError::Protocol(format!("invalid series for {symbol}: {other}", symbol = d.symbol, other = other))),
                 }
             }
 
             // Map numeric code to DeviceCode via TryFrom<u8>
-            let code_u8 = d.code as u8;
-            let dev_code = match DeviceCode::try_from(code_u8) {
-                Ok(dc) => dc,
-                Err(e) => return Err(e),
-            };
+            let code_u8 = u8::try_from(d.code).map_err(|_| crate::error::MelsecError::Protocol(format!("device code out of range for {symbol}: {code}", symbol = d.symbol, code = d.code)))?;
+            let dev_code = DeviceCode::try_from(code_u8)?;
 
             out.push(Device {
                 category,
@@ -315,44 +311,64 @@ pub enum Symbol {
     AO,
 }
 impl Symbol {
-    pub fn as_str(&self) -> &'static str {
+    #[must_use]
+    pub const fn as_str(&self) -> &'static str {
         match self {
-            Symbol::D => "D",
-            Symbol::W => "W",
-            Symbol::M => "M",
-            Symbol::X => "X",
-            Symbol::Y => "Y",
-            Symbol::L => "L",
-            Symbol::F => "F",
-            Symbol::V => "V",
-            Symbol::B => "B",
-            Symbol::TS => "TS",
-            Symbol::TC => "TC",
-            Symbol::TN => "TN",
-            Symbol::SN => "SN",
-            Symbol::CN => "CN",
-            Symbol::CS => "CS",
-            Symbol::HS => "HS",
-            Symbol::HR => "HR",
-            Symbol::AR => "AR",
-            Symbol::DM => "DM",
-            Symbol::EM => "EM",
-            Symbol::ZR => "ZR",
-            Symbol::LTN => "LTN",
-            Symbol::SW => "SW",
-            Symbol::CC => "CC",
-            Symbol::CI => "CI",
-            Symbol::DI => "DI",
-            Symbol::PI => "PI",
-            Symbol::SI => "SI",
-            Symbol::BI => "BI",
-            Symbol::FI => "FI",
-            Symbol::AI => "AI",
-            Symbol::AO => "AO",
+            Self::D => "D",
+            Self::W => "W",
+            Self::M => "M",
+            Self::X => "X",
+            Self::Y => "Y",
+            Self::L => "L",
+            Self::F => "F",
+            Self::V => "V",
+            Self::B => "B",
+            Self::TS => "TS",
+            Self::TC => "TC",
+            Self::TN => "TN",
+            Self::SN => "SN",
+            Self::CN => "CN",
+            Self::CS => "CS",
+            Self::HS => "HS",
+            Self::HR => "HR",
+            Self::AR => "AR",
+            Self::DM => "DM",
+            Self::EM => "EM",
+            Self::ZR => "ZR",
+            Self::LTN => "LTN",
+            Self::SW => "SW",
+            Self::CC => "CC",
+            Self::CI => "CI",
+            Self::DI => "DI",
+            Self::PI => "PI",
+            Self::SI => "SI",
+            Self::BI => "BI",
+            Self::FI => "FI",
+            Self::AI => "AI",
+            Self::AO => "AO",
         }
     }
+    /// Convert this symbol to a `Device` reference.
+    ///
+    /// # Panics
+    ///
+    /// Panics when the symbol is not present in the device registry.
+    #[must_use]
     pub fn to_device(&self) -> &'static Device {
-        device_by_symbol_enum(*self).expect("known device symbol")
+        // Keep existing behavior (panics when symbol is not present) for backward
+        // compatibility, but route through `try_to_device` so callers can opt-in
+        // to non-panicking lookup via the new helper.
+        self.try_to_device().expect("known device symbol")
+    }
+
+    /// Non-panicking form of `to_device`.
+    ///
+    /// Returns `Some(&Device)` when the symbol exists in the runtime device
+    /// registry, or `None` when the symbol is not present. Prefer this in
+    /// library code that wants to handle missing device definitions gracefully.
+    #[must_use]
+    pub fn try_to_device(&self) -> Option<&'static Device> {
+        device_by_symbol_enum(*self)
     }
 }
 
@@ -361,39 +377,39 @@ impl std::str::FromStr for Symbol {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_uppercase().as_str() {
-            "D" => Ok(Symbol::D),
-            "W" => Ok(Symbol::W),
-            "M" => Ok(Symbol::M),
-            "X" => Ok(Symbol::X),
-            "Y" => Ok(Symbol::Y),
-            "L" => Ok(Symbol::L),
-            "F" => Ok(Symbol::F),
-            "V" => Ok(Symbol::V),
-            "B" => Ok(Symbol::B),
-            "TS" => Ok(Symbol::TS),
-            "TC" => Ok(Symbol::TC),
-            "TN" => Ok(Symbol::TN),
-            "SN" => Ok(Symbol::SN),
-            "CN" => Ok(Symbol::CN),
-            "CS" => Ok(Symbol::CS),
-            "HS" => Ok(Symbol::HS),
-            "HR" => Ok(Symbol::HR),
-            "AR" => Ok(Symbol::AR),
-            "DM" => Ok(Symbol::DM),
-            "EM" => Ok(Symbol::EM),
-            "ZR" => Ok(Symbol::ZR),
-            "LTN" => Ok(Symbol::LTN),
-            "SW" => Ok(Symbol::SW),
-            "CC" => Ok(Symbol::CC),
-            "CI" => Ok(Symbol::CI),
-            "DI" => Ok(Symbol::DI),
-            "PI" => Ok(Symbol::PI),
-            "SI" => Ok(Symbol::SI),
-            "BI" => Ok(Symbol::BI),
-            "FI" => Ok(Symbol::FI),
-            "AI" => Ok(Symbol::AI),
-            "AO" => Ok(Symbol::AO),
-            other => Err(crate::error::MelsecError::Protocol(format!("unknown symbol: {}", other))),
+            "D" => Ok(Self::D),
+            "W" => Ok(Self::W),
+            "M" => Ok(Self::M),
+            "X" => Ok(Self::X),
+            "Y" => Ok(Self::Y),
+            "L" => Ok(Self::L),
+            "F" => Ok(Self::F),
+            "V" => Ok(Self::V),
+            "B" => Ok(Self::B),
+            "TS" => Ok(Self::TS),
+            "TC" => Ok(Self::TC),
+            "TN" => Ok(Self::TN),
+            "SN" => Ok(Self::SN),
+            "CN" => Ok(Self::CN),
+            "CS" => Ok(Self::CS),
+            "HS" => Ok(Self::HS),
+            "HR" => Ok(Self::HR),
+            "AR" => Ok(Self::AR),
+            "DM" => Ok(Self::DM),
+            "EM" => Ok(Self::EM),
+            "ZR" => Ok(Self::ZR),
+            "LTN" => Ok(Self::LTN),
+            "SW" => Ok(Self::SW),
+            "CC" => Ok(Self::CC),
+            "CI" => Ok(Self::CI),
+            "DI" => Ok(Self::DI),
+            "PI" => Ok(Self::PI),
+            "SI" => Ok(Self::SI),
+            "BI" => Ok(Self::BI),
+            "FI" => Ok(Self::FI),
+            "AI" => Ok(Self::AI),
+            "AO" => Ok(Self::AO),
+            other => Err(crate::error::MelsecError::Protocol(format!("unknown symbol: {other}"))),
         }
     }
 }

@@ -21,9 +21,8 @@ fn main() {
     let resp_bytes: Vec<u8> = vec![0x10u8, 0x10u8, 0x10u8, 0x10u8, 0x10u8, 0x10u8];
     println!("RECV raw bytes: {}", hex(&resp_bytes));
 
-    let values = unpack_4bit_payload(&resp_bytes, 11);
-    // map to M20..M30
-    for (idx, v) in values.iter().enumerate() {
-        println!("M{} = {}", 20 + idx, v);
-    }
+    // archived example: decode_m20_resp.rs
+    // This example has been archived to keep the examples/ directory minimal.
+    // See examples/simple.rs for a minimal usage example.
+
 }

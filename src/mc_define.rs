@@ -28,7 +28,8 @@ pub const MC_ACCESS_PATH_DEFAULT: [u8; 5] = [0x00, 0xFF, 0xFF, 0x03, 0x00];
 pub const MC_END_OK: u16 = 0x0000;
 
 /// Return a short static name for a known end-code, or None if unknown.
-pub fn end_code_name(code: u16) -> Option<&'static str> {
+#[must_use]
+pub const fn end_code_name(code: u16) -> Option<&'static str> {
     match code {
         MC_END_OK => Some("OK"),
         _ => None,
@@ -52,6 +53,7 @@ pub struct AccessRoute {
     pub station_number: u8,
 }
 impl AccessRoute {
+    #[must_use]
     pub fn to_bytes(&self) -> [u8; 5] {
         let mut bytes = [0u8; 5];
         bytes[0] = self.network_number;
@@ -61,19 +63,23 @@ impl AccessRoute {
         bytes
     }
 
-    pub fn with_network_number(mut self, network_number: u8) -> Self {
+    #[must_use]
+    pub const fn with_network_number(mut self, network_number: u8) -> Self {
         self.network_number = network_number;
         self
     }
-    pub fn with_pc_number(mut self, pc_number: u8) -> Self {
+    #[must_use]
+    pub const fn with_pc_number(mut self, pc_number: u8) -> Self {
         self.pc_number = pc_number;
         self
     }
-    pub fn with_io_number(mut self, io_number: u16) -> Self {
+    #[must_use]
+    pub const fn with_io_number(mut self, io_number: u16) -> Self {
         self.io_number = io_number;
         self
     }
-    pub fn with_station_number(mut self, station_number: u8) -> Self {
+    #[must_use]
+    pub const fn with_station_number(mut self, station_number: u8) -> Self {
         self.station_number = station_number;
         self
     }

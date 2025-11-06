@@ -2,7 +2,7 @@ use std::env;
 
 use melsec_mc::{init_defaults, ConnectionTarget};
 use melsec_mc::mc_client::McClient;
-use serde_json::Value as JsonValue;
+// serde_json::Value not used in this example; keep imports minimal
 use melsec_mc::device::parse_device_and_address;
 use melsec_mc::command_registry::{GLOBAL_COMMAND_REGISTRY};
 use melsec_mc::commands::Command;
@@ -116,6 +116,8 @@ async fn real_write_packing_variants() {
 
     let client = test_client_for(Protocol::Udp, env_udp_port());
 
+    melsec_mc::announce("real_write_packing_variants", "Write same logical bits using multiple packing variants and verify read-back");
+
     // target device and test pattern
     let device = "M0";
     let values: Vec<bool> = vec![true,false,true,false,true,false,true,false,true,false,true]; // 11 points
@@ -138,13 +140,13 @@ async fn real_write_packing_variants() {
         ("msb_bit_packed", pack_msb_bit_packed(&values)),
     ];
 
-    eprintln!("real_write_packing_variants: device={} count={}", device, count);
+    eprintln!("real_write_packing_variants: device={device} count={count}");
 
     for (name, payload) in variants.into_iter() {
-        eprintln!("--- testing variant: {} ---", name);
+    eprintln!("--- testing variant: {name} ---");
         // build params
         let params = serde_json::json!({
-            "start_addr": addr as u64,
+            "start_addr": u64::from(addr),
             "device_code": device_code,
             "count": count as u64,
             "payload": payload.iter().map(|b| *b as u64).collect::<Vec<u64>>()
@@ -155,8 +157,8 @@ async fn real_write_packing_variants() {
             Err(e) => { eprintln!("build_request error for {}: {}", name, e); continue; }
         };
         let mc_payload = McRequest::new()
-            .with_access_route(client.target.access_route.clone())
-            .with_request_data(request_data.clone())
+            .with_access_route(client.target.access_route)
+            .try_with_request_data(request_data.clone()).expect("build request")
             .build();
 
         let timeout = if client.monitoring_timer > 0 { Some(Duration::from_secs(client.monitoring_timer as u64)) } else { None };
@@ -164,24 +166,24 @@ async fn real_write_packing_variants() {
         let raw_buf = match client.protocol {
             Protocol::Tcp => match melsec_mc::transport::send_and_recv_tcp(&client.target.addr, &mc_payload, timeout).await {
                 Ok(b) => b,
-                Err(e) => { eprintln!("raw tcp send/recv failed for {}: {} (skipping)", name, e); continue; }
+                Err(e) => { eprintln!("raw tcp send/recv failed for {name}: {e} (skipping)"); continue; }
             },
             Protocol::Udp => match melsec_mc::transport::send_and_recv_udp(&client.target.addr, &mc_payload, timeout).await {
                 Ok(b) => b,
-                Err(e) => { eprintln!("raw udp send/recv failed for {}: {} (skipping)", name, e); continue; }
+                Err(e) => { eprintln!("raw udp send/recv failed for {name}: {e} (skipping)"); continue; }
             },
         };
-        let send_hex = mc_payload.iter().map(|b| format!("{:02X}", b)).collect::<Vec<String>>().join(" ");
-        let recv_hex = raw_buf.iter().map(|b| format!("{:02X}", b)).collect::<Vec<String>>().join(" ");
-        eprintln!("SENT ({}) {}", name, send_hex);
-        eprintln!("RECV ({}) {}", name, recv_hex);
+    let send_hex = mc_payload.iter().map(|b| format!("{b:02X}")).collect::<Vec<String>>().join(" ");
+    let recv_hex = raw_buf.iter().map(|b| format!("{b:02X}")).collect::<Vec<String>>().join(" ");
+    eprintln!("SENT ({name}) {send_hex}");
+    eprintln!("RECV ({name}) {recv_hex}");
 
         // parse end code via McResponse and attempt a read-back to verify
         let resp = match client.read_bits(device, count).await {
             Ok(r) => r,
-            Err(e) => { eprintln!("read-back failed after {}: {}", name, e); continue; }
+            Err(e) => { eprintln!("read-back failed after {name}: {e}"); continue; }
         };
-        eprintln!("read back after {}: {}", name, resp);
+        eprintln!("read back after {name}: {resp}");
     }
 
     // done

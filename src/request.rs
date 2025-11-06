@@ -1,5 +1,6 @@
 use crate::mc_define::MC_SUBHEADER_REQUEST;
 use crate::mc_define::AccessRoute;
+use crate::error::MelsecError;
 use std::sync::atomic::{AtomicU16, Ordering};
 
 // Global serial counter for MC4E requests. Starts at 1 and increments per-request.
@@ -25,10 +26,17 @@ pub struct McRequest {
     pub serial_number: u16,
 }
 
+impl Default for McRequest {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl McRequest {
   // builder pattern で McRequest を構築するためのメソッド群を追加
-  pub fn new() -> Self {
-      McRequest {
+    #[must_use]
+      pub fn new() -> Self {
+          Self {
           subheader: MC_SUBHEADER_REQUEST,
           access_route: AccessRoute::default(),
           request_data_len: 0,
@@ -38,42 +46,58 @@ impl McRequest {
           serial_number: next_serial(),
       }
   }
-  pub fn with_subheader(mut self, subheader: [u8; 2]) -> Self {
+  #[must_use]
+  pub const fn with_subheader(mut self, subheader: [u8; 2]) -> Self {
       self.subheader = subheader;
       self
   }
-  pub fn with_access_route(mut self, access_route: AccessRoute) -> Self {
+  #[must_use]
+  pub const fn with_access_route(mut self, access_route: AccessRoute) -> Self {
       self.access_route = access_route;
       self
   }
-  pub fn with_request_data(mut self, request_data: Vec<u8>) -> Self {
-      self.request_data_len = (request_data.len() + 2) as u16;
-      self.request_data = request_data;
-      self
+    // Deprecated backward-compat wrapper `with_request_data` removed. Use
+    // `try_with_request_data(...) -> Result<McRequest, MelsecError>` instead.
+
+  /// Fallible variant of `with_request_data` which returns a `Result`.
+  /// Prefer this in runtime code paths to avoid panics when the request data
+  /// would overflow the u16 length field.
+  pub fn try_with_request_data<R: AsRef<[u8]>>(mut self, request_data: R) -> Result<Self, MelsecError> {
+      let slice = request_data.as_ref();
+      // length includes 2 bytes of header in this framing
+      let total_len = slice.len().checked_add(2).ok_or_else(|| MelsecError::Protocol("request_data length overflow".into()))?;
+      let len_u16 = u16::try_from(total_len).map_err(|_| MelsecError::Protocol("request_data too large to fit into u16".into()))?;
+      self.request_data_len = len_u16;
+      self.request_data = slice.to_vec();
+      Ok(self)
   }
-  pub fn with_serial_number(mut self, serial_number: u16) -> Self {
+  #[must_use]
+  pub const fn with_serial_number(mut self, serial_number: u16) -> Self {
       self.serial_number = serial_number;
       self
   }
-  pub fn with_monitoring_timer(mut self, monitoring_timer: u16) -> Self {
+  #[must_use]
+  pub const fn with_monitoring_timer(mut self, monitoring_timer: u16) -> Self {
       self.monitoring_timer = monitoring_timer;
       self
   }
+  #[must_use]
   pub fn build(self) -> Vec<u8> {
       Self::build_mc_payload(&self)
   }
-
-  fn build_mc_payload(request: &McRequest) -> Vec<u8> {
-    let mut payload = Vec::new();
-    payload.extend_from_slice(&request.subheader);
-    payload.extend_from_slice(&request.serial_number.to_le_bytes());
-    payload.extend(0x0000u16.to_le_bytes());
-    payload.extend_from_slice(&request.access_route.to_bytes());
-    payload.extend_from_slice(&request.request_data_len.to_le_bytes());
-    payload.extend_from_slice(&request.monitoring_timer.to_be_bytes());
-    payload.extend_from_slice(&request.request_data);
-    payload
-  }
+    fn build_mc_payload(request: &Self) -> Vec<u8> {
+        let mut payload = Vec::new();
+        payload.extend_from_slice(&request.subheader);
+        payload.extend_from_slice(&request.serial_number.to_le_bytes());
+        // padding/reserved 2 bytes
+        payload.extend_from_slice(&0x0000u16.to_le_bytes());
+        let ar_bytes = request.access_route.to_bytes();
+        payload.extend_from_slice(&ar_bytes);
+        payload.extend_from_slice(&request.request_data_len.to_le_bytes());
+        payload.extend_from_slice(&request.monitoring_timer.to_be_bytes());
+        payload.extend_from_slice(&request.request_data);
+        payload
+    }
 
     // シリアルナンバーは  
 }

@@ -14,7 +14,7 @@ async fn parse_read_bits_via_client() {
     let client = McClient::new().with_target(target).with_protocol(melsec_mc::mc_define::Protocol::Tcp).with_plc_series(melsec_mc::plc_series::PLCSeries::R);
 
     match client.read_bits("M100", 8).await {
-        Ok(json) => eprintln!("PARSED JSON: {}", json),
-        Err(e) => eprintln!("READ_BITS ERROR: {}", e),
+        Ok(json) => eprintln!("PARSED JSON: {json}"),
+        Err(e) => eprintln!("READ_BITS ERROR: {e}"),
     }
 }

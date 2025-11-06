@@ -1,12 +1,17 @@
+#![allow(clippy::missing_errors_doc, clippy::missing_panics_doc, clippy::doc_markdown, clippy::too_long_first_doc_paragraph)]
+
 pub mod device;
 pub mod endpoint;
 pub mod error;
 pub mod error_codes;
 pub mod mc_define;
+pub mod config;
 pub mod mc_client;
 pub mod request;
 pub mod response;
 pub mod transport;
+pub mod mc_frame;
+pub mod toml_helpers;
 
 pub mod command_registry;
 pub mod device_registry;
@@ -22,13 +27,19 @@ pub use error::MelsecError;
 /// built-in `commands.toml` and `error_codes.toml` into the global registries.
 /// If the command registry is already set, that error is ignored; other errors
 /// are returned.
+///
+/// # Errors
+///
+/// Returns `Err(MelsecError)` when initialization of embedded definitions
+/// (commands or error codes) fails for reasons other than the command registry
+/// already being set.
 pub fn init_defaults() -> Result<(), MelsecError> {
 	// Try to set commands; if already set, ignore that specific error.
 	match crate::command_registry::CommandRegistry::load_and_set_global_from_src() {
 		Ok(()) => {}
 		Err(e) => {
 			// If it's the "already set" protocol error, ignore.
-			let msg = format!("{}", e);
+			let msg = format!("{e}");
 			if !msg.contains("global CommandRegistry already set") {
 				return Err(e);
 			}
@@ -38,3 +49,5 @@ pub fn init_defaults() -> Result<(), MelsecError> {
 	crate::error_codes::register_error_codes_from_src()?;
 	Ok(())
 }
+
+// Note: test-only helpers (previously `test_utils::announce`) removed per cleanup.

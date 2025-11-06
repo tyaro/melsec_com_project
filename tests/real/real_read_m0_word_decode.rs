@@ -47,24 +47,25 @@ async fn real_read_m0_word_decode_tcp() {
     init_defaults().expect("init defaults");
     let client = test_client_for(Protocol::Tcp, env_tcp_port());
 
+    melsec_mc::announce("real_read_m0_word_decode_tcp", "Read 1 word at M0 and decode into M0..M15 bits");
     eprintln!("reading 1 word at M0 and decoding bits to M0..M15");
     let res = match client.read_words("M0", 1).await {
         Ok(r) => r,
-        Err(e) => { eprintln!("read_words failed: {}", e); panic!("read failed"); }
+        Err(e) => { eprintln!("read_words failed: {e}"); panic!("read failed"); }
     };
 
     // extract first word
     let nums = match res.get("data_blocks") {
-        Some(db) => db.as_array().and_then(|arr| arr.get(0)).and_then(|block| block.as_array()).cloned(),
+        Some(db) => db.as_array().and_then(|arr| arr.first()).and_then(|block| block.as_array()).cloned(),
         None => None,
     };
-    if nums.is_none() { eprintln!("unexpected response shape: {}", res); panic!("bad response"); }
+    if nums.is_none() { eprintln!("unexpected response shape: {res}"); panic!("bad response"); }
     let nums = nums.unwrap();
-    if nums.len() < 1 { eprintln!("no words returned: {}", res); panic!("no words"); }
-    let w = nums[0].as_u64().unwrap_or(0) as u16;
-    eprintln!("word at M0 = {} (0x{:04X})", w, w);
+    if nums.is_empty() { eprintln!("no words returned: {res}"); panic!("no words"); }
+    let w = u16::try_from(nums[0].as_u64().unwrap_or(0)).unwrap_or(0);
+    eprintln!("word at M0 = {w} (0x{w:04X})");
     let bits = word_to_bits_le(w);
-    for i in 0..16 {
-        println!("M{} = {}", i, bits[i]);
+    for (i, val) in bits.iter().enumerate().take(16) {
+        println!("M{i} = {val}");
     }
 }

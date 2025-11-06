@@ -54,7 +54,7 @@ Usage (Rust)
 ```rust
 // load TOML
 let toml = std::fs::read_to_string("examples/commands.example.toml")?;
-let reg = melsec_mc::command_registry::CommandRegistry::from_str(&toml)?;
+let reg = toml.parse::<melsec_mc::command_registry::CommandRegistry>()?;
 let spec = reg.get("read_blocks").expect("spec");
 
 // params: prepare JSON-like params (serde_json::Value)

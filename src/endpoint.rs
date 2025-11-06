@@ -16,33 +16,39 @@ const DEFAULT_PORT: u16 = 5000;
 
 
 impl ConnectionTarget {
-    /// Create a new ConnectionTarget with full options.
-    pub fn new() -> Self {
+        /// Create a new `ConnectionTarget` with full options.
+        #[must_use]
+        pub fn new() -> Self {
         Self {
-            ip: DEFAULT_IP.to_string(),
-            port: DEFAULT_PORT,
-            addr: format!("{}:{}", DEFAULT_IP, DEFAULT_PORT),
+                ip: DEFAULT_IP.to_string(),
+                port: DEFAULT_PORT,
+                addr: format!("{DEFAULT_IP}:{DEFAULT_PORT}"),
             access_route: AccessRoute::default(),
         }
     }
-    pub fn with_access_route(mut self, route: AccessRoute) -> Self {
+        #[must_use]
+        pub const fn with_access_route(mut self, route: AccessRoute) -> Self {
         self.access_route = route;
         self
     }
-    pub fn with_ip(mut self, ip: impl Into<String>) -> Self {
-        self.ip = ip.into();
-        self.addr = format!("{}:{}", self.ip, self.port);
-        self
+        #[must_use]
+        pub fn with_ip(mut self, ip: impl Into<String>) -> Self {
+            self.ip = ip.into();
+            self.addr = format!("{self_ip}:{self_port}", self_ip = self.ip, self_port = self.port);
+            self
+        }
+        #[must_use]
+        pub fn with_port(mut self, port: u16) -> Self {
+            self.port = port;
+            self.addr = format!("{self_ip}:{self_port}", self_ip = self.ip, self_port = self.port);
+            self
     }
-    pub fn with_port(mut self, port: u16) -> Self {
-        self.port = port;
-        self.addr = format!("{}:{}", self.ip, self.port);
-        self
-    }
-    pub fn build(self) -> Self {
+    #[must_use]
+    pub const fn build(self) -> Self {
         self
     }
     /// Create a direct-connection target using common access-route [0x00,0xFF,0xFF,0x03,0x00]
+    #[must_use]
     pub fn direct(ip: impl Into<String>, port: u16) -> Self {
         Self::new()
             .with_ip(ip)

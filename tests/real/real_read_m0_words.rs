@@ -3,7 +3,6 @@ use std::env;
 use melsec_mc::{init_defaults, ConnectionTarget};
 use melsec_mc::mc_client::McClient;
 use melsec_mc::mc_define::Protocol;
-use std::time::Duration;
 
 fn should_run() -> bool {
     env::var("RUN_REAL_TESTS").map(|v| v == "1").unwrap_or(false)
@@ -43,10 +42,11 @@ async fn real_read_m0_words_tcp() {
     init_defaults().expect("init defaults");
     let client = test_client_for(Protocol::Tcp, env_tcp_port());
 
+    melsec_mc::announce("real_read_m0_words_tcp", "Read M0..M15 as 16 words over TCP");
     eprintln!("reading M0..M15 as words (16 words)");
     let res = match client.read_words("M0", 16).await {
         Ok(r) => r,
-        Err(e) => { eprintln!("read_words failed: {}", e); panic!("read failed"); }
+        Err(e) => { eprintln!("read_words failed: {e}"); panic!("read failed"); }
     };
-    println!("read M0..M15 as words: {}", res);
+    println!("read M0..M15 as words: {res}");
 }
