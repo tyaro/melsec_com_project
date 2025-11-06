@@ -1,8 +1,8 @@
 use std::env;
 
-use melsec_mc::{init_defaults};
-use melsec_mc::mc_client::McClient;
 use melsec_mc::endpoint::ConnectionTarget;
+use melsec_mc::init_defaults;
+use melsec_mc::mc_client::McClient;
 use melsec_mc::mc_define::Protocol;
 
 #[tokio::main]
@@ -11,10 +11,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     init_defaults()?;
 
     let addr = env::var("PLC_ADDR").unwrap_or_else(|_| "192.168.1.40".into());
-    let port: u16 = env::var("PLC_PORT").ok().and_then(|s| s.parse().ok()).unwrap_or(4020);
+    let port: u16 = env::var("PLC_PORT")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(4020);
 
     let target = ConnectionTarget::direct(addr.clone(), port);
-    let client = McClient::new().with_target(target).with_protocol(Protocol::Tcp).with_monitoring_timer(5u16);
+    let client = McClient::new()
+        .with_target(target)
+        .with_protocol(Protocol::Tcp)
+        .with_monitoring_timer(5u16);
 
     // This example acts like a small reversible test:
     // 1. Read current values at M20..M30 (11 points)

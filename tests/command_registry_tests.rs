@@ -14,8 +14,12 @@ response_format = ["count:blocks_words_le"]
 
 #[test]
 fn load_simple_commands_and_build_read_words() {
-    let registry = SIMPLE_READ_WORDS.parse::<CommandRegistry>().expect("load simple toml");
-    let spec = registry.get(Command::ReadWords).expect("read_words spec present");
+    let registry = SIMPLE_READ_WORDS
+        .parse::<CommandRegistry>()
+        .expect("load simple toml");
+    let spec = registry
+        .get(Command::ReadWords)
+        .expect("read_words spec present");
 
     // Build a minimal request params matching the request_format in the simple TOML
     let params = json!({

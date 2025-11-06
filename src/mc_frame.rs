@@ -24,15 +24,22 @@ pub fn detect_frame(buf: &[u8]) -> Result<Option<(usize, usize, Option<u16>)>, M
         return Ok(None);
     }
     // MC4E style: need at least 15 bytes header to compute length
-    if buf.len() >= 15 && (buf[0] == MC_SUBHEADER_REQUEST[0] || buf[0] == MC_SUBHEADER_RESPONSE[0]) {
+    if buf.len() >= 15 && (buf[0] == MC_SUBHEADER_REQUEST[0] || buf[0] == MC_SUBHEADER_RESPONSE[0])
+    {
         let data_len = u16::from_le_bytes([buf[11], buf[12]]) as usize;
         if data_len < 2 {
-            return Err(MelsecError::Protocol(format!("MC4E invalid data_len (must be >=2): {data_len}")));
+            return Err(MelsecError::Protocol(format!(
+                "MC4E invalid data_len (must be >=2): {data_len}"
+            )));
         }
         let data_bytes = data_len - 2;
         let header_len = 15usize;
         let frame_len = header_len.saturating_add(data_bytes);
-        let serial = if buf.len() >= 4 { Some(u16::from_le_bytes([buf[2], buf[3]])) } else { None };
+        let serial = if buf.len() >= 4 {
+            Some(u16::from_le_bytes([buf[2], buf[3]]))
+        } else {
+            None
+        };
         return Ok(Some((frame_len, header_len, serial)));
     }
 
@@ -59,25 +66,35 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
     let subheader = [payload[0], payload[1]];
 
     // MC4E frame (serial + access_route + len + end_code)
-    if payload.len() >= 15 && (payload[0] == MC_SUBHEADER_REQUEST[0] || payload[0] == MC_SUBHEADER_RESPONSE[0]) {
+    if payload.len() >= 15
+        && (payload[0] == MC_SUBHEADER_REQUEST[0] || payload[0] == MC_SUBHEADER_RESPONSE[0])
+    {
         let serial = u16::from_le_bytes([payload[2], payload[3]]);
         let mut access_route = [0u8; 5];
         access_route.copy_from_slice(&payload[6..11]);
         let data_len_bytes = u16::from_le_bytes([payload[11], payload[12]]) as usize;
         if data_len_bytes < 2 {
-            return Err(MelsecError::Protocol(format!("MC4E invalid data_len (must be >=2): {data_len_bytes}")));
+            return Err(MelsecError::Protocol(format!(
+                "MC4E invalid data_len (must be >=2): {data_len_bytes}"
+            )));
         }
         let end_code_val = u16::from_le_bytes([payload[13], payload[14]]);
         let header_len = 15usize;
         let data_bytes = data_len_bytes - 2;
         let data_offset = header_len;
-    let _data = if payload.len() >= header_len { &payload[data_offset..std::cmp::min(payload.len(), data_offset + data_bytes)] } else { &[] };
+        let _data = if payload.len() >= header_len {
+            &payload[data_offset..std::cmp::min(payload.len(), data_offset + data_bytes)]
+        } else {
+            &[]
+        };
         // Accept truncated data if end_code==0 per legacy behavior
         if payload.len() >= header_len || end_code_val == 0x0000 {
             return Ok(FrameParseResult {
                 subheader,
                 access_route,
-                request_data_len: u16::try_from(data_len_bytes).map_err(|_| MelsecError::Protocol(format!("data_len too large: {data_len_bytes}")))?,
+                request_data_len: u16::try_from(data_len_bytes).map_err(|_| {
+                    MelsecError::Protocol(format!("data_len too large: {data_len_bytes}"))
+                })?,
                 data_offset,
                 data_bytes,
                 has_end_code: true,
@@ -85,7 +102,11 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
                 serial_number: Some(serial),
             });
         }
-        return Err(MelsecError::Protocol(format!("MC4E payload length mismatch: have {} bytes, expected header+{}", payload.len(), data_bytes)));
+        return Err(MelsecError::Protocol(format!(
+            "MC4E payload length mismatch: have {} bytes, expected header+{}",
+            payload.len(),
+            data_bytes
+        )));
     }
 
     // MC3E-like frame (no serial)
@@ -102,7 +123,9 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
                 return Ok(FrameParseResult {
                     subheader: [0xD0u8, 0x00u8],
                     access_route,
-                    request_data_len: u16::try_from(data_len_bytes).map_err(|_| MelsecError::Protocol(format!("data_len too large: {data_len_bytes}")))?,
+                    request_data_len: u16::try_from(data_len_bytes).map_err(|_| {
+                        MelsecError::Protocol(format!("data_len too large: {data_len_bytes}"))
+                    })?,
                     data_offset,
                     data_bytes,
                     has_end_code: true,
@@ -114,8 +137,13 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
     }
 
     // Fallback: treat remaining bytes as raw payload without explicit end_code
-    let data = if payload.len() > 2 { &payload[2..] } else { &[] };
-    let request_data_len = u16::try_from(data.len()).map_err(|_| MelsecError::Protocol(format!("data_len too large: {}", data.len())))?;
+    let data = if payload.len() > 2 {
+        &payload[2..]
+    } else {
+        &[]
+    };
+    let request_data_len = u16::try_from(data.len())
+        .map_err(|_| MelsecError::Protocol(format!("data_len too large: {}", data.len())))?;
     Ok(FrameParseResult {
         subheader,
         access_route: [0u8; 5],
@@ -144,11 +172,31 @@ mod tests {
     fn test_detect_frame_mc4e_header_present() {
         // craft header: subheader(2)=MC_SUBHEADER_REQUEST, serial(2)=1, reserved(2)=0,
         // access_route(5)=zeros, data_len(2)=6 (meaning data_bytes=4)
-    let buf = vec![MC_SUBHEADER_REQUEST[0], MC_SUBHEADER_REQUEST[1], 1, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0];
+        let buf = vec![
+            MC_SUBHEADER_REQUEST[0],
+            MC_SUBHEADER_REQUEST[1],
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            0,
+            0,
+        ];
         // buf length is 15 (header) but frame_len should be 15 + (6-2) = 19
-        let res = detect_frame(&buf).expect("detect_frame");
-        assert!(res.is_some());
-        let (frame_len, header_len, serial_opt) = res.unwrap();
+        let res = detect_frame(&buf).expect("detect_frame returned Err");
+        assert!(
+            res.is_some(),
+            "expected detect_frame to return Some for full header"
+        );
+        let (frame_len, header_len, serial_opt) =
+            res.expect("frame length/result should be present");
         assert_eq!(header_len, 15);
         assert_eq!(frame_len, 19);
         assert_eq!(serial_opt, Some(1u16));
@@ -158,11 +206,28 @@ mod tests {
     fn test_parse_frame_end_code_zero_truncation() {
         // Build MC4E header with data_len=6 (4 data bytes expected) but only header present;
         // end_code set to 0 so truncated data should be accepted.
-        let mut payload = vec![MC_SUBHEADER_REQUEST[0], MC_SUBHEADER_REQUEST[1], 2, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0];
+        let mut payload = vec![
+            MC_SUBHEADER_REQUEST[0],
+            MC_SUBHEADER_REQUEST[1],
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            0,
+            0,
+        ];
         // set end_code bytes to 0x0000
         payload[13] = 0x00;
         payload[14] = 0x00;
-        let pr = parse_frame(&payload).expect("parse_frame should accept truncated with end_code 0");
+        let pr =
+            parse_frame(&payload).expect("parse_frame should accept truncated with end_code 0");
         assert!(pr.has_end_code);
         assert_eq!(pr.end_code, Some(0));
         assert_eq!(pr.data_bytes, 4);
@@ -176,4 +241,3 @@ mod tests {
         assert!(parse_frame(&payload).is_err());
     }
 }
-

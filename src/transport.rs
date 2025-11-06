@@ -1,20 +1,31 @@
-#![allow(clippy::needless_continue, clippy::redundant_else, clippy::similar_names, clippy::significant_drop_tightening, clippy::needless_pass_by_value, clippy::items_after_statements, clippy::ignored_unit_patterns, clippy::branches_sharing_code)]
+#![allow(
+    clippy::needless_continue,
+    clippy::redundant_else,
+    clippy::similar_names,
+    clippy::significant_drop_tightening,
+    clippy::needless_pass_by_value,
+    clippy::items_after_statements,
+    clippy::ignored_unit_patterns,
+    clippy::branches_sharing_code
+)]
 use std::time::{Duration, Instant};
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{lookup_host, TcpStream, UdpSocket};
-use tokio::time::timeout as tokio_timeout;
+use crate::config::config as global_config;
+use once_cell::sync::Lazy;
 use std::collections::HashMap;
 use std::sync::Arc;
-use once_cell::sync::Lazy;
-use crate::config::config as global_config;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::{lookup_host, TcpStream, UdpSocket};
 use tokio::sync::Mutex as TokioMutex;
+use tokio::time::timeout as tokio_timeout;
 
 use crate::error::MelsecError;
 use crate::mc_frame::detect_frame;
 
 // Type alias to reduce complex type warnings from Clippy
-type TargetConns = TokioMutex<std::collections::HashMap<String, std::sync::Arc<TokioMutex<Option<(TcpStream, Instant)>>>>>;
+type TargetConns = TokioMutex<
+    std::collections::HashMap<String, std::sync::Arc<TokioMutex<Option<(TcpStream, Instant)>>>>,
+>;
 
 // Per-target connection pool used by TCP send/recv
 static TARGET_CONNS: Lazy<TargetConns> = Lazy::new(|| TokioMutex::new(HashMap::new()));
@@ -22,11 +33,19 @@ static TARGET_CONNS: Lazy<TargetConns> = Lazy::new(|| TokioMutex::new(HashMap::n
 const MAX_FRAME_LEN: usize = 65535;
 
 fn hex_dump(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02X}")).collect::<Vec<_>>().join(" ")
+    b.iter()
+        .map(|x| format!("{x:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 // helper that performs write+read loop on an established stream
-async fn perform_stream_io(mut stream: TcpStream, payload: &[u8], timeout: Option<Duration>, expected_serial: u16) -> Result<(Vec<u8>, TcpStream), String> {
+async fn perform_stream_io(
+    mut stream: TcpStream,
+    payload: &[u8],
+    timeout: Option<Duration>,
+    expected_serial: u16,
+) -> Result<(Vec<u8>, TcpStream), String> {
     // write payload (apply optional timeout)
     if let Some(dur) = timeout {
         match tokio_timeout(dur, stream.write_all(payload)).await {
@@ -66,7 +85,9 @@ async fn perform_stream_io(mut stream: TcpStream, payload: &[u8], timeout: Optio
                                 let _ = buf.drain(..1).count();
                                 continue;
                             }
-                            if buf.len() < frame_len { break; }
+                            if buf.len() < frame_len {
+                                break;
+                            }
                             let serial = serial_opt.unwrap_or(0);
                             if expected_serial == 0 || serial == expected_serial {
                                 let frame = buf.drain(..frame_len).collect::<Vec<u8>>();
@@ -101,21 +122,33 @@ async fn perform_stream_io(mut stream: TcpStream, payload: &[u8], timeout: Optio
 /// # Errors
 ///
 /// Returns `Err(MelsecError)` when address resolution, connect, write, or read fails.
-pub async fn send_and_recv_tcp(addr: &str, payload: &[u8], timeout: Option<Duration>) -> Result<Vec<u8>, MelsecError> {
+pub async fn send_and_recv_tcp(
+    addr: &str,
+    payload: &[u8],
+    timeout: Option<Duration>,
+) -> Result<Vec<u8>, MelsecError> {
     // perform_stream_io is a top-level helper defined earlier
 
     let mut last_err: Option<String> = None;
 
     // resolve addresses asynchronously
-    let addrs = lookup_host(addr).await.map_err(|e| MelsecError::Protocol(format!("bad address {addr}: {e}")))?;
+    let addrs = lookup_host(addr)
+        .await
+        .map_err(|e| MelsecError::Protocol(format!("bad address {addr}: {e}")))?;
 
     // determine expected serial number from outgoing payload (bytes 2..3 little-endian)
-    let expected_serial = if payload.len() >= 4 { u16::from_le_bytes([payload[2], payload[3]]) } else { 0 };
+    let expected_serial = if payload.len() >= 4 {
+        u16::from_le_bytes([payload[2], payload[3]])
+    } else {
+        0
+    };
 
     // Get or create the per-target connection mutex for this addr string
     let conn_mutex: Arc<TokioMutex<Option<(TcpStream, Instant)>>> = {
         let mut map = TARGET_CONNS.lock().await;
-        map.entry(addr.to_string()).or_insert_with(|| Arc::new(TokioMutex::new(None))).clone()
+        map.entry(addr.to_string())
+            .or_insert_with(|| Arc::new(TokioMutex::new(None)))
+            .clone()
     };
 
     // Lock the per-target connection. This lock serializes traffic to the same addr and
@@ -150,8 +183,12 @@ pub async fn send_and_recv_tcp(addr: &str, payload: &[u8], timeout: Option<Durat
         let connect_res = tokio_timeout(Duration::from_secs(3), TcpStream::connect(remote)).await;
         let stream = match connect_res {
             Ok(Ok(s)) => s,
-            Ok(Err(e)) => { return Err(MelsecError::Protocol(format!("connect error: {e}"))); }
-            Err(e) => { return Err(MelsecError::Protocol(format!("connect timeout/error: {e}"))); }
+            Ok(Err(e)) => {
+                return Err(MelsecError::Protocol(format!("connect error: {e}")));
+            }
+            Err(e) => {
+                return Err(MelsecError::Protocol(format!("connect timeout/error: {e}")));
+            }
         };
 
         // perform write+read on the established stream
@@ -170,9 +207,10 @@ pub async fn send_and_recv_tcp(addr: &str, payload: &[u8], timeout: Option<Durat
         }
     }
 
-    Err(MelsecError::Protocol(format!("failed to send TCP to {addr}: {last_err:?}")))
+    Err(MelsecError::Protocol(format!(
+        "failed to send TCP to {addr}: {last_err:?}"
+    )))
 }
-
 
 // Async UDP send/recv
 /// Async: Send `payload` (UDP) and receive a single response packet. Works with IPv4/IPv6.
@@ -180,14 +218,28 @@ pub async fn send_and_recv_tcp(addr: &str, payload: &[u8], timeout: Option<Durat
 /// # Errors
 ///
 /// Returns `Err(MelsecError)` when address resolution, bind, send, or receive fails.
-pub async fn send_and_recv_udp(addr: &str, payload: &[u8], timeout: Option<Duration>) -> Result<Vec<u8>, MelsecError> {
-    let addrs = lookup_host(addr).await.map_err(|e| MelsecError::Protocol(format!("bad address {addr}: {e}")))?;
+pub async fn send_and_recv_udp(
+    addr: &str,
+    payload: &[u8],
+    timeout: Option<Duration>,
+) -> Result<Vec<u8>, MelsecError> {
+    let addrs = lookup_host(addr)
+        .await
+        .map_err(|e| MelsecError::Protocol(format!("bad address {addr}: {e}")))?;
     // determine expected serial from outgoing payload (bytes 2..3 little-endian)
-    let expected_serial = if payload.len() >= 4 { u16::from_le_bytes([payload[2], payload[3]]) } else { 0 };
+    let expected_serial = if payload.len() >= 4 {
+        u16::from_le_bytes([payload[2], payload[3]])
+    } else {
+        0
+    };
     let max_attempts: usize = global_config().melsec_udp_recv_attempts;
 
     for remote in addrs {
-        let bind_addr = if remote.is_ipv4() { "0.0.0.0:0" } else { "[::]:0" };
+        let bind_addr = if remote.is_ipv4() {
+            "0.0.0.0:0"
+        } else {
+            "[::]:0"
+        };
         match UdpSocket::bind(bind_addr).await {
             Ok(sock) => {
                 // attempt send/receive up to max_attempts
@@ -203,28 +255,36 @@ pub async fn send_and_recv_udp(addr: &str, payload: &[u8], timeout: Option<Durat
 
                     let mut buf = vec![0u8; 65535];
                     loop {
-                        let recv_res: Result<(usize, std::net::SocketAddr), std::io::Error> = if let Some(dur) = timeout {
-                            match tokio_timeout(dur, sock.recv_from(&mut buf)).await {
-                                Ok(Ok(r)) => Ok(r),
-                                Ok(Err(e)) => Err(e),
-                                Err(_) => Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "timeout")),
-                            }
-                        } else {
-                            sock.recv_from(&mut buf).await
-                        };
+                        let recv_res: Result<(usize, std::net::SocketAddr), std::io::Error> =
+                            if let Some(dur) = timeout {
+                                match tokio_timeout(dur, sock.recv_from(&mut buf)).await {
+                                    Ok(Ok(r)) => Ok(r),
+                                    Ok(Err(e)) => Err(e),
+                                    Err(_) => Err(std::io::Error::new(
+                                        std::io::ErrorKind::TimedOut,
+                                        "timeout",
+                                    )),
+                                }
+                            } else {
+                                sock.recv_from(&mut buf).await
+                            };
 
                         match recv_res {
                             Ok((n, _src)) => {
                                 buf.truncate(n);
-                                let serial = if buf.len() >= 4 { u16::from_le_bytes([buf[2], buf[3]]) } else { 0 };
+                                let serial = if buf.len() >= 4 {
+                                    u16::from_le_bytes([buf[2], buf[3]])
+                                } else {
+                                    0
+                                };
                                 if expected_serial == 0 || serial == expected_serial {
                                     // Optionally log received payloads (hex) when requested
                                     if global_config().log_mc_payloads {
-                                            log::debug!("[MC PAYLOAD recv] {}", hex_dump(&buf));
-                                        }
+                                        log::debug!("[MC PAYLOAD recv] {}", hex_dump(&buf));
+                                    }
                                     return Ok(buf);
                                 } else {
-                                        let dump_env = global_config().melsec_dump_on_error;
+                                    let dump_env = global_config().melsec_dump_on_error;
                                     if dump_env {
                                         let payload_hex = hex_dump(payload);
                                         log::warn!("[MC UDP ERROR] serial mismatch (expected=0x{:04X} got=0x{:04X}), discarding packet addr={} payload={} pkt_serial=0x{:04X}", expected_serial, serial, addr, payload_hex, serial);
@@ -235,9 +295,9 @@ pub async fn send_and_recv_udp(addr: &str, payload: &[u8], timeout: Option<Durat
                             Err(e) => {
                                 let dump_env = global_config().melsec_dump_on_error;
                                 if dump_env {
-                                        let payload_hex = hex_dump(payload);
-                                        log::error!("[MC UDP ERROR] addr={} payload={} recv error on attempt {}: {}", addr, payload_hex, attempt+1, e);
-                                    }
+                                    let payload_hex = hex_dump(payload);
+                                    log::error!("[MC UDP ERROR] addr={} payload={} recv error on attempt {}: {}", addr, payload_hex, attempt+1, e);
+                                }
                                 break;
                             }
                         }
@@ -246,7 +306,7 @@ pub async fn send_and_recv_udp(addr: &str, payload: &[u8], timeout: Option<Durat
             }
             Err(e) => {
                 let dump_env = global_config().melsec_dump_on_error;
-                    if dump_env {
+                if dump_env {
                     log::error!("[MC UDP ERROR] bind failed {} err={}", bind_addr, e);
                 }
                 continue;
@@ -254,5 +314,7 @@ pub async fn send_and_recv_udp(addr: &str, payload: &[u8], timeout: Option<Durat
         }
     }
 
-    Err(MelsecError::Protocol(format!("failed to send UDP to {addr}")))
+    Err(MelsecError::Protocol(format!(
+        "failed to send UDP to {addr}"
+    )))
 }

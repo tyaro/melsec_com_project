@@ -2,8 +2,8 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, UdpSocket};
 
-use melsec_mc::transport::{send_and_recv_tcp, send_and_recv_udp};
 use melsec_mc::error::MelsecError;
+use melsec_mc::transport::{send_and_recv_tcp, send_and_recv_udp};
 
 #[tokio::test]
 #[ignore = "integration test that talks to a real device"]
@@ -17,9 +17,11 @@ async fn roundtrip_tcp_local_echo() -> Result<(), MelsecError> {
         if let Ok((mut sock, _peer)) = listener.accept().await {
             let mut buf = [0u8; 1024];
             // read with a timeout
-            if let Ok(Ok(_n)) = tokio::time::timeout(Duration::from_secs(2), sock.read(&mut buf)).await {
+            if let Ok(Ok(_n)) =
+                tokio::time::timeout(Duration::from_secs(2), sock.read(&mut buf)).await
+            {
                 // craft a simple MC3E-like response payload: access_route(5) + data_len(2) + end_code(2) + data
-                let mut resp: Vec<u8> = vec![0,0,0,0,0];
+                let mut resp: Vec<u8> = vec![0, 0, 0, 0, 0];
                 resp.extend_from_slice(&4u16.to_le_bytes());
                 resp.extend_from_slice(&0u16.to_le_bytes());
                 resp.extend_from_slice(&[0xAA, 0xBB]);
@@ -52,8 +54,10 @@ async fn roundtrip_udp_local_echo() -> Result<(), MelsecError> {
         let srv_sock = sock;
         tokio::spawn(async move {
             let mut buf = [0u8; 2048];
-            if let Ok(Ok((_n, src))) = tokio::time::timeout(Duration::from_secs(3), srv_sock.recv_from(&mut buf)).await {
-                let _ = srv_sock.send_to(&[0,0,0,0,0, 0x11, 0x22], &src).await;
+            if let Ok(Ok((_n, src))) =
+                tokio::time::timeout(Duration::from_secs(3), srv_sock.recv_from(&mut buf)).await
+            {
+                let _ = srv_sock.send_to(&[0, 0, 0, 0, 0, 0x11, 0x22], &src).await;
             }
         })
     };

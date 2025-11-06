@@ -14,34 +14,41 @@ pub struct ConnectionTarget {
 const DEFAULT_IP: &str = "127.0.0.1";
 const DEFAULT_PORT: u16 = 5000;
 
-
 impl ConnectionTarget {
-        /// Create a new `ConnectionTarget` with full options.
-        #[must_use]
-        pub fn new() -> Self {
+    /// Create a new `ConnectionTarget` with full options.
+    #[must_use]
+    pub fn new() -> Self {
         Self {
-                ip: DEFAULT_IP.to_string(),
-                port: DEFAULT_PORT,
-                addr: format!("{DEFAULT_IP}:{DEFAULT_PORT}"),
+            ip: DEFAULT_IP.to_string(),
+            port: DEFAULT_PORT,
+            addr: format!("{DEFAULT_IP}:{DEFAULT_PORT}"),
             access_route: AccessRoute::default(),
         }
     }
-        #[must_use]
-        pub const fn with_access_route(mut self, route: AccessRoute) -> Self {
+    #[must_use]
+    pub const fn with_access_route(mut self, route: AccessRoute) -> Self {
         self.access_route = route;
         self
     }
-        #[must_use]
-        pub fn with_ip(mut self, ip: impl Into<String>) -> Self {
-            self.ip = ip.into();
-            self.addr = format!("{self_ip}:{self_port}", self_ip = self.ip, self_port = self.port);
-            self
-        }
-        #[must_use]
-        pub fn with_port(mut self, port: u16) -> Self {
-            self.port = port;
-            self.addr = format!("{self_ip}:{self_port}", self_ip = self.ip, self_port = self.port);
-            self
+    #[must_use]
+    pub fn with_ip(mut self, ip: impl Into<String>) -> Self {
+        self.ip = ip.into();
+        self.addr = format!(
+            "{self_ip}:{self_port}",
+            self_ip = self.ip,
+            self_port = self.port
+        );
+        self
+    }
+    #[must_use]
+    pub fn with_port(mut self, port: u16) -> Self {
+        self.port = port;
+        self.addr = format!(
+            "{self_ip}:{self_port}",
+            self_ip = self.ip,
+            self_port = self.port
+        );
+        self
     }
     #[must_use]
     pub const fn build(self) -> Self {
@@ -55,8 +62,6 @@ impl ConnectionTarget {
             .with_port(port)
             .with_access_route(AccessRoute::default())
     }
-
-
 }
 impl Default for ConnectionTarget {
     fn default() -> Self {

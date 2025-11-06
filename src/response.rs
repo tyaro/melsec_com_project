@@ -32,7 +32,11 @@ impl McResponse {
 
 pub fn parse_mc_payload(payload: &[u8]) -> Result<McResponse, MelsecError> {
     let pr = parse_frame(payload)?;
-    let data_slice = if payload.len() >= pr.data_offset { &payload[pr.data_offset..std::cmp::min(payload.len(), pr.data_offset + pr.data_bytes)] } else { &[] };
+    let data_slice = if payload.len() >= pr.data_offset {
+        &payload[pr.data_offset..std::cmp::min(payload.len(), pr.data_offset + pr.data_bytes)]
+    } else {
+        &[]
+    };
     Ok(McResponse {
         subheader: pr.subheader,
         access_route: pr.access_route,
@@ -54,7 +58,7 @@ mod tests {
     #[test]
     fn parse_simple() {
         let p = vec![0x50, 0x00, 0x00, 0x00];
-        let r = parse_mc_payload(&p).unwrap();
+        let r = parse_mc_payload(&p).expect("parse_mc_payload should succeed for simple payload");
         assert_eq!(r.subheader, [0x50, 0x00]);
     }
 }

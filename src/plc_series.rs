@@ -34,7 +34,6 @@ impl std::str::FromStr for PLCSeries {
     }
 }
 
-
 // 将来用
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MelsecQSeriesModelName {
@@ -57,8 +56,7 @@ pub enum MelsecQSeriesModelName {
     Q02UCPU,
     Q01UCPU,
     Q00UCPU,
-    Q00UJCPU
-
+    Q00UJCPU,
 }
 
 // 将来用

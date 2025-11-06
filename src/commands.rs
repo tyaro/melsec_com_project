@@ -1,7 +1,6 @@
 use serde::Deserialize;
 use std::str::FromStr;
 
-
 /// Centralized command id enum. These variant names are chosen to match the ids
 /// used in `commands.toml` so serde can deserialize unit-variant strings like
 /// `"read_blocks"` directly into `Command::read_blocks`.
@@ -73,4 +72,3 @@ impl FromStr for Command {
         }
     }
 }
-

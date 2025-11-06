@@ -18,8 +18,6 @@ pub const MC_SUBHEADER_REQUEST: [u8; 2] = [0x54, 0x00];
 /// 汎用 MC 応答サブヘッダ（デフォルトは MC4E 系列: 0xD4 0x00）
 pub const MC_SUBHEADER_RESPONSE: [u8; 2] = [0xD4, 0x00];
 
-
-
 /// アクセス経路（デフォルト）: ネットワーク0x00、PC番号0xFF、IO番号0x03FF、局番号0x00
 pub const MC_ACCESS_PATH_DEFAULT: [u8; 5] = [0x00, 0xFF, 0xFF, 0x03, 0x00];
 
