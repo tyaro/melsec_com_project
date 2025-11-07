@@ -15,7 +15,8 @@ Fields
   - `1`, `2`, `3`, ... : fixed bytes (n bytes). Defaults to little-endian for numeric writes.
   - `3le`, `2be`: fixed-width with explicit endianness.
   - `words_le`, `words_be`: a variable-length array of 16-bit words (expects an array in params under that field name).
-  - `rest` or `..`: remainder (not commonly used in headers).
+  - `bytes`: raw byte payload. Accepts either a numeric array (e.g. `[16, 32, 255]`) or a raw string which will be written as-is as bytes. Legacy aliases `rest` and `..` are supported but prefer `bytes` in new definitions.
+  - `ascii_hex`: treat the field as an ASCII hex string. The parameter must be a string containing only hex characters `0-9`, `A-F`, or `a-f` (e.g. `"0123AB"`). Each character is written as its ASCII byte value and the parser returns the remaining bytes as a UTF-8 string. Use this for textual hex payloads or echo-like commands.
 
 - `response_format` (array of strings): sequence of response entries describing how to parse the response bytes. Each entry uses the form `key:kind[:option]`.
   - Supported `kind` values:
@@ -47,6 +48,17 @@ fields = ["start_addr:3le", "device_code:1", "count:2le"]
 name = "bit_block"
 repeat_field = "bit_block_count"
 fields = ["start_addr:3le", "device_code:1", "count:2le"]
+```
+
+Example: echo command that accepts/returns ASCII hex payload
+
+```toml
+[[command]]
+id = "echo"
+command_code = 0x0619
+request_format = ["command:2be", "subcommand:2be", "payload:ascii_hex"]
+response_format = ["payload:ascii_hex"]
+device_family = "Any"
 ```
 
 Usage (Rust)

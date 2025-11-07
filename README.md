@@ -141,4 +141,27 @@ MIT
 日本語版 README（`README.md`）を更新しました。英語版は `README.en.md` を参照してください。
 ### 備考
 
+## Payload フィールドの種類（TOML 定義）
+
+`commands.toml` の `request_format` ではペイロードを表すフィールドに下記のような種類が使えます。
+
+- `bytes`:
+	- 生のバイト列を表します。パラメータ側では数値配列（例: `[16, 32, 255]`）を与えるか、文字列を与えるとそのバイト列がそのまま送信されます（`ascii_hex` のような文字検査は行われません）。
+	- 旧式のエイリアス `rest` および `..` は互換のためにサポートされていますが、新規定義では `bytes` を推奨します。
+
+- `ascii_hex`:
+	- ASCII 文字で表現された 16 進文字列（`0-9 A-F a-f`）を扱います。パラメータ側は文字列（例: `"0123AB"`）を指定し、ライブラリは各文字をその ASCII バイトとして送信します。
+	- Echo のようなコマンド（受け取った ASCII 16 進文字列をそのまま返す）や、テキストベースの 16 進表現を扱う用途に便利です。
+
+例（echo コマンド）:
+
+```toml
+[[command]]
+id = "echo"
+command_code = 0x0619
+request_format = ["command:2be", "subcommand:2be", "payload:ascii_hex"]
+response_format = ["payload:ascii_hex"]
+device_family = "Any"
+```
+
 
