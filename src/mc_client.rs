@@ -509,7 +509,7 @@ impl McClient {
 
     /// Echo test: send arbitrary ASCII hex string payload (0-9, A-F/a-f) and return echoed string.
     ///
-    /// The request format is: command(2be)=0x0619, subcommand(2be)=0x0000, payload:rest
+    /// The request format is: command(2be)=0x0619, subcommand(2be)=0x0000, payload:ascii_hex
     /// Returns the echoed payload as a UTF-8 string on success.
     pub async fn echo(&self, payload: &str) -> Result<String, MelsecError> {
         let bytes = payload.as_bytes();

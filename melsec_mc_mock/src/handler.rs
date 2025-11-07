@@ -25,8 +25,8 @@ pub async fn handle_request_and_apply_store(
     let registry_opt = melsec_mc::command_registry::CommandRegistry::global();
 
     // Special-case: Echo test command (0x0619, sub 0x0000)
-    // Request: command(2be) subcommand(2be) payload:rest
-    // Response: payload:rest
+    // Request: command(2be) subcommand(2be) payload:ascii_hex
+    // Response: payload:ascii_hex
     if command == 0x0619 && sub == 0x0000 {
         let payload = &data[4..];
         let len = payload.len();
