@@ -69,6 +69,11 @@ impl DeviceMap {
             None => vec![0; count],
         }
     }
+
+    /// Clear all stored device words (management helper)
+    pub fn clear(&mut self) {
+        self.inner.clear();
+    }
 }
 
 #[cfg(test)]

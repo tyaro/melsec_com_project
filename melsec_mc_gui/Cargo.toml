@@ -1,0 +1,24 @@
+[package]
+name = "melsec_mc_gui"
+version = "0.1.0"
+edition = "2021"
+authors = ["tyaro"]
+description = "Prototype GUI for melsec_mc mock server (egui/eframe)"
+license = "MIT"
+
+[dependencies]
+eframe = "0.22"
+serde = { version = "1", features = ["derive"] }
+anyhow = "1.0"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+
+# On Windows eframe may transitively need winapi features enabled
+winapi = { version = "0.3", features = ["winuser", "windef"] }
+
+# reuse mock and core crates
+melsec_mc = { path = ".." }
+melsec_mc_mock = { path = "../melsec_mc_mock" }
+
+[profile.dev]
+opt-level = 0

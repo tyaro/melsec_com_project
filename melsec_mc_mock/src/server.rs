@@ -3,6 +3,9 @@ use tokio::sync::RwLock;
 
 use crate::device_map::{DeviceMap, Word};
 
+// Simple HTTP admin API (minimal, no external HTTP framework) for state injection
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
 #[derive(Clone)]
 pub struct MockServer {
     pub store: Arc<RwLock<DeviceMap>>,
@@ -104,6 +107,156 @@ impl MockServer {
                         Err(e) => { tracing::error!(%e, "read error"); break; }
                     }
                 }
+            });
+        }
+    }
+
+    /// Start a small HTTP admin API to inject/read/clear DeviceMap state.
+    ///
+    /// Endpoints:
+    /// - POST /api/sets  { key, addr, words: [u16...] }
+    /// - GET  /api/gets?key=...&addr=...&count=...
+    /// - POST /api/clear
+    pub async fn run_admin(&self, bind: &str) -> anyhow::Result<()> {
+        tracing::info!(%bind, "admin HTTP binding");
+        let addr = bind.parse::<std::net::SocketAddr>()?;
+
+        let listener = tokio::net::TcpListener::bind(addr).await?;
+        loop {
+            let (mut socket, peer) = listener.accept().await?;
+            let store = self.store.clone();
+            tokio::spawn(async move {
+                tracing::info!(%peer, "admin connection");
+                let mut total: Vec<u8> = Vec::new();
+                let mut tmp = [0u8; 1024];
+                // read until headers are complete
+                loop {
+                    match socket.read(&mut tmp).await {
+                        Ok(0) => return,
+                        Ok(n) => {
+                            total.extend_from_slice(&tmp[..n]);
+                            if total.windows(4).any(|w| w == b"\r\n\r\n") {
+                                break;
+                            }
+                            // continue reading
+                            if total.len() > 16 * 1024 {
+                                // header too large
+                                return;
+                            }
+                        }
+                        Err(_) => return,
+                    }
+                }
+
+                // split headers and body (if any already read)
+                let split_at = total
+                    .windows(4)
+                    .position(|w| w == b"\r\n\r\n")
+                    .map(|p| p + 4)
+                    .unwrap_or(total.len());
+                let headers = &total[..split_at];
+                let mut body = total[split_at..].to_vec();
+
+                // parse request-line
+                let headers_str = match std::str::from_utf8(headers) {
+                    Ok(s) => s,
+                    Err(_) => return,
+                };
+                let mut lines = headers_str.split("\r\n");
+                let req_line = match lines.next() {
+                    Some(l) => l,
+                    None => return,
+                };
+                let mut parts = req_line.split_whitespace();
+                let method = parts.next().unwrap_or("");
+                let path = parts.next().unwrap_or("");
+
+                // parse content-length if present and read remaining body
+                let mut content_length: usize = 0;
+                for l in lines {
+                    if l.to_lowercase().starts_with("content-length:") {
+                        if let Some(v) = l.split(':').nth(1) {
+                            if let Ok(n) = v.trim().parse::<usize>() {
+                                content_length = n;
+                            }
+                        }
+                    }
+                }
+                while body.len() < content_length {
+                    match socket.read(&mut tmp).await {
+                        Ok(0) => break,
+                        Ok(n) => body.extend_from_slice(&tmp[..n]),
+                        Err(_) => break,
+                    }
+                }
+
+                // route handling
+                if method == "POST" && path == "/api/clear" {
+                    let mut s = store.write().await;
+                    s.clear();
+                    let resp = b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
+                    let _ = socket.write_all(resp).await;
+                    return;
+                }
+
+                if method == "POST" && path == "/api/sets" {
+                    // parse JSON body
+                    if let Ok(req) = serde_json::from_slice::<serde_json::Value>(&body) {
+                        if let (Some(key), Some(addr_v), Some(words_v)) = (
+                            req.get("key").and_then(|v| v.as_str()),
+                            req.get("addr").and_then(|v| v.as_u64()),
+                            req.get("words").and_then(|v| v.as_array()),
+                        ) {
+                            let addr_us = addr_v as usize;
+                            let mut words: Vec<u16> = Vec::new();
+                            for it in words_v.iter() {
+                                if let Some(n) = it.as_u64() {
+                                    words.push(n as u16);
+                                }
+                            }
+                            let mut s = store.write().await;
+                            s.set_words(key, addr_us, &words);
+                            let resp = b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
+                            let _ = socket.write_all(resp).await;
+                            return;
+                        }
+                    }
+                    // bad request
+                    let resp = b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n";
+                    let _ = socket.write_all(resp).await;
+                    return;
+                }
+
+                if method == "GET" && path.starts_with("/api/gets") {
+                    // parse query string
+                    let query = path.splitn(2, '?').nth(1).unwrap_or("");
+                    let mut params: std::collections::HashMap<&str, &str> = std::collections::HashMap::new();
+                    for p in query.split('&') {
+                        if p.is_empty() { continue; }
+                        let mut kv = p.splitn(2, '=');
+                        if let (Some(k), Some(v)) = (kv.next(), kv.next()) {
+                            params.insert(k, v);
+                        }
+                    }
+                    if let (Some(&key), Some(&addr_s), Some(&count_s)) = (params.get("key"), params.get("addr"), params.get("count")) {
+                        if let (Ok(addr), Ok(count)) = (addr_s.parse::<usize>(), count_s.parse::<usize>()) {
+                            let out = store.read().await.get_words(key, addr, count);
+                            if let Ok(body_bytes) = serde_json::to_vec(&out) {
+                                let header = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n", body_bytes.len());
+                                let _ = socket.write_all(header.as_bytes()).await;
+                                let _ = socket.write_all(&body_bytes).await;
+                                return;
+                            }
+                        }
+                    }
+                    let resp = b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n";
+                    let _ = socket.write_all(resp).await;
+                    return;
+                }
+
+                // not found
+                let resp = b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n";
+                let _ = socket.write_all(resp).await;
             });
         }
     }

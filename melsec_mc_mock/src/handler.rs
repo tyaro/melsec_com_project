@@ -365,6 +365,34 @@ pub async fn build_response_from_spec(
         }
     }
 
+    // Helper: try to find a values array in params using several heuristics:
+    // - exact name match
+    // - plural/singular variants (foo / foos)
+    // - match against request_fields kinds when present
+    let find_vals_in_params = |name: &str| -> Option<Vec<serde_json::Value>> {
+        if let Some(obj) = params.as_object() {
+            // exact
+            if let Some(v) = obj.get(name) {
+                if let Some(arr) = v.as_array() {
+                    return Some(arr.clone());
+                }
+            }
+            // plural/singular fallback
+            if name.ends_with('s') {
+                let singular = &name[..name.len()-1];
+                if let Some(v) = obj.get(singular) {
+                    if let Some(arr) = v.as_array() { return Some(arr.clone()); }
+                }
+            } else {
+                let plural = format!("{}s", name);
+                if let Some(v) = obj.get(&plural) {
+                    if let Some(arr) = v.as_array() { return Some(arr.clone()); }
+                }
+            }
+        }
+        None
+    };
+
     for entry in &spec.response_entries {
         match entry {
             ResponseEntry::BlockWords { name, le } => {
@@ -389,8 +417,8 @@ pub async fn build_response_from_spec(
                             }
                         }
                     }
-                } else if let Some(obj) = params.as_object() {
-                    if let Some(vals) = obj.get(name).and_then(|v| v.as_array()) {
+                } else {
+                    if let Some(vals) = find_vals_in_params(name) {
                         let mut le_flag = true;
                         for rf in &spec.request_fields {
                             if rf.name == *name {
@@ -448,8 +476,8 @@ pub async fn build_response_from_spec(
                             byte_idx += 8;
                         }
                     }
-                } else if let Some(obj) = params.as_object() {
-                    if let Some(vals) = obj.get(name).and_then(|v| v.as_array()) {
+                } else {
+                    if let Some(vals) = find_vals_in_params(name) {
                         let mut bits: Vec<bool> = Vec::with_capacity(vals.len());
                         for it in vals {
                             let b = it.as_bool().unwrap_or_else(|| it.as_u64().map_or(false, |n| n != 0));
@@ -516,8 +544,8 @@ pub async fn build_response_from_spec(
                             out.push(byte);
                         }
                     }
-                } else if let Some(obj) = params.as_object() {
-                    if let Some(vals) = obj.get(name).and_then(|v| v.as_array()) {
+                } else {
+                    if let Some(vals) = find_vals_in_params(name) {
                         let mut produced = 0usize;
                         let count = vals.len();
                         while produced < count {
