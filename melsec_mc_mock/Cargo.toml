@@ -1,0 +1,20 @@
+[package]
+name = "melsec_mc_mock"
+version = "0.1.0"
+edition = "2021"
+authors = ["tyaro"]
+description = "A lightweight mock PLC server for local testing of melsec_mc clients"
+license = "MIT"
+
+[dependencies]
+tokio = { version = "1", features = ["net", "rt-multi-thread", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+
+# depend on local crate to reuse parsers/builders
+melsec_mc = { path = ".." }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

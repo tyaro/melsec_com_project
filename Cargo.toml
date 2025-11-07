@@ -30,3 +30,9 @@ tempfile = "3.23.0"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
+
+[workspace]
+members = [
+	".",
+	"melsec_mc_mock"
+]
