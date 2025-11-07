@@ -57,7 +57,7 @@ pub struct BlockTemplateRaw {
 pub enum FieldKind {
     FixedBytes { n: usize, le: bool },
     Words { le: bool },
-    Rest,
+    Bytes,
     AsciiHex,
 }
 
@@ -550,10 +550,17 @@ fn parse_field_spec(s: &str) -> Result<FieldSpec, MelsecError> {
     let name = parts[0].to_string();
     let typ = parts[1];
     // handle common patterns
+    // legacy alias: "rest" or ".." map to explicit "bytes" kind
     if typ == "rest" || typ == ".." {
         return Ok(FieldSpec {
             name,
-            kind: FieldKind::Rest,
+            kind: FieldKind::Bytes,
+        });
+    }
+    if typ == "bytes" {
+        return Ok(FieldSpec {
+            name,
+            kind: FieldKind::Bytes,
         });
     }
     if typ.starts_with("words") {
@@ -710,8 +717,8 @@ impl CommandSpec {
                     self.write_fixed_bytes_field(f, params, plc_series, out)?
                 }
                 FieldKind::Words { .. } => Self::write_words_field(f, params, out)?,
-                FieldKind::Rest => Self::write_rest_field(f, params, out)?,
-                FieldKind::AsciiHex => Self::write_rest_field(f, params, out)?,
+                FieldKind::Bytes => Self::write_bytes_field(f, params, out)?,
+                FieldKind::AsciiHex => Self::write_ascii_hex_field(f, params, out)?,
             }
         }
         Ok(())
@@ -1005,7 +1012,7 @@ impl CommandSpec {
                         Self::emit_field_fixed_bytes(fld, map, plc_series, out)?
                     }
                     FieldKind::Words { .. } => Self::emit_field_words(fld, map, out)?,
-                    FieldKind::Rest => {}
+                    FieldKind::Bytes => {}
                     FieldKind::AsciiHex => {}
                 }
             }
@@ -1093,17 +1100,41 @@ impl CommandSpec {
         Ok(())
     }
 
-    // parse ascii hex string or numeric array for rest-like payloads
-    fn write_rest_field(
+    /// Write a numeric byte array or raw-string-as-bytes for `Bytes` fields.
+    fn write_bytes_field(
         f: &FieldSpec,
         params: &JsonValue,
         out: &mut Vec<u8>,
     ) -> Result<(), MelsecError> {
-        // support two forms: string (hex ascii) or numeric array of bytes
+        // numeric array of byte values
+        if let Some(arr) = params.get(&f.name).and_then(JsonValue::as_array) {
+            for it in arr {
+                let bv = it.as_u64().ok_or_else(|| {
+                    MelsecError::Protocol(format!("payload item not number: {name}", name = f.name))
+                })?;
+                let b = u8::try_from(bv).map_err(|_| {
+                    MelsecError::Protocol(format!("payload item out of range for u8: {bv}"))
+                })?;
+                out.push(b);
+            }
+            return Ok(());
+        }
+        // fallback: string -> treat as raw bytes (no ascii-hex validation)
         if let Some(s) = params.get(&f.name).and_then(|v| v.as_str()) {
-            // interpret as ASCII hex (each byte is one ASCII char as design chooses)
-            // here we expect the string to contain ASCII hex characters which we
-            // treat as literal bytes (0-9,A-F,a-f). So push the bytes directly.
+            out.extend_from_slice(s.as_bytes());
+            return Ok(());
+        }
+        Ok(())
+    }
+
+    /// Write an ascii-hex string (validate hex chars) or numeric-array for `AsciiHex` fields.
+    fn write_ascii_hex_field(
+        f: &FieldSpec,
+        params: &JsonValue,
+        out: &mut Vec<u8>,
+    ) -> Result<(), MelsecError> {
+        // string form: must be ASCII hex
+        if let Some(s) = params.get(&f.name).and_then(|v| v.as_str()) {
             let bytes = s.as_bytes();
             for &b in bytes {
                 let ok = (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f');
@@ -1114,7 +1145,7 @@ impl CommandSpec {
             }
             return Ok(());
         }
-        // fallback: numeric array of bytes
+        // numeric array fallback
         if let Some(arr) = params.get(&f.name).and_then(JsonValue::as_array) {
             for it in arr {
                 let bv = it.as_u64().ok_or_else(|| {
