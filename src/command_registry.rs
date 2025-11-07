@@ -58,6 +58,7 @@ pub enum FieldKind {
     FixedBytes { n: usize, le: bool },
     Words { le: bool },
     Rest,
+    AsciiHex,
 }
 
 #[derive(Debug, Clone)]
@@ -127,6 +128,10 @@ pub enum ResponseEntry {
     BlockNibbles {
         name: String,
         high_first: bool,
+    },
+    /// Ascii hex payload: consume remaining bytes and return as UTF-8 string
+    AsciiHex {
+        name: String,
     },
 }
 
@@ -377,6 +382,10 @@ impl CommandRegistry {
                     }
                     resp_entries.push(ResponseEntry::BlockNibbles { name, high_first });
                 }
+                "ascii_hex" => {
+                    // ascii_hex: treat response as raw ASCII hex string
+                    resp_entries.push(ResponseEntry::AsciiHex { name });
+                }
                 other => {
                     return Err(MelsecError::Protocol(format!(
                         "unsupported response kind: {other}"
@@ -566,6 +575,13 @@ fn parse_field_spec(s: &str) -> Result<FieldSpec, MelsecError> {
             kind: FieldKind::FixedBytes { n, le },
         });
     }
+    // ascii_hex payload: treat as a sequence of ASCII hex characters (one byte per char)
+    if typ == "ascii_hex" {
+        return Ok(FieldSpec {
+            name,
+            kind: FieldKind::AsciiHex,
+        });
+    }
     // numeric single bytes like "1", "2"
     if let Ok(n) = typ.parse::<usize>() {
         return Ok(FieldSpec {
@@ -695,6 +711,7 @@ impl CommandSpec {
                 }
                 FieldKind::Words { .. } => Self::write_words_field(f, params, out)?,
                 FieldKind::Rest => Self::write_rest_field(f, params, out)?,
+                FieldKind::AsciiHex => Self::write_rest_field(f, params, out)?,
             }
         }
         Ok(())
@@ -767,25 +784,6 @@ impl CommandSpec {
                 "expected array for words field: {name}",
                 name = f.name
             )));
-        }
-        Ok(())
-    }
-
-    fn write_rest_field(
-        f: &FieldSpec,
-        params: &JsonValue,
-        out: &mut Vec<u8>,
-    ) -> Result<(), MelsecError> {
-        if let Some(arr) = params.get(&f.name).and_then(JsonValue::as_array) {
-            for it in arr {
-                let bv = it.as_u64().ok_or_else(|| {
-                    MelsecError::Protocol(format!("payload item not number: {name}", name = f.name))
-                })?;
-                let b = u8::try_from(bv).map_err(|_| {
-                    MelsecError::Protocol(format!("payload item out of range for u8: {bv}"))
-                })?;
-                out.push(b);
-            }
         }
         Ok(())
     }
@@ -1008,6 +1006,7 @@ impl CommandSpec {
                     }
                     FieldKind::Words { .. } => Self::emit_field_words(fld, map, out)?,
                     FieldKind::Rest => {}
+                    FieldKind::AsciiHex => {}
                 }
             }
         }
@@ -1094,6 +1093,43 @@ impl CommandSpec {
         Ok(())
     }
 
+    // parse ascii hex string or numeric array for rest-like payloads
+    fn write_rest_field(
+        f: &FieldSpec,
+        params: &JsonValue,
+        out: &mut Vec<u8>,
+    ) -> Result<(), MelsecError> {
+        // support two forms: string (hex ascii) or numeric array of bytes
+        if let Some(s) = params.get(&f.name).and_then(|v| v.as_str()) {
+            // interpret as ASCII hex (each byte is one ASCII char as design chooses)
+            // here we expect the string to contain ASCII hex characters which we
+            // treat as literal bytes (0-9,A-F,a-f). So push the bytes directly.
+            let bytes = s.as_bytes();
+            for &b in bytes {
+                let ok = (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f');
+                if !ok {
+                    return Err(MelsecError::Protocol(format!("payload string contains invalid ascii_hex byte: 0x{:02X}", b)));
+                }
+                out.push(b);
+            }
+            return Ok(());
+        }
+        // fallback: numeric array of bytes
+        if let Some(arr) = params.get(&f.name).and_then(JsonValue::as_array) {
+            for it in arr {
+                let bv = it.as_u64().ok_or_else(|| {
+                    MelsecError::Protocol(format!("payload item not number: {name}", name = f.name))
+                })?;
+                let b = u8::try_from(bv).map_err(|_| {
+                    MelsecError::Protocol(format!("payload item out of range for u8: {bv}"))
+                })?;
+                out.push(b);
+            }
+            return Ok(());
+        }
+        Ok(())
+    }
+
     fn parse_response_entries(
         &self,
         params: &JsonValue,
@@ -1134,6 +1170,23 @@ impl CommandSpec {
                         cached_arrays,
                         result_map,
                     )?
+                }
+                ResponseEntry::AsciiHex { name } => {
+                    // consume remaining bytes as an ASCII hex string
+                    if *offset > bytes.len() {
+                        return Err(MelsecError::Protocol("response offset beyond end".into()));
+                    }
+                    let rem = &bytes[*offset..];
+                    // validate content
+                    for &b in rem {
+                        let ok = (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f');
+                        if !ok {
+                            return Err(MelsecError::Protocol(format!("response ascii_hex contains invalid byte: 0x{:02X}", b)));
+                        }
+                    }
+                    let s = std::str::from_utf8(rem).map_err(|_| MelsecError::Protocol("response ascii_hex not valid utf8".into()))?;
+                    result_map.insert(name.to_string(), JsonValue::String(s.to_string()));
+                    *offset = bytes.len();
                 }
             }
         }

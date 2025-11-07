@@ -23,6 +23,25 @@ pub async fn handle_request_and_apply_store(
     // Try to find a CommandSpec for this numeric command+subcommand. If found
     // prefer the typed CommandSpec and build a response using its response_description.
     let registry_opt = melsec_mc::command_registry::CommandRegistry::global();
+
+    // Special-case: Echo test command (0x0619, sub 0x0000)
+    // Request: command(2be) subcommand(2be) payload:rest
+    // Response: payload:rest
+    if command == 0x0619 && sub == 0x0000 {
+        let payload = &data[4..];
+        let len = payload.len();
+        if len < 1 || len > 960 {
+            anyhow::bail!("echo payload length out of range: {}", len);
+        }
+        // Validate allowed characters: ASCII 0-9, A-F (accept lowercase a-f too)
+        for &b in payload {
+            let ok = (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f');
+            if !ok {
+                anyhow::bail!("echo payload contains invalid character: 0x{:02X}", b);
+            }
+        }
+        return Ok(payload.to_vec());
+    }
     if let Some(reg) = registry_opt {
         if let Some(spec) = reg.find_by_code_and_sub(command, sub, None) {
             tracing::debug!(cmd = spec.id.as_str(), cmd_code = spec.command_code, "dispatching via CommandRegistry");
@@ -576,6 +595,28 @@ pub async fn build_response_from_spec(
                             }
                             let byte = (high << 4) | (low & 0x0F);
                             out.push(byte);
+                        }
+                    }
+                }
+            }
+            ResponseEntry::AsciiHex { name } => {
+                // try to find a string or numeric array in params for this name
+                if let Some(v) = params.get(name) {
+                    if let Some(s) = v.as_str() {
+                        // validate ascii hex bytes
+                        for &b in s.as_bytes() {
+                            let ok = (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f');
+                            if !ok {
+                                anyhow::bail!("response ascii_hex contains invalid byte: 0x{:02X}", b);
+                            }
+                        }
+                        out.extend_from_slice(s.as_bytes());
+                    } else if let Some(arr) = v.as_array() {
+                        for it in arr {
+                            if let Some(n) = it.as_u64() {
+                                let b = u8::try_from(n).unwrap_or(0u8);
+                                out.push(b);
+                            }
                         }
                     }
                 }

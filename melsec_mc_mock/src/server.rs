@@ -38,6 +38,11 @@ impl MockServer {
             }
         }
         let listener = tokio::net::TcpListener::bind(bind).await?;
+        self.run_listener_on(listener).await
+    }
+
+    /// Run the listener accept loop using an already-bound TcpListener.
+    pub async fn run_listener_on(self, listener: tokio::net::TcpListener) -> anyhow::Result<()> {
         loop {
             let (socket, peer) = listener.accept().await?;
             let store = self.store.clone();
@@ -79,15 +84,26 @@ impl MockServer {
                                             }
                                         };
                                         let mut out: Vec<u8> = Vec::new();
-                                        out.extend_from_slice(&melsec_mc::mc_define::MC_SUBHEADER_RESPONSE);
-                                        let serial = req.serial_number.unwrap_or(0);
-                                        out.extend_from_slice(&serial.to_le_bytes());
-                                        out.extend_from_slice(&0u16.to_le_bytes());
-                                        out.extend_from_slice(&req.access_route);
-                                        let data_len = u16::try_from(resp_data.len() + 2).unwrap_or(2);
-                                        out.extend_from_slice(&data_len.to_le_bytes());
-                                        out.extend_from_slice(&0u16.to_le_bytes());
-                                        out.extend_from_slice(&resp_data);
+                                        // Build MC4E response if serial present, otherwise MC3E-style
+                                        if req.serial_number.is_some() {
+                                            out.extend_from_slice(&melsec_mc::mc_define::MC_SUBHEADER_RESPONSE);
+                                            let serial = req.serial_number.unwrap_or(0);
+                                            out.extend_from_slice(&serial.to_le_bytes());
+                                            out.extend_from_slice(&0u16.to_le_bytes());
+                                            out.extend_from_slice(&req.access_route);
+                                            let data_len = u16::try_from(resp_data.len() + 2).unwrap_or(2);
+                                            out.extend_from_slice(&data_len.to_le_bytes());
+                                            out.extend_from_slice(&0u16.to_le_bytes());
+                                            out.extend_from_slice(&resp_data);
+                                        } else {
+                                            // MC3E-style response: subheader 0xD0 0x00, then access_route (5 bytes) + data_len + end_code + data
+                                            out.extend_from_slice(&[0xD0u8, 0x00u8]);
+                                            out.extend_from_slice(&req.access_route);
+                                            let data_len = u16::try_from(resp_data.len() + 2).unwrap_or(2);
+                                            out.extend_from_slice(&data_len.to_le_bytes());
+                                            out.extend_from_slice(&0u16.to_le_bytes());
+                                            out.extend_from_slice(&resp_data);
+                                        }
                                         if let Err(e) = socket.writable().await.map_err(|e| anyhow::anyhow!(e)).and_then(|_| {
                                             match socket.try_write(&out) {
                                                 Ok(_) => Ok(()),

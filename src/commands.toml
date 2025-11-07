@@ -105,3 +105,12 @@ name = "bit_block"
 repeat_field = "bit_block_count"
 fields = ["start_addr:3le", "device_code:1", "count:2le"]
 device_family = "Bit"
+
+[[command]]
+id = "echo"
+name = {jp = "折り返しテスト(Echo)", en = "Echo Test"}
+command_code = 0x0619
+# simple echo: take arbitrary payload and return it back
+request_format = ["command:2be", "subcommand:2be", "payload:ascii_hex"]
+response_format = ["payload:ascii_hex"]
+device_family = "Any"

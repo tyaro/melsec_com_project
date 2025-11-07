@@ -27,6 +27,7 @@ toml = "0.9.8"
 
 [dev-dependencies]
 tempfile = "3.23.0"
+melsec_mc_mock = { path = "melsec_mc_mock" }
 
 [lib]
 crate-type = ["cdylib", "rlib"]

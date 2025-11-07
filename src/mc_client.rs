@@ -507,6 +507,51 @@ impl McClient {
         Ok(response_data)
     }
 
+    /// Echo test: send arbitrary ASCII hex string payload (0-9, A-F/a-f) and return echoed string.
+    ///
+    /// The request format is: command(2be)=0x0619, subcommand(2be)=0x0000, payload:rest
+    /// Returns the echoed payload as a UTF-8 string on success.
+    pub async fn echo(&self, payload: &str) -> Result<String, MelsecError> {
+        let bytes = payload.as_bytes();
+        let len = bytes.len();
+        if len < 1 || len > 960 {
+            return Err(MelsecError::Protocol(format!("echo payload length out of range: {}", len)));
+        }
+        // validate allowed characters: 0-9, A-F, a-f
+        if !bytes.iter().all(|&b| (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f')) {
+            return Err(MelsecError::Protocol("echo payload contains invalid characters; allowed: 0-9 A-F".into()));
+        }
+
+        // build request payload: command(2be) + subcommand(2be) + payload
+        let mut request_data: Vec<u8> = Vec::with_capacity(4 + len);
+    // command/subcommand are encoded little-endian per command registry semantics
+    request_data.extend_from_slice(&0x0619u16.to_le_bytes());
+    request_data.extend_from_slice(&0x0000u16.to_le_bytes());
+        request_data.extend_from_slice(bytes);
+
+        let mc_req = McRequest::new()
+            .with_access_route(self.target.access_route)
+            .try_with_request_data(request_data)?;
+        let mc_payload = mc_req.build();
+
+        maybe_log_payload("echo", &mc_payload);
+
+        let timeout = if self.monitoring_timer > 0 {
+            Some(Duration::from_secs(u64::from(self.monitoring_timer)))
+        } else {
+            None
+        };
+        let buf = self.send_and_recv_with_retry(&mc_payload, timeout).await?;
+        let response: McResponse = McResponse::try_new(&buf)?;
+        Self::check_response_end_code(&response)?;
+
+        // response.data should contain the echoed bytes; convert to string
+        match String::from_utf8(response.data) {
+            Ok(s) => Ok(s),
+            Err(_) => Err(MelsecError::Protocol("echo response not valid UTF-8".into())),
+        }
+    }
+
     // write_nibbles was removed: use `write_bits` (booleans) or
     // `create_write_4bit_params_high_first` + low-level build_request/send if you need
     // to craft raw 4-bit payloads. The high-level `write_bits` API handles boolean
