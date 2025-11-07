@@ -119,3 +119,24 @@ MIT
 
 ---
 The Japanese README (`README.md`) was updated; this file provides an English counterpart as `README.en.md`.
+
+## Payload field types (TOML)
+
+In `commands.toml`, a request field that represents a payload can use the following kinds:
+
+- `bytes`:
+    - Raw byte payload. Parameters may be a numeric array (e.g. `[16, 32, 255]`) or a string which will be written as-is as bytes. Legacy aliases `rest` and `..` are supported for compatibility, but prefer `bytes` in new definitions.
+
+- `ascii_hex`:
+    - Treat the field as an ASCII hex string. The parameter must be a string containing only hex characters (`0-9`, `A-F`, `a-f`), e.g. `"0123AB"`. Each character is written as its ASCII byte value. This is useful for echo-style commands or when the payload is textual hex.
+
+Example (echo command using ascii_hex):
+
+```toml
+[[command]]
+id = "echo"
+command_code = 0x0619
+request_format = ["command:2be", "subcommand:2be", "payload:ascii_hex"]
+response_format = ["payload:ascii_hex"]
+device_family = "Any"
+```

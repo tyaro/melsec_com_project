@@ -3,10 +3,12 @@
 This document describes the TOML schema used by `CommandRegistry` to declare request/response command formats.
 
 Overview
- - Each file contains one or more `[[command]]` tables.
- - A command declares `id`, optional `name`, `command_code`, optional `subcommand`, `request_format`, `response_format`, and optional `block_templates`.
+
+- Each file contains one or more `[[command]]` tables.
+- A command declares `id`, optional `name`, `command_code`, optional `subcommand`, `request_format`, `response_format`, and optional `block_templates`.
 
 Fields
+
 - `id` (string): internal identifier used to look up the `CommandSpec`.
 - `name` (string, optional): human-friendly name.
 - `command_code` (integer): 2-byte command code sent in the request (e.g. `0x0120`).
@@ -87,18 +89,21 @@ let parsed = spec.parse_response(&params, &response_bytes)?; // serde_json::Valu
 ```
 
 Notes
+
 - The current implementation expects block arrays to be provided under pluralized keys (e.g. `word_blocks` for `word_block`).
 - The `response_format` entries are parsed in order; parser consumes bytes sequentially according to the specified entry sequence.
 - For advanced bit-mapping (device-specific packing), consider extending the DSL with explicit per-field bit positions.
 
 Define folder (runtime placement)
- - At runtime the library will look for `commands.toml` placed under a `define` folder next to the running executable. For example:
-   - if the executable is `C:/apps/mytool.exe`, the file should be `C:/apps/define/commands.toml`.
- - The example `examples/commands_demo.rs` tries to load this file first and falls back to the bundled example file if not present.
+
+- At runtime the library will look for `commands.toml` placed under a `define` folder next to the running executable. For example:
+  - if the executable is `C:/apps/mytool.exe`, the file should be `C:/apps/define/commands.toml`.
+- The example `examples/commands_demo.rs` tries to load this file first and falls back to the bundled example file if not present.
 
 Device overrides
- - If you want to supply `device.toml` for runtime overrides of device mapping, place it under the same `define` folder (e.g. `define/device.toml`).
- - Note: runtime device overrides are not applied automatically to the static device table generated at build-time. Integrating runtime device overrides is a follow-up task; for now, placing `device.toml` in `define/` is the recommended convention for future use.
+
+- If you want to supply `device.toml` for runtime overrides of device mapping, place it under the same `define` folder (e.g. `define/device.toml`).
+- Note: runtime device overrides are not applied automatically to the static device table generated at build-time. Integrating runtime device overrides is a follow-up task; for now, placing `device.toml` in `define/` is the recommended convention for future use.
 
 ---
 This file is a quick reference; keep `examples/commands.example.toml` and `examples/commands_demo.rs` as runnable examples.
