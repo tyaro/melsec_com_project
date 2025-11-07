@@ -483,6 +483,42 @@ impl CommandRegistry {
         id.parse::<Command>()
             .map_or(None, |cmd| self.by_id.get(&cmd))
     }
+
+    /// Find a command spec by numeric command code and subcommand.
+    /// This resolves per-series subcommand mappings when present.
+    pub fn find_by_code_and_sub(
+        &self,
+        command_code: u16,
+        subcommand: u16,
+        plc_series: Option<PLCSeries>,
+    ) -> Option<&CommandSpec> {
+        for spec in self.by_id.values() {
+            if spec.command_code != command_code {
+                continue;
+            }
+            // resolve spec.subcommand to an effective u16 (default 0)
+            let effective_sub = match &spec.subcommand {
+                Some(SubcommandSpec::Single(v)) => *v,
+                Some(SubcommandSpec::PerSeries(map)) => {
+                    // prefer series-specific mapping if provided, otherwise first value
+                    if let Some(series) = plc_series {
+                        let key = match series {
+                            PLCSeries::Q => "Q",
+                            PLCSeries::R => "R",
+                        };
+                        map.get(key).copied().or_else(|| map.values().next().copied()).unwrap_or(0)
+                    } else {
+                        map.get("Q").copied().or_else(|| map.values().next().copied()).unwrap_or(0)
+                    }
+                }
+                None => 0u16,
+            };
+            if effective_sub == subcommand {
+                return Some(spec);
+            }
+        }
+        None
+    }
 }
 
 impl std::str::FromStr for CommandRegistry {
