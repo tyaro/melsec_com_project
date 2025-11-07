@@ -34,9 +34,9 @@ id = "write_bits"
 name = {jp="ビット単位の一括書込み", en="WriteBits"}
 command_code = 0x1401
 subcommand = {Q=0x0001,R=0x0003}
-# For bits, expect caller to provide pre-packed bytes under "payload" (array of bytes). We append payload via `rest`.
+# For bits, expect caller to provide pre-packed bytes under "payload" (array of bytes). We append payload as bytes.
 device_family = "Bit"
-request_format = ["command:2be", "subcommand:2be", "start_addr:3le", "device_code:1", "count:2le", "payload:rest"]
+request_format = ["command:2be", "subcommand:2be", "start_addr:3le", "device_code:1", "count:2le", "payload:bytes"]
 response_format = ["data_blocks:blocks_bits_packed"]
 limits = { bit_points = 7168 }
 
