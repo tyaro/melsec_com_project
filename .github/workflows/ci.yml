@@ -27,8 +27,7 @@ jobs:
         run: cargo fmt --all -- --check
       - name: cargo clippy
         run: cargo clippy --all-targets --all-features -- -D warnings
-      - name: cargo test
-        run: cargo test --all-features --all-targets --quiet
+      - name: Cache cargo build
         uses: actions/cache@v4
         with:
           path: |
@@ -38,6 +37,9 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-
+
+      - name: cargo test
+        run: cargo test --all-features --all-targets --quiet
 
       - name: Build and test
         run: |
