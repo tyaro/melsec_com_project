@@ -178,44 +178,71 @@ impl DeviceMap {
     ///
     /// Values may be integers or strings like "8K"/"2K" (K meaning *1024).
     pub fn populate_from_toml<P: AsRef<Path>>(&mut self, path: P) -> anyhow::Result<()> {
+        // Simple TOML-lite parser: only understands a [devices] section and
+        // key = value lines. This avoids adding a hard dependency on a
+        // particular toml crate version and is sufficient for our usage.
         let p = path.as_ref();
         let s = std::fs::read_to_string(p).with_context(|| format!("failed to read device assignment file: {}", p.display()))?;
-        let value: toml::Value = toml::from_str(&s).with_context(|| format!("failed to parse toml: {}", p.display()))?;
-        let table = match value.get("devices") {
-            Some(t) => t,
-            None => return Ok(()),
-        };
-        let dev_table = table.as_table().ok_or_else(|| anyhow::anyhow!("`devices` table missing or not a table"))?;
-        for (sym, v) in dev_table.iter() {
-            // skip duplicates implicitly because TOML keys are unique; if value invalid skip
-            let count_opt: Option<usize> = match v {
-                toml::Value::Integer(i) => Some((*i).try_into().unwrap_or(0usize)),
-                toml::Value::String(s) => {
-                    // accept formats like "8K" or "12k" or plain numbers
-                    let s_trim = s.trim();
-                    if s_trim.is_empty() { None } else {
-                        let last = s_trim.chars().last().unwrap();
-                        if last == 'K' || last == 'k' {
-                            match s_trim[..s_trim.len()-1].trim().parse::<usize>() {
-                                Ok(n) => Some(n.checked_mul(1024).unwrap_or(0)),
-                                Err(_) => None,
-                            }
-                        } else {
-                            match s_trim.parse::<usize>() { Ok(n) => Some(n), Err(_) => None }
-                        }
-                    }
+        let mut in_devices = false;
+        for line in s.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            if line.starts_with('[') {
+                // section header
+                in_devices = line.trim() == "[devices]";
+                continue;
+            }
+            if !in_devices {
+                continue;
+            }
+            // parse key = value
+            if let Some(eq_pos) = line.find('=') {
+                let key = line[..eq_pos].trim().trim_matches('"');
+                let mut val = line[eq_pos+1..].trim();
+                // strip optional quotes
+                if val.starts_with('"') && val.ends_with('"') && val.len() >= 2 {
+                    val = &val[1..val.len()-1];
                 }
-                _ => None,
-            };
-            if let Some(count) = count_opt {
-                if count == 0 { continue; }
-                // initialize with zeroed words; for bit-addressable devices the server
-                // treats each point as one Word storing 0/1 as needed elsewhere.
-                let zeros = vec![0u16; count];
-                self.set_words(sym, 0, &zeros);
-                tracing::info!(symbol=%sym, points=count, "populated device points from toml");
-            } else {
-                tracing::warn!(symbol=%sym, value=?v, "skipping invalid device assignment entry");
+                let count_opt = if val.is_empty() {
+                    None
+                } else {
+                    // accept formats like 8K / 8k or plain integer
+                    let last = val.chars().last().unwrap();
+                    if last == 'K' || last == 'k' {
+                        match val[..val.len()-1].trim().parse::<usize>() {
+                            Ok(n) => Some(n.saturating_mul(1024)),
+                            Err(_) => None,
+                        }
+                    } else {
+                        match val.parse::<usize>() { Ok(n) => Some(n), Err(_) => None }
+                    }
+                };
+                if let Some(count) = count_opt {
+                    if count == 0 { continue; }
+                    // Special handling for timers/counters: expand to sub-units
+                    // T -> TS/TN/TC, LT -> LTS/LTN/LTC, ST -> STS/STN/STC, LST -> LSTS/LSTN/LSTC
+                    // C -> CTS/CTN/CTC, LC -> LCTS/LCTN/LCTC
+                    let key_upper = key.to_uppercase();
+                    let targets: Vec<&str> = match key_upper.as_str() {
+                        "T" => vec!["TS", "TN", "TC"],
+                        "LT" => vec!["LTS", "LTN", "LTC"],
+                        "ST" => vec!["STS", "STN", "STC"],
+                        "LST" => vec!["LSTS", "LSTN", "LSTC"],
+                        "C" => vec!["CTS", "CTN", "CTC"],
+                        "LC" => vec!["LCTS", "LCTN", "LCTC"],
+                        _ => vec![key],
+                    };
+                    // initialize each target with zeroed words
+                    let zeros = vec![0u16; count];
+                    for t in targets {
+                        self.set_words(t, 0, &zeros);
+                        tracing::info!(symbol=%t, points=count, "populated device points from toml (expanded)");
+                    }
+                } else {
+                    tracing::warn!(symbol=%key, value=%val, "skipping invalid device assignment entry");
+                }
             }
         }
         Ok(())
@@ -232,5 +259,19 @@ mod tests {
         dm.set_words("D", 0, &[0x1234u16, 0x5678u16]);
         let got = dm.get_words("D", 0, 2);
         assert_eq!(got, vec![0x1234u16, 0x5678u16]);
+    }
+
+    #[test]
+    fn populate_from_toml_loads_defaults() {
+        let mut dm = DeviceMap::new();
+        // default_device_assignment.toml is placed in the crate directory
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("default_device_assignment.toml");
+        dm.populate_from_toml(&path).expect("populate_from_toml failed");
+        assert!(!dm.is_empty(), "device map should not be empty after populate");
+        // spot-check a few devices
+        assert_eq!(dm.get_words("X", 0, 1), vec![0u16]);
+        assert_eq!(dm.get_words("Z", 19, 1), vec![0u16]);
+        // D has 12288 points in the default file; ensure the last index is present
+        assert_eq!(dm.get_words("D", 12287, 1), vec![0u16]);
     }
 }
