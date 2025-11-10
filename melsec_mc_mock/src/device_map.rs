@@ -147,6 +147,18 @@ impl DeviceMap {
         self.inner.is_empty()
     }
 
+    /// Return whether the given key is present in the internal map (used for tests).
+    pub fn has_key(&self, key: &str) -> bool {
+        let (dkey, _addr) = normalize_key_addr(key, 0);
+        let code_val = if dkey.starts_with("0x") || dkey.starts_with("0X") {
+            u8::from_str_radix(&dkey[2..], 16).unwrap_or(0u8)
+        } else {
+            dkey.parse::<u8>().unwrap_or(0u8)
+        };
+        let dk = DeviceKey::from_code(code_val);
+        self.inner.contains_key(&dk)
+    }
+
     /// Save the current device map to a JSON file at the given path.
     /// This is synchronous and intended for simple persistence on shutdown.
     pub fn save_to_file<P: AsRef<Path>>(&self, path: P) -> anyhow::Result<()> {
@@ -224,7 +236,12 @@ impl DeviceMap {
                     // Special handling for timers/counters: expand to sub-units
                     // T -> TS/TN/TC, LT -> LTS/LTN/LTC, ST -> STS/STN/STC, LST -> LSTS/LSTN/LSTC
                     // C -> CTS/CTN/CTC, LC -> LCTS/LCTN/LCTC
+                    // For ZR (file registers) we skip eager preallocation by default
                     let key_upper = key.to_uppercase();
+                    if key_upper == "ZR" {
+                        tracing::info!(symbol=%key, points=count, "skipping eager allocation for ZR (lazy allocation enabled)");
+                        continue;
+                    }
                     let targets: Vec<&str> = match key_upper.as_str() {
                         "T" => vec!["TS", "TN", "TC"],
                         "LT" => vec!["LTS", "LTN", "LTC"],
@@ -273,5 +290,21 @@ mod tests {
         assert_eq!(dm.get_words("Z", 19, 1), vec![0u16]);
         // D has 12288 points in the default file; ensure the last index is present
         assert_eq!(dm.get_words("D", 12287, 1), vec![0u16]);
+    }
+
+    #[test]
+    fn zr_is_lazy_allocated_and_allocates_on_write() {
+        let mut dm = DeviceMap::new();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("default_device_assignment.toml");
+        dm.populate_from_toml(&path).expect("populate_from_toml failed");
+        // ZR should NOT be present as a preallocated key
+        assert!(!dm.has_key("ZR"), "ZR should not be preallocated by default");
+        // reading returns zeros without creating the key
+        assert_eq!(dm.get_words("ZR", 0, 1), vec![0u16]);
+        assert!(!dm.has_key("ZR"), "get_words should not create the key");
+        // writing should create the key
+        dm.set_words("ZR", 0, &[0x1234u16]);
+        assert!(dm.has_key("ZR"), "set_words should create ZR entry");
+        assert_eq!(dm.get_words("ZR", 0, 1), vec![0x1234u16]);
     }
 }
