@@ -5,6 +5,27 @@
     clippy::too_long_first_doc_paragraph
 )]
 
+//! melsec_mc
+//!
+//! melsec_mc は Mitsubishi PLC の MC プロトコル (MC3E / MC4E 相当) の低レベル送受信および
+//! 高レベル操作を提供する Rust ライブラリです。
+//!
+//! 主な機能:
+//! - MC3E / MC4E ペイロードの組立・解析
+//! - ソケット経由の送受信ラッパ (TCP/UDP)
+//! - 高レベルな Read/Write 操作 (`McClient`)
+//! - テスト用のモックサーバー (別 crate `melsec_mc_mock`)
+//!
+//! 使い方の簡単な例:
+//! ```no_run
+//! use melsec_com::McClient;
+//! let client = McClient::new().with_mc_format(melsec_com::mc_define::McFrameFormat::MC4E);
+//! // client.read_words("D1000", 10).await?;
+//! ```
+//!
+//! crates.io に公開する際は `Cargo.toml` に `repository`, `documentation`, `readme` を適切に設定
+//! しておくと、crates.io 上でリポジトリやドキュメントへのリンクが表示されます。
+
 pub mod config;
 pub mod device;
 pub mod endpoint;

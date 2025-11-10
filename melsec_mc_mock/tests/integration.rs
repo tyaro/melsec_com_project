@@ -18,7 +18,8 @@ async fn write_then_read_roundtrip() {
     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
 
     // create client
-    let mut client = melsec_mc::mc_client::McClient::new().with_plc_series(melsec_mc::plc_series::PLCSeries::Q);
+    let mut client =
+        melsec_mc::mc_client::McClient::new().with_plc_series(melsec_mc::plc_series::PLCSeries::Q);
     let target = melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port);
     client = client.with_target(target);
 

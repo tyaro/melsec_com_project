@@ -190,13 +190,21 @@ fn maybe_log_payload(label: &str, payload: &[u8]) {
 const DEFAULT_MONITORING_TIMER: u16 = 5; // 0 means "no monitoring"
 const DEFAULT_CLIENT_NAME: &str = "client";
 
-/// Represents a connection target (PLC endpoint) including address, access route and monitor timer.
+/// High-level client for interacting with Mitsubishi PLCs using MC3E/MC4E frames.
+///
+/// McClient は接続先情報 (`ConnectionTarget`) とプロトコル設定を保持し、
+/// 高レベルの read/write 操作を提供します。内部では request ビルダーと
+/// 低レイヤ送受信 (`transport`) を使ってフレームを組み立て/解析します。
+///
+/// エラーは `MelsecError` を返します。ネットワーク上の実機テストは環境依存のため
+/// CI ではオプトアウト（環境変数で制御）することを推奨します。
 pub struct McClient {
     pub target: ConnectionTarget,
     pub plc_series: PLCSeries,
     pub protocol: Protocol,
     pub monitoring_timer: u16,
     pub client_name: String,
+    pub mc_format: crate::mc_define::McFrameFormat,
 }
 impl McClient {
     /// Create a new `McClient` with full options.
@@ -213,7 +221,15 @@ impl McClient {
             protocol: Protocol::Tcp,
             monitoring_timer: DEFAULT_MONITORING_TIMER,
             client_name: DEFAULT_CLIENT_NAME.to_string(),
+            mc_format: crate::mc_define::McFrameFormat::default(),
         }
+    }
+    /// Create a client that will use the specified MC frame format (MC4E/MC3E).
+    ///
+    #[must_use]
+    pub fn with_mc_format(mut self, fmt: crate::mc_define::McFrameFormat) -> Self {
+        self.mc_format = fmt;
+        self
     }
     #[must_use]
     pub fn with_target(mut self, target: ConnectionTarget) -> Self {
@@ -284,7 +300,7 @@ impl McClient {
         let mc_req = McRequest::new()
             .with_access_route(self.target.access_route)
             .try_with_request_data(request_data)?;
-        let mc_payload = mc_req.build();
+        let mc_payload = mc_req.build_with_format(self.mc_format);
 
         maybe_log_payload("read_words", &mc_payload);
 
@@ -332,7 +348,7 @@ impl McClient {
         let mc_req = McRequest::new()
             .with_access_route(self.target.access_route)
             .try_with_request_data(request_data)?;
-        let mc_payload = mc_req.build();
+        let mc_payload = mc_req.build_with_format(self.mc_format);
 
         maybe_log_payload("read_words", &mc_payload);
 
@@ -408,7 +424,7 @@ impl McClient {
         let mc_req = McRequest::new()
             .with_access_route(self.target.access_route)
             .try_with_request_data(request_data)?;
-        let mc_payload = mc_req.build();
+        let mc_payload = mc_req.build_with_format(self.mc_format);
 
         maybe_log_payload("read_bits", &mc_payload);
 
@@ -441,7 +457,7 @@ impl McClient {
         let mc_req = McRequest::new()
             .with_access_route(self.target.access_route)
             .try_with_request_data(request_data)?;
-        let mc_payload = mc_req.build();
+        let mc_payload = mc_req.build_with_format(self.mc_format);
 
         maybe_log_payload("write_words", &mc_payload);
 
@@ -491,7 +507,7 @@ impl McClient {
         let mc_req = McRequest::new()
             .with_access_route(self.target.access_route)
             .try_with_request_data(request_data)?;
-        let mc_payload = mc_req.build();
+        let mc_payload = mc_req.build_with_format(self.mc_format);
 
         maybe_log_payload("write_bits", &mc_payload);
 
@@ -515,24 +531,31 @@ impl McClient {
         let bytes = payload.as_bytes();
         let len = bytes.len();
         if !(1..=960).contains(&len) {
-            return Err(MelsecError::Protocol(format!("echo payload length out of range: {}", len)));
+            return Err(MelsecError::Protocol(format!(
+                "echo payload length out of range: {}",
+                len
+            )));
         }
         // validate allowed characters: 0-9, A-F, a-f
-        if !bytes.iter().all(|&b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b)) {
-            return Err(MelsecError::Protocol("echo payload contains invalid characters; allowed: 0-9 A-F".into()));
+        if !bytes.iter().all(|&b| {
+            b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b)
+        }) {
+            return Err(MelsecError::Protocol(
+                "echo payload contains invalid characters; allowed: 0-9 A-F".into(),
+            ));
         }
 
         // build request payload: command(2be) + subcommand(2be) + payload
         let mut request_data: Vec<u8> = Vec::with_capacity(4 + len);
-    // command/subcommand are encoded little-endian per command registry semantics
-    request_data.extend_from_slice(&0x0619u16.to_le_bytes());
-    request_data.extend_from_slice(&0x0000u16.to_le_bytes());
+        // command/subcommand are encoded little-endian per command registry semantics
+        request_data.extend_from_slice(&0x0619u16.to_le_bytes());
+        request_data.extend_from_slice(&0x0000u16.to_le_bytes());
         request_data.extend_from_slice(bytes);
 
         let mc_req = McRequest::new()
             .with_access_route(self.target.access_route)
             .try_with_request_data(request_data)?;
-        let mc_payload = mc_req.build();
+        let mc_payload = mc_req.build_with_format(self.mc_format);
 
         maybe_log_payload("echo", &mc_payload);
 
@@ -548,7 +571,9 @@ impl McClient {
         // response.data should contain the echoed bytes; convert to string
         match String::from_utf8(response.data) {
             Ok(s) => Ok(s),
-            Err(_) => Err(MelsecError::Protocol("echo response not valid UTF-8".into())),
+            Err(_) => Err(MelsecError::Protocol(
+                "echo response not valid UTF-8".into(),
+            )),
         }
     }
 

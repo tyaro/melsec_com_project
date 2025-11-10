@@ -515,9 +515,15 @@ impl CommandRegistry {
                             PLCSeries::Q => "Q",
                             PLCSeries::R => "R",
                         };
-                        map.get(key).copied().or_else(|| map.values().next().copied()).unwrap_or(0)
+                        map.get(key)
+                            .copied()
+                            .or_else(|| map.values().next().copied())
+                            .unwrap_or(0)
                     } else {
-                        map.get("Q").copied().or_else(|| map.values().next().copied()).unwrap_or(0)
+                        map.get("Q")
+                            .copied()
+                            .or_else(|| map.values().next().copied())
+                            .unwrap_or(0)
                     }
                 }
                 None => 0u16,
@@ -1137,9 +1143,13 @@ impl CommandSpec {
         if let Some(s) = params.get(&f.name).and_then(|v| v.as_str()) {
             let bytes = s.as_bytes();
             for &b in bytes {
-                let ok = b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b);
+                let ok =
+                    b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b);
                 if !ok {
-                    return Err(MelsecError::Protocol(format!("payload string contains invalid ascii_hex byte: 0x{:02X}", b)));
+                    return Err(MelsecError::Protocol(format!(
+                        "payload string contains invalid ascii_hex byte: 0x{:02X}",
+                        b
+                    )));
                 }
                 out.push(b);
             }
@@ -1210,12 +1220,19 @@ impl CommandSpec {
                     let rem = &bytes[*offset..];
                     // validate content
                     for &b in rem {
-                        let ok = b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b);
+                        let ok = b.is_ascii_digit()
+                            || (b'A'..=b'F').contains(&b)
+                            || (b'a'..=b'f').contains(&b);
                         if !ok {
-                            return Err(MelsecError::Protocol(format!("response ascii_hex contains invalid byte: 0x{:02X}", b)));
+                            return Err(MelsecError::Protocol(format!(
+                                "response ascii_hex contains invalid byte: 0x{:02X}",
+                                b
+                            )));
                         }
                     }
-                    let s = std::str::from_utf8(rem).map_err(|_| MelsecError::Protocol("response ascii_hex not valid utf8".into()))?;
+                    let s = std::str::from_utf8(rem).map_err(|_| {
+                        MelsecError::Protocol("response ascii_hex not valid utf8".into())
+                    })?;
                     result_map.insert(name.to_string(), JsonValue::String(s.to_string()));
                     *offset = bytes.len();
                 }

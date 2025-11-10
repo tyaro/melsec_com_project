@@ -4,7 +4,13 @@ use melsec_mc::endpoint::ConnectionTarget;
 use melsec_mc::init_defaults;
 use melsec_mc::mc_client::McClient;
 
-fn hex(bytes: &[u8]) -> String { bytes.iter().map(|b| format!("{:02X}", b)).collect::<Vec<_>>().join(" ") }
+fn hex(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|b| format!("{:02X}", b))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -32,13 +38,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build();
 
     println!("UDP: sending MC payload (raw) {}", hex(&mc_payload));
-    match melsec_mc::transport::send_and_recv_udp("127.0.0.1:5001", &mc_payload, Some(Duration::from_secs(3))).await {
+    match melsec_mc::transport::send_and_recv_udp(
+        "127.0.0.1:5001",
+        &mc_payload,
+        Some(Duration::from_secs(3)),
+    )
+    .await
+    {
         Ok(buf) => {
             println!("UDP recv raw: {}", hex(&buf));
             if let Ok(resp) = melsec_mc::response::McResponse::try_new(&buf) {
-                println!("UDP parsed response has_end_code={}, end_code={:?}", resp.has_end_code, resp.end_code);
+                println!(
+                    "UDP parsed response has_end_code={}, end_code={:?}",
+                    resp.has_end_code, resp.end_code
+                );
                 // print data payload as ASCII
-                println!("UDP response data (as ASCII): '{}'", String::from_utf8_lossy(&resp.data));
+                println!(
+                    "UDP response data (as ASCII): '{}'",
+                    String::from_utf8_lossy(&resp.data)
+                );
             } else {
                 eprintln!("failed to parse UDP response");
             }

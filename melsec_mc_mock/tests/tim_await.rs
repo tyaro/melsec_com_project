@@ -1,6 +1,6 @@
+use std::io::ErrorKind;
 use std::net::TcpListener;
 use tokio::io::AsyncReadExt;
-use std::io::ErrorKind;
 
 #[tokio::test]
 async fn connection_closed_on_tim_await() {

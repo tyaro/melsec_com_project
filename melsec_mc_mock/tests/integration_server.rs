@@ -4,10 +4,10 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::time::timeout;
 
-use melsec_mc_mock::MockServer;
-use melsec_mc::request::McRequest;
 use melsec_mc::mc_frame::detect_frame;
+use melsec_mc::request::McRequest;
 use melsec_mc::response::parse_mc_payload;
+use melsec_mc_mock::MockServer;
 use tracing::debug;
 
 #[tokio::test]
@@ -28,7 +28,9 @@ async fn tcp_echo_and_read_write() {
     payload.extend_from_slice(&0x0619u16.to_le_bytes());
     payload.extend_from_slice(&0x0000u16.to_le_bytes());
     payload.extend_from_slice(b"1234");
-    let req = McRequest::new().try_with_request_data(&payload).expect("build req");
+    let req = McRequest::new()
+        .try_with_request_data(&payload)
+        .expect("build req");
     let req_bytes = req.build();
     stream.write_all(&req_bytes).await.expect("write");
 
@@ -38,7 +40,9 @@ async fn tcp_echo_and_read_write() {
     let got = timeout(Duration::from_secs(2), async {
         loop {
             let n = stream.read(&mut buf).await.expect("read");
-            if n == 0 { break None; }
+            if n == 0 {
+                break None;
+            }
             acc.extend_from_slice(&buf[..n]);
             if let Ok(Some((frame_len, _h, _s))) = detect_frame(&acc) {
                 if acc.len() >= frame_len {
@@ -48,7 +52,9 @@ async fn tcp_echo_and_read_write() {
                 }
             }
         }
-    }).await.expect("timeout");
+    })
+    .await
+    .expect("timeout");
     let resp = got.expect("got resp");
     assert_eq!(resp.data, b"1234");
 
@@ -61,7 +67,9 @@ async fn tcp_echo_and_read_write() {
     wreq.push(0xA8u8); // device code
     wreq.extend_from_slice(&1u16.to_le_bytes()); // count
     wreq.extend_from_slice(&0x5566u16.to_le_bytes()); // data
-    let wreq_obj = McRequest::new().try_with_request_data(&wreq).expect("build wreq");
+    let wreq_obj = McRequest::new()
+        .try_with_request_data(&wreq)
+        .expect("build wreq");
     let wbytes = wreq_obj.build();
     stream.write_all(&wbytes).await.expect("write wreq");
 
@@ -71,7 +79,9 @@ async fn tcp_echo_and_read_write() {
     let got2 = timeout(Duration::from_secs(2), async {
         loop {
             let n = stream.read(&mut buf2).await.expect("read");
-            if n == 0 { break None; }
+            if n == 0 {
+                break None;
+            }
             acc2.extend_from_slice(&buf2[..n]);
             if let Ok(Some((frame_len, _h, _s))) = detect_frame(&acc2) {
                 if acc2.len() >= frame_len {
@@ -81,15 +91,24 @@ async fn tcp_echo_and_read_write() {
                 }
             }
         }
-    }).await.expect("timeout");
+    })
+    .await
+    .expect("timeout");
     let resp2 = got2.expect("got resp2");
     // Now REQUIRE end-code-only responses per commands.toml (response_format = []).
-    assert!(resp2.data.is_empty(), "expected empty logical payload for write response, got: {:?}", resp2.data);
+    assert!(
+        resp2.data.is_empty(),
+        "expected empty logical payload for write response, got: {:?}",
+        resp2.data
+    );
     assert_eq!(resp2.end_code, Some(0x0000));
 
     // verify store has the written word via server API
     debug!("[TEST] about to save snapshot to ./tmp_debug.json");
-    server.save_snapshot("./tmp_debug.json").await.expect("save snapshot");
+    server
+        .save_snapshot("./tmp_debug.json")
+        .await
+        .expect("save snapshot");
     debug!("[TEST] snapshot saved, about to call server.get_words");
     let got_words = server.get_words("0xA8", 0, 1).await;
     debug!("[TEST] got_words returned: {:?}", got_words);

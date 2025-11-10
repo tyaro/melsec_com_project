@@ -1,9 +1,9 @@
+use anyhow::Context;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::path::Path;
 use std::fs::File;
 use std::io::{BufReader, BufWriter};
-use serde::{Serialize, Deserialize};
-use anyhow::Context;
+use std::path::Path;
 
 /// Normalize possible legacy combined keys like "D100" into ("D", 100).
 /// If addr != 0 and key contains digits, the explicit addr is preferred and
@@ -21,7 +21,11 @@ pub fn normalize_key_addr(key: &str, addr: usize) -> (String, usize) {
         // use upstream parser which handles device symbols and combined forms
         if let Ok((dev, parsed_addr)) = melsec_mc::device::parse_device_and_address(key) {
             let code = dev.device_code_q();
-            let final_addr = if addr == 0 { parsed_addr as usize } else { addr };
+            let final_addr = if addr == 0 {
+                parsed_addr as usize
+            } else {
+                addr
+            };
             if addr != 0 {
                 tracing::warn!(key = %key, addr, "ambiguous combined key with explicit addr: preferring explicit addr parameter");
             }
@@ -63,9 +67,14 @@ pub enum DeviceUnit {
 
 impl DeviceKey {
     pub const fn from_code(code: u8) -> Self {
-        Self { code, unit: DeviceUnit::Word }
+        Self {
+            code,
+            unit: DeviceUnit::Word,
+        }
     }
-    pub const fn code(&self) -> u8 { self.code }
+    pub const fn code(&self) -> u8 {
+        self.code
+    }
 }
 
 // Keep on-disk/JSON compatibility with previous implementation which used
@@ -73,14 +82,18 @@ impl DeviceKey {
 // represent DeviceKey as the numeric u8 code.
 impl serde::Serialize for DeviceKey {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where S: serde::Serializer {
+    where
+        S: serde::Serializer,
+    {
         serializer.serialize_u8(self.code)
     }
 }
 
 impl<'de> serde::Deserialize<'de> for DeviceKey {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
-    where D: serde::Deserializer<'de> {
+    where
+        D: serde::Deserializer<'de>,
+    {
         let code = u8::deserialize(deserializer)?;
         Ok(DeviceKey::from_code(code))
     }
@@ -88,14 +101,28 @@ impl<'de> serde::Deserialize<'de> for DeviceKey {
 pub type Word = u16;
 
 #[derive(Debug, Default, Serialize, Deserialize)]
+/// In-memory storage for mock PLC device areas.
+///
+/// `DeviceMap` は mock サーバが扱うメモリマップを提供します。キーはデバイスコード
+///（例: D, X を数値コード化）で、値は u16 ワードのベクタです。主にテスト/モック用で、
+/// 実機の永続スナップショット読み書きや TOML による初期化をサポートします。
 pub struct DeviceMap {
     inner: HashMap<DeviceKey, Vec<Word>>,
 }
 
 impl DeviceMap {
     pub fn new() -> Self {
-        Self { inner: HashMap::new() }
+        Self {
+            inner: HashMap::new(),
+        }
     }
+
+    /// Example:
+    /// ```no_run
+    /// let mut dm = DeviceMap::new();
+    /// dm.set_words("D", 0, &[0x1234u16]);
+    /// let w = dm.get_words("D", 0, 1);
+    /// ```
 
     pub fn set_words(&mut self, key: &str, addr: usize, words: &[Word]) {
         // Centralize key/address normalization using melsec_mc helpers.
@@ -107,9 +134,9 @@ impl DeviceMap {
         } else {
             dkey.parse::<u8>().unwrap_or(0u8)
         };
-    let dk = DeviceKey::from_code(code_val);
-    tracing::debug!(orig_key = %key, code = code_val, resolved_addr = resolved_addr, words = ?words, "device_map.set_words resolved");
-    let vec = self.inner.entry(dk).or_default();
+        let dk = DeviceKey::from_code(code_val);
+        tracing::debug!(orig_key = %key, code = code_val, resolved_addr = resolved_addr, words = ?words, "device_map.set_words resolved");
+        let vec = self.inner.entry(dk).or_default();
         if vec.len() < resolved_addr + words.len() {
             vec.resize(resolved_addr + words.len(), 0);
         }
@@ -183,18 +210,21 @@ impl DeviceMap {
 
     /// Populate the device map from a TOML file with the following simple format:
     ///
+    /// ```toml
     /// [devices]
     /// X = 8192
     /// Y = 8192
     /// D = 12288
+    /// ```
     ///
-    /// Values may be integers or strings like "8K"/"2K" (K meaning *1024).
+    /// Values may be integers or strings like `8K`/`2K` (K meaning *1024).
     pub fn populate_from_toml<P: AsRef<Path>>(&mut self, path: P) -> anyhow::Result<()> {
         // Simple TOML-lite parser: only understands a [devices] section and
         // key = value lines. This avoids adding a hard dependency on a
         // particular toml crate version and is sufficient for our usage.
         let p = path.as_ref();
-        let s = std::fs::read_to_string(p).with_context(|| format!("failed to read device assignment file: {}", p.display()))?;
+        let s = std::fs::read_to_string(p)
+            .with_context(|| format!("failed to read device assignment file: {}", p.display()))?;
         let mut in_devices = false;
         for line in s.lines() {
             let line = line.trim();
@@ -212,10 +242,10 @@ impl DeviceMap {
             // parse key = value
             if let Some(eq_pos) = line.find('=') {
                 let key = line[..eq_pos].trim().trim_matches('"');
-                let mut val = line[eq_pos+1..].trim();
+                let mut val = line[eq_pos + 1..].trim();
                 // strip optional quotes
                 if val.starts_with('"') && val.ends_with('"') && val.len() >= 2 {
-                    val = &val[1..val.len()-1];
+                    val = &val[1..val.len() - 1];
                 }
                 let count_opt = if val.is_empty() {
                     None
@@ -223,16 +253,19 @@ impl DeviceMap {
                     // accept formats like 8K / 8k or plain integer
                     let last = val.chars().last().unwrap();
                     if last == 'K' || last == 'k' {
-                        match val[..val.len()-1].trim().parse::<usize>() {
-                            Ok(n) => Some(n.saturating_mul(1024)),
-                            Err(_) => None,
-                        }
+                        val[..val.len() - 1]
+                            .trim()
+                            .parse::<usize>()
+                            .ok()
+                            .map(|n| n.saturating_mul(1024))
                     } else {
-                        match val.parse::<usize>() { Ok(n) => Some(n), Err(_) => None }
+                        val.parse::<usize>().ok()
                     }
                 };
                 if let Some(count) = count_opt {
-                    if count == 0 { continue; }
+                    if count == 0 {
+                        continue;
+                    }
                     // Special handling for timers/counters: expand to sub-units
                     // T -> TS/TN/TC, LT -> LTS/LTN/LTC, ST -> STS/STN/STC, LST -> LSTS/LSTN/LSTC
                     // C -> CTS/CTN/CTC, LC -> LCTS/LCTN/LCTC
@@ -282,9 +315,14 @@ mod tests {
     fn populate_from_toml_loads_defaults() {
         let mut dm = DeviceMap::new();
         // default_device_assignment.toml is placed in the crate directory
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("default_device_assignment.toml");
-        dm.populate_from_toml(&path).expect("populate_from_toml failed");
-        assert!(!dm.is_empty(), "device map should not be empty after populate");
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("default_device_assignment.toml");
+        dm.populate_from_toml(&path)
+            .expect("populate_from_toml failed");
+        assert!(
+            !dm.is_empty(),
+            "device map should not be empty after populate"
+        );
         // spot-check a few devices
         assert_eq!(dm.get_words("X", 0, 1), vec![0u16]);
         assert_eq!(dm.get_words("Z", 19, 1), vec![0u16]);
@@ -295,10 +333,15 @@ mod tests {
     #[test]
     fn zr_is_lazy_allocated_and_allocates_on_write() {
         let mut dm = DeviceMap::new();
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("default_device_assignment.toml");
-        dm.populate_from_toml(&path).expect("populate_from_toml failed");
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("default_device_assignment.toml");
+        dm.populate_from_toml(&path)
+            .expect("populate_from_toml failed");
         // ZR should NOT be present as a preallocated key
-        assert!(!dm.has_key("ZR"), "ZR should not be preallocated by default");
+        assert!(
+            !dm.has_key("ZR"),
+            "ZR should not be preallocated by default"
+        );
         // reading returns zeros without creating the key
         assert_eq!(dm.get_words("ZR", 0, 1), vec![0u16]);
         assert!(!dm.has_key("ZR"), "get_words should not create the key");

@@ -70,10 +70,20 @@ pub async fn handle_request_and_apply_store(
             (Some((s4, d4, c4, off4)), Some((s3, d3, c3, off3))) => {
                 // compute expected payload bytes. Default to 2 bytes per point (words).
                 // For bit write commands (nibble-packed) the payload is ceil(count/2) bytes.
-                let is_bit_write = (command == 0x1401 && (sub == 0x0001 || sub == 0x0003))
-                    || (command == 0x1403 && (sub == 0x0001 || sub == 0x0003));
-                let exp4 = if is_bit_write { (c4 + 1) / 2 } else { c4.saturating_mul(2) };
-                let exp3 = if is_bit_write { (c3 + 1) / 2 } else { c3.saturating_mul(2) };
+                let is_bit_write = (command == 0x1401 || command == 0x1403)
+                    && (sub == 0x0001 || sub == 0x0003);
+                #[allow(clippy::manual_div_ceil)]
+                let exp4 = if is_bit_write {
+                    (c4 + 1) / 2
+                } else {
+                    c4.saturating_mul(2)
+                };
+                #[allow(clippy::manual_div_ceil)]
+                let exp3 = if is_bit_write {
+                    (c3 + 1) / 2
+                } else {
+                    c3.saturating_mul(2)
+                };
                 let fits4 = data.len() >= off4 + exp4;
                 let fits3 = data.len() >= off3 + exp3;
                 if fits4 && !fits3 {
@@ -111,21 +121,48 @@ pub async fn handle_request_and_apply_store(
         return Ok(payload.to_vec());
     }
     // Log monitor timer if present (for subheader+MC3E requests)
-    tracing::debug!(monitor_timer = req.monitoring_timer, "request contains monitor_timer (or default)");
+    tracing::debug!(
+        monitor_timer = req.monitoring_timer,
+        "request contains monitor_timer (or default)"
+    );
     if let Some(reg) = registry_opt {
         if let Some(spec) = reg.find_by_code_and_sub(command, sub, None) {
-            tracing::debug!(cmd = spec.id.as_str(), cmd_code = spec.command_code, "dispatching via CommandRegistry");
+            tracing::debug!(
+                cmd = spec.id.as_str(),
+                cmd_code = spec.command_code,
+                "dispatching via CommandRegistry"
+            );
             // Attempt to extract simple/typical params from the request bytes
             // Use the centralized extractor so MC3E/MC4E addressing is handled consistently.
-            let params = if let Some((start, device_code, count, _data_offset)) = read_start_and_device_and_count() {
+            let params = if let Some((start, device_code, count, _data_offset)) =
+                read_start_and_device_and_count()
+            {
                 let mut map = serde_json::Map::new();
-                map.insert("start_addr".to_string(), serde_json::Value::Number(serde_json::Number::from(start as u64)));
-                map.insert("device_code".to_string(), serde_json::Value::Number(serde_json::Number::from(device_code)));
-                map.insert("count".to_string(), serde_json::Value::Number(serde_json::Number::from(count as u64)));
+                map.insert(
+                    "start_addr".to_string(),
+                    serde_json::Value::Number(serde_json::Number::from(start as u64)),
+                );
+                map.insert(
+                    "device_code".to_string(),
+                    serde_json::Value::Number(serde_json::Number::from(device_code)),
+                );
+                map.insert(
+                    "count".to_string(),
+                    serde_json::Value::Number(serde_json::Number::from(count as u64)),
+                );
                 let mut block = serde_json::Map::new();
-                block.insert("count".to_string(), serde_json::Value::Number(serde_json::Number::from(count as u64)));
-                map.insert("data_blocks".to_string(), serde_json::Value::Array(vec![serde_json::Value::Object(block.clone())]));
-                map.insert("bit_blocks".to_string(), serde_json::Value::Array(vec![serde_json::Value::Object(block)]));
+                block.insert(
+                    "count".to_string(),
+                    serde_json::Value::Number(serde_json::Number::from(count as u64)),
+                );
+                map.insert(
+                    "data_blocks".to_string(),
+                    serde_json::Value::Array(vec![serde_json::Value::Object(block.clone())]),
+                );
+                map.insert(
+                    "bit_blocks".to_string(),
+                    serde_json::Value::Array(vec![serde_json::Value::Object(block)]),
+                );
                 serde_json::Value::Object(map)
             } else {
                 serde_json::Value::Object(serde_json::Map::new())
@@ -136,29 +173,34 @@ pub async fn handle_request_and_apply_store(
             if spec.id.is_write() {
                 match spec.id {
                     Cmd::WriteWords => {
-                        if let Some((start, device_code, count, data_offset)) = read_start_and_device_and_count() {
-                                        let expected_bytes = count.checked_mul(2).unwrap_or(0);
-                                        if data.len() >= data_offset + expected_bytes {
-                                            let mut words: Vec<u16> = Vec::with_capacity(count);
-                                            for i in 0..count {
-                                                let idx = data_offset + i * 2;
-                                                let w = u16::from_le_bytes([data[idx], data[idx + 1]]);
-                                                words.push(w);
-                                            }
-                                            let key_literal = format!("0x{:02X}", u8::try_from(device_code).unwrap_or(0u8));
-                                            tracing::info!(key = %key_literal, start = start, words = ?words, "apply write_words to store");
-                                            let mut s = store.write().await;
-                                            s.set_words(&key_literal, start, &words);
-                                            // Per protocol, the logical response payload for write
-                                            // commands is empty (response_format = []). The transport
-                                            // builder will prepend the protocol end-code (0x0000).
-                                            // Return an empty payload here.
-                                            return Ok(Vec::new());
-                                        }
-                                    }
+                        if let Some((start, device_code, count, data_offset)) =
+                            read_start_and_device_and_count()
+                        {
+                            let expected_bytes = count.checked_mul(2).unwrap_or(0);
+                            if data.len() >= data_offset + expected_bytes {
+                                let mut words: Vec<u16> = Vec::with_capacity(count);
+                                for i in 0..count {
+                                    let idx = data_offset + i * 2;
+                                    let w = u16::from_le_bytes([data[idx], data[idx + 1]]);
+                                    words.push(w);
+                                }
+                                let key_literal =
+                                    format!("0x{:02X}", u8::try_from(device_code).unwrap_or(0u8));
+                                tracing::info!(key = %key_literal, start = start, words = ?words, "apply write_words to store");
+                                let mut s = store.write().await;
+                                s.set_words(&key_literal, start, &words);
+                                // Per protocol, the logical response payload for write
+                                // commands is empty (response_format = []). The transport
+                                // builder will prepend the protocol end-code (0x0000).
+                                // Return an empty payload here.
+                                return Ok(Vec::new());
+                            }
+                        }
                     }
                     Cmd::WriteBits => {
-                        if let Some((start, device_code, count, data_offset)) = read_start_and_device_and_count() {
+                        if let Some((start, device_code, count, data_offset)) =
+                            read_start_and_device_and_count()
+                        {
                             let payload = &data[data_offset..];
                             let mut bools: Vec<u16> = Vec::with_capacity(count);
                             for i in 0..count {
@@ -168,10 +210,15 @@ pub async fn handle_request_and_apply_store(
                                     continue;
                                 }
                                 let b = payload[byte_idx];
-                                let val = if i % 2 == 0 { (b >> 4) & 0x0F } else { b & 0x0F };
+                                let val = if i % 2 == 0 {
+                                    (b >> 4) & 0x0F
+                                } else {
+                                    b & 0x0F
+                                };
                                 bools.push(if val != 0 { 1u16 } else { 0u16 });
                             }
-                            let key_literal = format!("0x{:02X}", u8::try_from(device_code).unwrap_or(0u8));
+                            let key_literal =
+                                format!("0x{:02X}", u8::try_from(device_code).unwrap_or(0u8));
                             tracing::info!(key = %key_literal, start = start, bits = ?bools, "apply write_bits to store");
                             let mut s = store.write().await;
                             for (i, v) in bools.iter().enumerate() {
@@ -189,17 +236,19 @@ pub async fn handle_request_and_apply_store(
             if let Ok(resp) = build_response_from_spec(spec, &params, store).await {
                 return Ok(resp);
             } else {
-                tracing::warn!(cmd = spec.id.as_str(), "registry-driven response build failed, falling back");
+                tracing::warn!(
+                    cmd = spec.id.as_str(),
+                    "registry-driven response build failed, falling back"
+                );
             }
         }
     }
 
-    
-
     match (command, sub) {
         // read words
         (0x0401, 0x0000) | (0x0401, 0x0002) => {
-                if let Some((start, dev_code, count, _data_offset)) = read_start_and_device_and_count() {
+            if let Some((start, dev_code, count, _data_offset)) = read_start_and_device_and_count()
+            {
                 let key_literal = format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
                 let words = {
                     let s = store.read().await;
@@ -215,20 +264,29 @@ pub async fn handle_request_and_apply_store(
             }
         }
         // read bits -> respond with nibble-packed bytes (high-first per commands.toml)
-    (0x0401, 0x0001) | (0x0401, 0x0003) => {
-        if let Some((start, dev_code, count, _data_offset)) = read_start_and_device_and_count() {
+        (0x0401, 0x0001) | (0x0401, 0x0003) => {
+            if let Some((start, dev_code, count, _data_offset)) = read_start_and_device_and_count()
+            {
                 let key_literal = format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
                 let mut bits: Vec<u8> = Vec::with_capacity(count.div_ceil(2));
                 for i in (0..count).step_by(2) {
                     let hi = {
                         let s = store.read().await;
                         let v = s.get_words(&key_literal, start + i, 1);
-                        if !v.is_empty() && v[0] != 0 { 1u8 } else { 0u8 }
+                        if !v.is_empty() && v[0] != 0 {
+                            1u8
+                        } else {
+                            0u8
+                        }
                     };
                     let lo = if i + 1 < count {
                         let s = store.read().await;
                         let v = s.get_words(&key_literal, start + i + 1, 1);
-                        if !v.is_empty() && v[0] != 0 { 1u8 } else { 0u8 }
+                        if !v.is_empty() && v[0] != 0 {
+                            1u8
+                        } else {
+                            0u8
+                        }
                     } else {
                         0u8
                     };
@@ -242,7 +300,7 @@ pub async fn handle_request_and_apply_store(
         }
         // write words: parse payload words and write into store, echo back written words
         (0x1401, 0x0000) | (0x1401, 0x0002) => {
-                if let Some((start, dev_code, count, data_offset)) = read_start_and_device_and_count() {
+            if let Some((start, dev_code, count, data_offset)) = read_start_and_device_and_count() {
                 let expected_bytes = count.checked_mul(2).unwrap_or(0);
                 if data.len() < data_offset + expected_bytes {
                     anyhow::bail!("write_words request too short for provided count");
@@ -268,10 +326,10 @@ pub async fn handle_request_and_apply_store(
             }
         }
         // write bits: payload is packed nibbles/bytes starting at index 10
-    (0x1401, 0x0001) | (0x1401, 0x0003) => {
-                if let Some((start, dev_code, count, data_offset)) = read_start_and_device_and_count() {
-        // For nibble-packed write bits, payload offset depends on series
-        let payload = &data[data_offset..];
+        (0x1401, 0x0001) | (0x1401, 0x0003) => {
+            if let Some((start, dev_code, count, data_offset)) = read_start_and_device_and_count() {
+                // For nibble-packed write bits, payload offset depends on series
+                let payload = &data[data_offset..];
                 let mut bools: Vec<u16> = Vec::with_capacity(count);
                 for i in 0..count {
                     let byte_idx = i / 2;
@@ -280,7 +338,11 @@ pub async fn handle_request_and_apply_store(
                         continue;
                     }
                     let b = payload[byte_idx];
-                    let val = if i % 2 == 0 { (b >> 4) & 0x0F } else { b & 0x0F };
+                    let val = if i % 2 == 0 {
+                        (b >> 4) & 0x0F
+                    } else {
+                        b & 0x0F
+                    };
                     bools.push(if val != 0 { 1u16 } else { 0u16 });
                 }
                 let key_literal = format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
@@ -314,119 +376,121 @@ pub async fn build_response_from_spec(
     // provided BlockTemplate FieldSpecs where available. This prefers explicit
     // object fields inside the block entry, then top-level params, and lastly
     // falls back to heuristic name matching against template field names.
-    let get_block_values =
-        |blk: &serde_json::Value,
-         params: &serde_json::Value,
-         template: Option<&melsec_mc::command_registry::BlockTemplate>|
-         -> (Option<usize>, Option<u64>, Option<u64>) {
-            let mut start_opt: Option<usize> = None;
-            let mut device_opt: Option<u64> = None;
-            let mut count_opt: Option<u64> = None;
+    let get_block_values = |blk: &serde_json::Value,
+                            params: &serde_json::Value,
+                            template: Option<&melsec_mc::command_registry::BlockTemplate>|
+     -> (Option<usize>, Option<u64>, Option<u64>) {
+        let mut start_opt: Option<usize> = None;
+        let mut device_opt: Option<u64> = None;
+        let mut count_opt: Option<u64> = None;
 
-            // helper to extract u64 from possible locations
-            let extract_from_obj = |obj: &serde_json::Map<String, serde_json::Value>, key: &str| {
-                obj.get(key).and_then(|v| v.as_u64())
-            };
+        // helper to extract u64 from possible locations
+        let extract_from_obj = |obj: &serde_json::Map<String, serde_json::Value>, key: &str| {
+            obj.get(key).and_then(|v| v.as_u64())
+        };
 
-            // 1) try explicit block object keys if present
-            if let Some(obj) = blk.as_object() {
-                if let Some(addr) = extract_from_obj(obj, "start_addr") {
-                    start_opt = Some(addr as usize);
+        // 1) try explicit block object keys if present
+        if let Some(obj) = blk.as_object() {
+            if let Some(addr) = extract_from_obj(obj, "start_addr") {
+                start_opt = Some(addr as usize);
+            }
+            // device_code may be a number or a string like "D"/"D100"/"0xA8"
+            if let Some(dc) = extract_from_obj(obj, "device_code") {
+                device_opt = Some(dc);
+            } else if let Some(s) = obj.get("device_code").and_then(|v| v.as_str()) {
+                if let Some(dev) = melsec_mc::device::device_by_symbol(s) {
+                    device_opt = Some(u64::from(dev.device_code_q()));
+                } else if let Ok((dev, _addr)) = melsec_mc::device::parse_device_and_address(s) {
+                    device_opt = Some(u64::from(dev.device_code_q()));
+                } else if s.starts_with("0x") || s.starts_with("0X") {
+                    if let Ok(v) = u64::from_str_radix(&s[2..], 16) {
+                        device_opt = Some(v);
+                    }
                 }
-                // device_code may be a number or a string like "D"/"D100"/"0xA8"
-                if let Some(dc) = extract_from_obj(obj, "device_code") {
-                    device_opt = Some(dc);
-                } else if let Some(s) = obj.get("device_code").and_then(|v| v.as_str()) {
-                    if let Some(dev) = melsec_mc::device::device_by_symbol(s) {
-                        device_opt = Some(u64::from(dev.device_code_q()));
-                    } else if let Ok((dev, _addr)) = melsec_mc::device::parse_device_and_address(s) {
-                        device_opt = Some(u64::from(dev.device_code_q()));
-                    } else if s.starts_with("0x") || s.starts_with("0X") {
-                        if let Ok(v) = u64::from_str_radix(&s[2..], 16) {
-                            device_opt = Some(v);
+            }
+            if let Some(cnt) = extract_from_obj(obj, "count") {
+                count_opt = Some(cnt);
+            }
+        }
+
+        // 2) try top-level params if still missing
+        if let Some(obj) = params.as_object() {
+            if start_opt.is_none() {
+                if let Some(a) = obj.get("start_addr").and_then(|v| v.as_u64()) {
+                    start_opt = Some(a as usize);
+                }
+            }
+            if device_opt.is_none() {
+                if let Some(d) = obj.get("device_code").and_then(|v| v.as_u64()) {
+                    device_opt = Some(d);
+                }
+            }
+            if count_opt.is_none() {
+                if let Some(c) = obj.get("count").and_then(|v| v.as_u64()) {
+                    count_opt = Some(c);
+                }
+            }
+        }
+
+        // 3) if a template is provided, use its FieldSpec entries to locate
+        // names for start/device/count and attempt exact then contains match.
+        if let Some(bt) = template {
+            for fld in &bt.fields {
+                let fname = fld.name.as_str();
+                // exact matches
+                if start_opt.is_none()
+                    && (fname == "start_addr" || fname == "addr" || fname.contains("start"))
+                {
+                    if let Some(obj) = blk.as_object() {
+                        if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
+                            start_opt = Some(v as usize);
                         }
                     }
-                }
-                if let Some(cnt) = extract_from_obj(obj, "count") {
-                    count_opt = Some(cnt);
-                }
-            }
-
-            // 2) try top-level params if still missing
-            if let Some(obj) = params.as_object() {
-                if start_opt.is_none() {
-                    if let Some(a) = obj.get("start_addr").and_then(|v| v.as_u64()) {
-                        start_opt = Some(a as usize);
-                    }
-                }
-                if device_opt.is_none() {
-                    if let Some(d) = obj.get("device_code").and_then(|v| v.as_u64()) {
-                        device_opt = Some(d);
-                    }
-                }
-                if count_opt.is_none() {
-                    if let Some(c) = obj.get("count").and_then(|v| v.as_u64()) {
-                        count_opt = Some(c);
-                    }
-                }
-            }
-
-            // 3) if a template is provided, use its FieldSpec entries to locate
-            // names for start/device/count and attempt exact then contains match.
-            if let Some(bt) = template {
-                for fld in &bt.fields {
-                    let fname = fld.name.as_str();
-                    // exact matches
-                    if start_opt.is_none() && (fname == "start_addr" || fname == "addr" || fname.contains("start")) {
-                        if let Some(obj) = blk.as_object() {
+                    if start_opt.is_none() {
+                        if let Some(obj) = params.as_object() {
                             if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
                                 start_opt = Some(v as usize);
                             }
                         }
-                        if start_opt.is_none() {
-                            if let Some(obj) = params.as_object() {
-                                if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
-                                    start_opt = Some(v as usize);
-                                }
-                            }
+                    }
+                }
+                if device_opt.is_none() && (fname == "device_code" || fname.contains("device")) {
+                    if let Some(obj) = blk.as_object() {
+                        if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
+                            device_opt = Some(v);
                         }
                     }
-                    if device_opt.is_none() && (fname == "device_code" || fname.contains("device")) {
-                        if let Some(obj) = blk.as_object() {
+                    if device_opt.is_none() {
+                        if let Some(obj) = params.as_object() {
                             if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
                                 device_opt = Some(v);
                             }
                         }
-                        if device_opt.is_none() {
-                            if let Some(obj) = params.as_object() {
-                                if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
-                                    device_opt = Some(v);
-                                }
-                            }
+                    }
+                }
+                if count_opt.is_none() && (fname == "count" || fname.contains("count")) {
+                    if let Some(obj) = blk.as_object() {
+                        if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
+                            count_opt = Some(v);
                         }
                     }
-                    if count_opt.is_none() && (fname == "count" || fname.contains("count")) {
-                        if let Some(obj) = blk.as_object() {
+                    if count_opt.is_none() {
+                        if let Some(obj) = params.as_object() {
                             if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
                                 count_opt = Some(v);
-                            }
-                        }
-                        if count_opt.is_none() {
-                            if let Some(obj) = params.as_object() {
-                                if let Some(v) = obj.get(fname).and_then(|vv| vv.as_u64()) {
-                                    count_opt = Some(v);
-                                }
                             }
                         }
                     }
                 }
             }
+        }
 
-            (start_opt, device_opt, count_opt)
-        };
+        (start_opt, device_opt, count_opt)
+    };
 
     // cached block arrays map: name -> Vec<Value>
-    let mut cached: std::collections::HashMap<String, Vec<serde_json::Value>> = std::collections::HashMap::new();
+    let mut cached: std::collections::HashMap<String, Vec<serde_json::Value>> =
+        std::collections::HashMap::new();
     if let Some(obj) = params.as_object() {
         for (k, v) in obj.iter() {
             if let Some(arr) = v.as_array() {
@@ -450,12 +514,16 @@ pub async fn build_response_from_spec(
             // plural/singular fallback
             if let Some(singular) = name.strip_suffix('s') {
                 if let Some(v) = obj.get(singular) {
-                    if let Some(arr) = v.as_array() { return Some(arr.clone()); }
+                    if let Some(arr) = v.as_array() {
+                        return Some(arr.clone());
+                    }
                 }
             } else {
                 let plural = format!("{}s", name);
                 if let Some(v) = obj.get(&plural) {
-                    if let Some(arr) = v.as_array() { return Some(arr.clone()); }
+                    if let Some(arr) = v.as_array() {
+                        return Some(arr.clone());
+                    }
                 }
             }
         }
@@ -476,8 +544,12 @@ pub async fn build_response_from_spec(
                         let count = count_opt.unwrap_or(0u64) as usize;
                         let dev_code = dev_opt.unwrap_or(0u64);
                         let start = start_opt.unwrap_or(0usize);
-                        let key_literal = format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
-                        let words = { let s = store.read().await; s.get_words(&key_literal, start, count) };
+                        let key_literal =
+                            format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
+                        let words = {
+                            let s = store.read().await;
+                            s.get_words(&key_literal, start, count)
+                        };
                         for w in words {
                             if *le {
                                 out.extend_from_slice(&w.to_le_bytes());
@@ -519,10 +591,14 @@ pub async fn build_response_from_spec(
                         let count = count_opt.unwrap_or(0u64) as usize;
                         let dev_code = dev_opt.unwrap_or(0u64);
                         let start = start_opt.unwrap_or(0usize);
-                        let key_literal = format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
+                        let key_literal =
+                            format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
                         let mut bits: Vec<bool> = Vec::with_capacity(count);
                         for i in 0..count {
-                            let v = { let s = store.read().await; s.get_words(&key_literal, start + i, 1) };
+                            let v = {
+                                let s = store.read().await;
+                                s.get_words(&key_literal, start + i, 1)
+                            };
                             bits.push(!v.is_empty() && v[0] != 0);
                         }
                         let mut byte_idx = 0usize;
@@ -530,13 +606,19 @@ pub async fn build_response_from_spec(
                             let mut b: u8 = 0;
                             for bit_i in 0..8usize {
                                 let idx = byte_idx + bit_i;
-                                if idx >= count { break; }
+                                if idx >= count {
+                                    break;
+                                }
                                 let bit = bits[idx];
                                 if *lsb_first {
-                                    if bit { b |= 1u8 << bit_i; }
+                                    if bit {
+                                        b |= 1u8 << bit_i;
+                                    }
                                 } else {
                                     let msb_pos = 7 - bit_i;
-                                    if bit { b |= 1u8 << msb_pos; }
+                                    if bit {
+                                        b |= 1u8 << msb_pos;
+                                    }
                                 }
                             }
                             out.push(b);
@@ -546,7 +628,9 @@ pub async fn build_response_from_spec(
                 } else if let Some(vals) = find_vals_in_params(name) {
                     let mut bits: Vec<bool> = Vec::with_capacity(vals.len());
                     for it in vals {
-                        let b = it.as_bool().unwrap_or_else(|| it.as_u64().is_some_and(|n| n != 0));
+                        let b = it
+                            .as_bool()
+                            .unwrap_or_else(|| it.as_u64().is_some_and(|n| n != 0));
                         bits.push(b);
                     }
                     let count = bits.len();
@@ -555,13 +639,19 @@ pub async fn build_response_from_spec(
                         let mut b: u8 = 0;
                         for bit_i in 0..8usize {
                             let idx = byte_idx + bit_i;
-                            if idx >= count { break; }
+                            if idx >= count {
+                                break;
+                            }
                             let bit = bits[idx];
                             if *lsb_first {
-                                if bit { b |= 1u8 << bit_i; }
+                                if bit {
+                                    b |= 1u8 << bit_i;
+                                }
                             } else {
                                 let msb_pos = 7 - bit_i;
-                                if bit { b |= 1u8 << msb_pos; }
+                                if bit {
+                                    b |= 1u8 << msb_pos;
+                                }
                             }
                         }
                         out.push(b);
@@ -581,27 +671,48 @@ pub async fn build_response_from_spec(
                         let count = count_opt.unwrap_or(0u64) as usize;
                         let dev_code = dev_opt.unwrap_or(0u64);
                         let start = start_opt.unwrap_or(0usize);
-                        let key_literal = format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
+                        let key_literal =
+                            format!("0x{:02X}", u8::try_from(dev_code).unwrap_or(0u8));
                         let mut produced = 0usize;
                         while produced < count {
                             let mut high_nibble = 0u8;
                             let mut low_nibble = 0u8;
                             if *high_first {
-                                let v = { let s = store.read().await; s.get_words(&key_literal, start + produced, 1) };
+                                let v = {
+                                    let s = store.read().await;
+                                    s.get_words(&key_literal, start + produced, 1)
+                                };
                                 high_nibble = if !v.is_empty() && v[0] != 0 { 1u8 } else { 0u8 };
                                 produced += 1;
                                 if produced < count {
-                                    let v2 = { let s = store.read().await; s.get_words(&key_literal, start + produced, 1) };
-                                    low_nibble = if !v2.is_empty() && v2[0] != 0 { 1u8 } else { 0u8 };
+                                    let v2 = {
+                                        let s = store.read().await;
+                                        s.get_words(&key_literal, start + produced, 1)
+                                    };
+                                    low_nibble = if !v2.is_empty() && v2[0] != 0 {
+                                        1u8
+                                    } else {
+                                        0u8
+                                    };
                                     produced += 1;
                                 }
                             } else {
-                                let v = { let s = store.read().await; s.get_words(&key_literal, start + produced, 1) };
+                                let v = {
+                                    let s = store.read().await;
+                                    s.get_words(&key_literal, start + produced, 1)
+                                };
                                 low_nibble = if !v.is_empty() && v[0] != 0 { 1u8 } else { 0u8 };
                                 produced += 1;
                                 if produced < count {
-                                    let v2 = { let s = store.read().await; s.get_words(&key_literal, start + produced, 1) };
-                                    high_nibble = if !v2.is_empty() && v2[0] != 0 { 1u8 } else { 0u8 };
+                                    let v2 = {
+                                        let s = store.read().await;
+                                        s.get_words(&key_literal, start + produced, 1)
+                                    };
+                                    high_nibble = if !v2.is_empty() && v2[0] != 0 {
+                                        1u8
+                                    } else {
+                                        0u8
+                                    };
                                     produced += 1;
                                 }
                             }
@@ -617,23 +728,31 @@ pub async fn build_response_from_spec(
                         let mut low = 0u8;
                         if *high_first {
                             let h = &vals[produced];
-                            let hv = h.as_bool().unwrap_or_else(|| h.as_u64().is_some_and(|n| n != 0));
+                            let hv = h
+                                .as_bool()
+                                .unwrap_or_else(|| h.as_u64().is_some_and(|n| n != 0));
                             high = if hv { 1u8 } else { 0u8 };
                             produced += 1;
                             if produced < count {
                                 let l = &vals[produced];
-                                let lv = l.as_bool().unwrap_or_else(|| l.as_u64().is_some_and(|n| n != 0));
+                                let lv = l
+                                    .as_bool()
+                                    .unwrap_or_else(|| l.as_u64().is_some_and(|n| n != 0));
                                 low = if lv { 1u8 } else { 0u8 };
                                 produced += 1;
                             }
                         } else {
                             let l = &vals[produced];
-                            let lv = l.as_bool().unwrap_or_else(|| l.as_u64().is_some_and(|n| n != 0));
+                            let lv = l
+                                .as_bool()
+                                .unwrap_or_else(|| l.as_u64().is_some_and(|n| n != 0));
                             low = if lv { 1u8 } else { 0u8 };
                             produced += 1;
                             if produced < count {
                                 let h = &vals[produced];
-                                let hv = h.as_bool().unwrap_or_else(|| h.as_u64().is_some_and(|n| n != 0));
+                                let hv = h
+                                    .as_bool()
+                                    .unwrap_or_else(|| h.as_u64().is_some_and(|n| n != 0));
                                 high = if hv { 1u8 } else { 0u8 };
                                 produced += 1;
                             }
@@ -649,9 +768,14 @@ pub async fn build_response_from_spec(
                     if let Some(s) = v.as_str() {
                         // validate ascii hex bytes
                         for &b in s.as_bytes() {
-                            let ok = b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b);
+                            let ok = b.is_ascii_digit()
+                                || (b'A'..=b'F').contains(&b)
+                                || (b'a'..=b'f').contains(&b);
                             if !ok {
-                                anyhow::bail!("response ascii_hex contains invalid byte: 0x{:02X}", b);
+                                anyhow::bail!(
+                                    "response ascii_hex contains invalid byte: 0x{:02X}",
+                                    b
+                                );
                             }
                         }
                         out.extend_from_slice(s.as_bytes());
@@ -686,9 +810,15 @@ mod tests {
         let store = Arc::new(RwLock::new(crate::device_map::DeviceMap::new()));
 
         // prepare params: B0 count=4 bits -> pattern true,false,true,false
-        let params = melsec_mc::command_registry::create_write_bits_params("B0", &[true, false, true, false]);
-        let reg = melsec_mc::command_registry::CommandRegistry::global().ok_or("registry not set")?;
-        let spec = reg.get(melsec_mc::commands::Command::WriteBits).ok_or("spec WriteBits not found")?;
+        let params = melsec_mc::command_registry::create_write_bits_params(
+            "B0",
+            &[true, false, true, false],
+        );
+        let reg =
+            melsec_mc::command_registry::CommandRegistry::global().ok_or("registry not set")?;
+        let spec = reg
+            .get(melsec_mc::commands::Command::WriteBits)
+            .ok_or("spec WriteBits not found")?;
         let req_data = spec.build_request(&params, None)?; // MC3E layout
         let mc_req = melsec_mc::request::McRequest::new()
             .with_access_route(melsec_mc::mc_define::AccessRoute::default())
@@ -699,7 +829,10 @@ mod tests {
         assert!(resp.is_empty());
 
         // verify store updated for B device (bits stored as u16 words)
-        let got = { let s = store.read().await; s.get_words("B0", 0, 4) };
+        let got = {
+            let s = store.read().await;
+            s.get_words("B0", 0, 4)
+        };
         let expected: Vec<u16> = vec![1, 0, 1, 0];
         assert_eq!(got, expected);
         Ok(())
@@ -712,9 +845,15 @@ mod tests {
         let store = Arc::new(RwLock::new(crate::device_map::DeviceMap::new()));
 
         // prepare params: B0 count=6 bits
-        let params = melsec_mc::command_registry::create_write_bits_params("B0", &[true, false, true, false, true, false]);
-        let reg = melsec_mc::command_registry::CommandRegistry::global().ok_or("registry not set")?;
-        let spec = reg.get(melsec_mc::commands::Command::WriteBits).ok_or("spec WriteBits not found")?;
+        let params = melsec_mc::command_registry::create_write_bits_params(
+            "B0",
+            &[true, false, true, false, true, false],
+        );
+        let reg =
+            melsec_mc::command_registry::CommandRegistry::global().ok_or("registry not set")?;
+        let spec = reg
+            .get(melsec_mc::commands::Command::WriteBits)
+            .ok_or("spec WriteBits not found")?;
         // build with PLCSeries::R to force MC4E layout (4-byte start, 2-byte device_code)
         let req_data = spec.build_request(&params, Some(melsec_mc::plc_series::PLCSeries::R))?;
         let mc_req = melsec_mc::request::McRequest::new()
@@ -724,7 +863,10 @@ mod tests {
         let resp = handle_request_and_apply_store(&store, &mc_req).await?;
         assert!(resp.is_empty());
 
-        let got = { let s = store.read().await; s.get_words("B0", 0, 6) };
+        let got = {
+            let s = store.read().await;
+            s.get_words("B0", 0, 6)
+        };
         let expected: Vec<u16> = vec![1, 0, 1, 0, 1, 0];
         assert_eq!(got, expected);
         Ok(())

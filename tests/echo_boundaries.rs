@@ -13,8 +13,9 @@ async fn echo_empty_payload_should_error() -> Result<(), Box<dyn std::error::Err
     });
     tokio::time::sleep(Duration::from_millis(50)).await;
 
-    let client = melsec_mc::mc_client::McClient::new()
-        .with_target(melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port));
+    let client = melsec_mc::mc_client::McClient::new().with_target(
+        melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port),
+    );
 
     let res = client.echo("").await;
     assert!(res.is_err(), "expected error for empty payload");
@@ -32,8 +33,9 @@ async fn echo_too_long_payload_should_error() -> Result<(), Box<dyn std::error::
     });
     tokio::time::sleep(Duration::from_millis(50)).await;
 
-    let client = melsec_mc::mc_client::McClient::new()
-        .with_target(melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port));
+    let client = melsec_mc::mc_client::McClient::new().with_target(
+        melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port),
+    );
 
     let payload = "A".repeat(961);
     let res = client.echo(&payload).await;
@@ -52,8 +54,9 @@ async fn echo_invalid_char_payload_should_error() -> Result<(), Box<dyn std::err
     });
     tokio::time::sleep(Duration::from_millis(50)).await;
 
-    let client = melsec_mc::mc_client::McClient::new()
-        .with_target(melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port));
+    let client = melsec_mc::mc_client::McClient::new().with_target(
+        melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port),
+    );
 
     let payload = "12G4"; // 'G' is invalid
     let res = client.echo(payload).await;
@@ -72,8 +75,9 @@ async fn echo_max_length_ok() -> Result<(), Box<dyn std::error::Error>> {
     });
     tokio::time::sleep(Duration::from_millis(50)).await;
 
-    let client = melsec_mc::mc_client::McClient::new()
-        .with_target(melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port));
+    let client = melsec_mc::mc_client::McClient::new().with_target(
+        melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port),
+    );
 
     let payload = "A".repeat(960);
     let res = client.echo(&payload).await?;
@@ -92,8 +96,9 @@ async fn echo_lowercase_ok() -> Result<(), Box<dyn std::error::Error>> {
     });
     tokio::time::sleep(Duration::from_millis(50)).await;
 
-    let client = melsec_mc::mc_client::McClient::new()
-        .with_target(melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port));
+    let client = melsec_mc::mc_client::McClient::new().with_target(
+        melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port),
+    );
 
     let payload = "abcdef012345";
     let res = client.echo(payload).await?;

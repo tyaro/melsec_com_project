@@ -15,7 +15,9 @@ fn log_netstat(label: &str) {
                 tracing::debug!(netstat_label = %label, stdout = %s, "netstat stdout");
             }
             if let Ok(e) = String::from_utf8(out.stderr) {
-                if !e.is_empty() { tracing::debug!(netstat_label = %label, stderr = %e, "netstat stderr"); }
+                if !e.is_empty() {
+                    tracing::debug!(netstat_label = %label, stderr = %e, "netstat stderr");
+                }
             }
         }
         Err(err) => {
@@ -65,15 +67,24 @@ async fn partial_send_then_close_server_remains_healthy() {
     log_netstat("before_real_client");
 
     // Now ensure server still processes a normal request: write then read
-    let mut client = melsec_mc::mc_client::McClient::new().with_plc_series(melsec_mc::plc_series::PLCSeries::Q);
+    let mut client =
+        melsec_mc::mc_client::McClient::new().with_plc_series(melsec_mc::plc_series::PLCSeries::Q);
     let target = melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port);
     client = client.with_target(target);
 
     let write_res = client.write_words("D0", &[0x4321u16]).await;
-    assert!(write_res.is_ok(), "write failed after partial-close: {:?}", write_res);
+    assert!(
+        write_res.is_ok(),
+        "write failed after partial-close: {:?}",
+        write_res
+    );
 
     let read_res = client.read_words_as::<u16>("D0", 1).await;
-    assert!(read_res.is_ok(), "read failed after partial-close: {:?}", read_res);
+    assert!(
+        read_res.is_ok(),
+        "read failed after partial-close: {:?}",
+        read_res
+    );
     let vals = read_res.unwrap();
     assert_eq!(vals.len(), 1);
     assert_eq!(vals[0], 0x4321u16);
@@ -100,7 +111,9 @@ async fn immediate_close_then_server_remains_healthy() {
     log_netstat("after_server_start");
 
     // connect and immediately drop without sending
-    let s = tokio::net::TcpStream::connect(("127.0.0.1", port)).await.expect("connect");
+    let s = tokio::net::TcpStream::connect(("127.0.0.1", port))
+        .await
+        .expect("connect");
     drop(s);
 
     log_netstat("after_immediate_drop");
@@ -111,15 +124,24 @@ async fn immediate_close_then_server_remains_healthy() {
     log_netstat("before_real_client");
 
     // ensure server still processes requests normally
-    let mut client = melsec_mc::mc_client::McClient::new().with_plc_series(melsec_mc::plc_series::PLCSeries::Q);
+    let mut client =
+        melsec_mc::mc_client::McClient::new().with_plc_series(melsec_mc::plc_series::PLCSeries::Q);
     let target = melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port);
     client = client.with_target(target);
 
     let write_res = client.write_words("D0", &[0x5555u16]).await;
-    assert!(write_res.is_ok(), "write failed after immediate-close: {:?}", write_res);
+    assert!(
+        write_res.is_ok(),
+        "write failed after immediate-close: {:?}",
+        write_res
+    );
 
     let read_res = client.read_words_as::<u16>("D0", 1).await;
-    assert!(read_res.is_ok(), "read failed after immediate-close: {:?}", read_res);
+    assert!(
+        read_res.is_ok(),
+        "read failed after immediate-close: {:?}",
+        read_res
+    );
     let vals = read_res.unwrap();
     assert_eq!(vals.len(), 1);
     assert_eq!(vals[0], 0x5555u16);

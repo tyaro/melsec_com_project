@@ -3,7 +3,10 @@ use std::error::Error;
 use melsec_mc_mock::server::MockServer;
 
 fn hex_dump(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{:02X}", x)).collect::<Vec<_>>().join(" ")
+    b.iter()
+        .map(|x| format!("{:02X}", x))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 #[tokio::test]
@@ -31,7 +34,8 @@ async fn compare_mock_and_real_read_words_raw() -> Result<(), Box<dyn Error>> {
         .try_with_request_data(request_data)?;
 
     // Get mock response logical payload by invoking handler (use &mc_req)
-    let resp_data = melsec_mc_mock::handler::handle_request_and_apply_store(&mock.store, &mc_req).await?;
+    let resp_data =
+        melsec_mc_mock::handler::handle_request_and_apply_store(&mock.store, &mc_req).await?;
 
     // capture serial and access_route before consuming mc_req with build()
     let req_serial = mc_req.serial_number;
@@ -78,21 +82,43 @@ async fn compare_mock_and_real_read_words_raw() -> Result<(), Box<dyn Error>> {
         };
 
         let timeout = Some(std::time::Duration::from_secs(5));
-        let real_resp_frame = melsec_mc::transport::send_and_recv_tcp(&addr_with_port, &mc_payload, timeout).await?;
+        let real_resp_frame =
+            melsec_mc::transport::send_and_recv_tcp(&addr_with_port, &mc_payload, timeout).await?;
 
         if real_resp_frame == mock_resp_frame {
             println!("raw frames match: {} bytes", mock_resp_frame.len());
             return Ok(());
         } else {
-            eprintln!("=== MOCK RESPONSE FRAME ({}) ===\n{}\n", mock_resp_frame.len(), hex_dump(&mock_resp_frame));
-            eprintln!("=== REAL  RESPONSE FRAME ({}) ===\n{}\n", real_resp_frame.len(), hex_dump(&real_resp_frame));
-            return Err(format!("raw frames differ (mock {} bytes vs real {} bytes)", mock_resp_frame.len(), real_resp_frame.len()).into());
+            eprintln!(
+                "=== MOCK RESPONSE FRAME ({}) ===\n{}\n",
+                mock_resp_frame.len(),
+                hex_dump(&mock_resp_frame)
+            );
+            eprintln!(
+                "=== REAL  RESPONSE FRAME ({}) ===\n{}\n",
+                real_resp_frame.len(),
+                hex_dump(&real_resp_frame)
+            );
+            return Err(format!(
+                "raw frames differ (mock {} bytes vs real {} bytes)",
+                mock_resp_frame.len(),
+                real_resp_frame.len()
+            )
+            .into());
         }
     } else {
         // No real PLC configured; print the mock request/response for manual inspection and skip
         println!("REAL_PLC_ADDR not set; printing mock request/response for inspection");
-        println!("REQUEST ({} bytes): {}", mc_payload.len(), hex_dump(&mc_payload));
-        println!("MOCK RESPONSE ({} bytes): {}", mock_resp_frame.len(), hex_dump(&mock_resp_frame));
+        println!(
+            "REQUEST ({} bytes): {}",
+            mc_payload.len(),
+            hex_dump(&mc_payload)
+        );
+        println!(
+            "MOCK RESPONSE ({} bytes): {}",
+            mock_resp_frame.len(),
+            hex_dump(&mock_resp_frame)
+        );
         Ok(())
     }
 }

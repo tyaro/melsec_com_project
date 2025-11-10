@@ -2,12 +2,12 @@
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
-use melsec_mc_mock::MockServer;
 use melsec_mc::device::parse_device_and_address;
+use melsec_mc_mock::MockServer;
 use serde::Serialize;
-use tauri::Emitter;
 use std::io::Write;
-use tokio::sync::{RwLock, Mutex as AsyncMutex};
+use tauri::Emitter;
+use tokio::sync::{Mutex as AsyncMutex, RwLock};
 use tracing::{debug, info};
 
 #[derive(Clone, Serialize)]
@@ -43,7 +43,13 @@ impl AppState {
 
 // Start internal mock server: bind TCP and optional UDP
 #[tauri::command]
-fn start_mock(state: tauri::State<'_, Arc<AppState>>, ip: String, tcp_port: u16, udp_port: Option<u16>, tim_await_ms: Option<u64>) -> Result<(), String> {
+fn start_mock(
+    state: tauri::State<'_, Arc<AppState>>,
+    ip: String,
+    tcp_port: u16,
+    udp_port: Option<u16>,
+    tim_await_ms: Option<u64>,
+) -> Result<(), String> {
     let app = state.inner();
     if let Some(ms) = tim_await_ms {
         std::env::set_var("MELSEC_MOCK_TIM_AWAIT_MS", ms.to_string());
@@ -79,7 +85,10 @@ fn start_mock(state: tauri::State<'_, Arc<AppState>>, ip: String, tcp_port: u16,
 }
 
 #[tauri::command]
-async fn stop_mock(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>) -> Result<(), String> {
+async fn stop_mock(
+    window: tauri::Window,
+    state: tauri::State<'_, Arc<AppState>>,
+) -> Result<(), String> {
     let app = state.inner();
     // take handles and abort them
     let mut hs = app.listener_handles.lock().await;
@@ -89,8 +98,8 @@ async fn stop_mock(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>
     // clear the mock server internal DeviceMap to reset memory
     {
         let srv = app.server.clone();
-    let s = srv.write().await;
-    let store = s.store.clone();
+        let s = srv.write().await;
+        let store = s.store.clone();
         // persist snapshot before clearing
         let _ = s.save_snapshot("./sled_db/device_map_snapshot.json").await;
         let mut dm = store.write().await;
@@ -102,19 +111,39 @@ async fn stop_mock(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>
 }
 
 #[tauri::command]
-fn set_words(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>, key: String, addr: usize, words: Vec<u16>) -> Result<(), String> {
+fn set_words(
+    window: tauri::Window,
+    state: tauri::State<'_, Arc<AppState>>,
+    key: String,
+    addr: usize,
+    words: Vec<u16>,
+) -> Result<(), String> {
     let app = state.inner();
     let server = app.server.clone();
     let monitor_cfg = app.monitor_cfg.clone();
     // log invocation and persist debug trace to cwd/tauri_debug.log
-    debug!("[TAURI BACKEND] set_words called key={} addr={} words={:?}", key, addr, words);
+    debug!(
+        "[TAURI BACKEND] set_words called key={} addr={} words={:?}",
+        key, addr, words
+    );
     {
         let mut debug_path = std::env::temp_dir();
         debug_path.push("melsec_tauri_debug.log");
-    debug!("[TAURI BACKEND] writing debug to {:?}", debug_path);
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&debug_path) {
-            let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) { Ok(d) => d.as_millis(), Err(_) => 0 };
-            let _ = writeln!(f, "{} [SET_WORDS] key={} addr={} words={:?}", ts, key, addr, words);
+        debug!("[TAURI BACKEND] writing debug to {:?}", debug_path);
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&debug_path)
+        {
+            let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+                Ok(d) => d.as_millis(),
+                Err(_) => 0,
+            };
+            let _ = writeln!(
+                f,
+                "{} [SET_WORDS] key={} addr={} words={:?}",
+                ts, key, addr, words
+            );
         }
     }
 
@@ -123,13 +152,34 @@ fn set_words(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>, key:
         s.set_words(&key, addr, &words).await;
         // read back and log
         let readback = s.get_words(&key, addr, words.len()).await;
-    debug!("[TAURI BACKEND] set_words readback key={} addr={} len={} => {:?}", key, addr, words.len(), readback);
+        debug!(
+            "[TAURI BACKEND] set_words readback key={} addr={} len={} => {:?}",
+            key,
+            addr,
+            words.len(),
+            readback
+        );
         {
             let mut debug_path = std::env::temp_dir();
             debug_path.push("melsec_tauri_debug.log");
-            if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&debug_path) {
-                let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) { Ok(d) => d.as_millis(), Err(_) => 0 };
-                let _ = writeln!(f, "{} [SET_WORDS_READBACK] key={} addr={} len={} readback={:?}", ts, key, addr, words.len(), readback);
+            if let Ok(mut f) = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&debug_path)
+            {
+                let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+                    Ok(d) => d.as_millis(),
+                    Err(_) => 0,
+                };
+                let _ = writeln!(
+                    f,
+                    "{} [SET_WORDS_READBACK] key={} addr={} len={} readback={:?}",
+                    ts,
+                    key,
+                    addr,
+                    words.len(),
+                    readback
+                );
             }
         }
         // push immediate monitor if configured
@@ -138,16 +188,35 @@ fn set_words(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>, key:
             // fixed monitor count of 30
             let mcount = 30usize;
             let v = s.get_words(&mkey, maddr, mcount).await;
-            debug!("[TAURI BACKEND] set_words trigger monitor emit key={} addr={} vals={:?}", mkey, maddr, v);
+            debug!(
+                "[TAURI BACKEND] set_words trigger monitor emit key={} addr={} vals={:?}",
+                mkey, maddr, v
+            );
             {
                 let mut debug_path = std::env::temp_dir();
                 debug_path.push("melsec_tauri_debug.log");
-                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&debug_path) {
-                    let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) { Ok(d) => d.as_millis(), Err(_) => 0 };
-                    let _ = writeln!(f, "{} [SET_WORDS_EMIT] key={} addr={} vals={:?}", ts, mkey, maddr, v);
+                if let Ok(mut f) = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&debug_path)
+                {
+                    let ts =
+                        match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+                            Ok(d) => d.as_millis(),
+                            Err(_) => 0,
+                        };
+                    let _ = writeln!(
+                        f,
+                        "{} [SET_WORDS_EMIT] key={} addr={} vals={:?}",
+                        ts, mkey, maddr, v
+                    );
                 }
             }
-            let payload = MonitorPayload { key: mkey.clone(), addr: maddr, vals: v };
+            let payload = MonitorPayload {
+                key: mkey.clone(),
+                addr: maddr,
+                vals: v,
+            };
             let _ = window.emit("monitor", payload);
         }
         Ok(())
@@ -155,15 +224,34 @@ fn set_words(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>, key:
 }
 
 #[tauri::command]
-fn get_words(state: tauri::State<'_, Arc<AppState>>, key: String, addr: usize, count: usize) -> Result<Vec<u16>, String> {
+fn get_words(
+    state: tauri::State<'_, Arc<AppState>>,
+    key: String,
+    addr: usize,
+    count: usize,
+) -> Result<Vec<u16>, String> {
     let app = state.inner();
-    debug!("[TAURI BACKEND] get_words called key={} addr={} count={}", key, addr, count);
+    debug!(
+        "[TAURI BACKEND] get_words called key={} addr={} count={}",
+        key, addr, count
+    );
     {
         let mut debug_path = std::env::temp_dir();
         debug_path.push("melsec_tauri_debug.log");
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&debug_path) {
-            let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) { Ok(d) => d.as_millis(), Err(_) => 0 };
-            let _ = writeln!(f, "{} [GET_WORDS] key={} addr={} count={}", ts, key, addr, count);
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&debug_path)
+        {
+            let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+                Ok(d) => d.as_millis(),
+                Err(_) => 0,
+            };
+            let _ = writeln!(
+                f,
+                "{} [GET_WORDS] key={} addr={} count={}",
+                ts, key, addr, count
+            );
         }
     }
     let server = app.server.clone();
@@ -176,21 +264,38 @@ fn get_words(state: tauri::State<'_, Arc<AppState>>, key: String, addr: usize, c
     {
         let mut debug_path = std::env::temp_dir();
         debug_path.push("melsec_tauri_debug.log");
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&debug_path) {
-            let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) { Ok(d) => d.as_millis(), Err(_) => 0 };
-            let _ = writeln!(f, "{} [GET_WORDS_RET] key={} addr={} vals={:?}", ts, key, addr, v);
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&debug_path)
+        {
+            let ts = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+                Ok(d) => d.as_millis(),
+                Err(_) => 0,
+            };
+            let _ = writeln!(
+                f,
+                "{} [GET_WORDS_RET] key={} addr={} vals={:?}",
+                ts, key, addr, v
+            );
         }
     }
     Ok(v)
 }
 
 #[tauri::command]
-async fn start_monitor(window: tauri::Window, state: tauri::State<'_, Arc<AppState>>, target: String, interval_ms: u64) -> Result<(), String> {
+async fn start_monitor(
+    window: tauri::Window,
+    state: tauri::State<'_, Arc<AppState>>,
+    target: String,
+    interval_ms: u64,
+) -> Result<(), String> {
     // target is combined like "D100" or "W1FFF"; parsing uses device base
     let app = state.inner();
     let server = app.server.clone();
     // parse target using crate device parser
-    let (device, addr_u32) = parse_device_and_address(&target).map_err(|e| format!("parse target error: {}", e))?;
+    let (device, addr_u32) =
+        parse_device_and_address(&target).map_err(|e| format!("parse target error: {}", e))?;
     let addr = addr_u32 as usize;
     // fixed count = 30
     let count = 30usize;
@@ -207,7 +312,11 @@ async fn start_monitor(window: tauri::Window, state: tauri::State<'_, Arc<AppSta
             let s = server.read().await;
             // use symbol `key` with explicit addr so DeviceMap resolves correctly
             let v = s.get_words(&key, addr, count).await;
-            let payload = MonitorPayload { key: key.clone(), addr, vals: v };
+            let payload = MonitorPayload {
+                key: key.clone(),
+                addr,
+                vals: v,
+            };
             let _ = win.emit("monitor", payload.clone());
         }
         loop {
@@ -216,7 +325,11 @@ async fn start_monitor(window: tauri::Window, state: tauri::State<'_, Arc<AppSta
             // use symbol `key` with explicit addr so DeviceMap resolves correctly
             let v = s.get_words(&key, addr, count).await;
             // emit monitor payload to frontend (no console logging)
-            let payload = MonitorPayload { key: key.clone(), addr, vals: v };
+            let payload = MonitorPayload {
+                key: key.clone(),
+                addr,
+                vals: v,
+            };
             let _ = win.emit("monitor", payload.clone());
         }
     });

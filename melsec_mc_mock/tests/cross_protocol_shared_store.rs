@@ -15,7 +15,9 @@ async fn tcp_write_udp_read_shared_store() {
 
     // spawn tcp listener
     let srv_clone = server.clone();
-    let listener = tokio::net::TcpListener::bind(tcp_addr).await.expect("bind tcp");
+    let listener = tokio::net::TcpListener::bind(tcp_addr)
+        .await
+        .expect("bind tcp");
     let tcp_h = tokio::spawn(async move {
         let _ = srv_clone.run_listener_on(listener).await;
     });
@@ -42,13 +44,23 @@ async fn tcp_write_udp_read_shared_store() {
     }
 
     let params = create_write_words_params(&format!("{}{}", key, addr), words.as_ref());
-    let spec = GLOBAL_COMMAND_REGISTRY.get().unwrap().get(melsec_mc::commands::Command::WriteWords).unwrap();
-    let request_data = spec.build_request(&params, Some(PLCSeries::R)).expect("build request");
-    let req = melsec_mc::request::McRequest::new().try_with_request_data(request_data).expect("make McRequest");
+    let spec = GLOBAL_COMMAND_REGISTRY
+        .get()
+        .unwrap()
+        .get(melsec_mc::commands::Command::WriteWords)
+        .unwrap();
+    let request_data = spec
+        .build_request(&params, Some(PLCSeries::R))
+        .expect("build request");
+    let req = melsec_mc::request::McRequest::new()
+        .try_with_request_data(request_data)
+        .expect("make McRequest");
     let payload = req.build();
 
     // send via TCP to server
-    let mut sock = tokio::net::TcpStream::connect(tcp_addr).await.expect("connect tcp");
+    let mut sock = tokio::net::TcpStream::connect(tcp_addr)
+        .await
+        .expect("connect tcp");
     // write entire payload
     use tokio::io::AsyncWriteExt;
     sock.write_all(&payload).await.expect("write_all payload");
@@ -74,14 +86,24 @@ async fn tcp_write_udp_read_shared_store() {
     assert_eq!(got[1], words[1]);
 
     // Also exercise the handler directly to emulate a UDP read using the same store
-    use melsec_mc_mock::handler::handle_request_and_apply_store;
     use melsec_mc::command_registry::create_read_words_params;
+    use melsec_mc_mock::handler::handle_request_and_apply_store;
     let device = format!("{}{}", key, addr);
     let params_r = create_read_words_params(&device, 2u16);
-    let spec_r = GLOBAL_COMMAND_REGISTRY.get().unwrap().get(melsec_mc::commands::Command::ReadWords).unwrap();
-    let request_data_r = spec_r.build_request(&params_r, Some(PLCSeries::R)).expect("build read");
-    let req_r = melsec_mc::request::McRequest::new().try_with_request_data(request_data_r).expect("mk req r");
-    let resp_data = handle_request_and_apply_store(&server.store, &req_r).await.expect("handler read");
+    let spec_r = GLOBAL_COMMAND_REGISTRY
+        .get()
+        .unwrap()
+        .get(melsec_mc::commands::Command::ReadWords)
+        .unwrap();
+    let request_data_r = spec_r
+        .build_request(&params_r, Some(PLCSeries::R))
+        .expect("build read");
+    let req_r = melsec_mc::request::McRequest::new()
+        .try_with_request_data(request_data_r)
+        .expect("mk req r");
+    let resp_data = handle_request_and_apply_store(&server.store, &req_r)
+        .await
+        .expect("handler read");
     // resp_data should contain two little-endian u16 values
     assert!(resp_data.len() >= 4);
     let v0 = u16::from_le_bytes([resp_data[0], resp_data[1]]);

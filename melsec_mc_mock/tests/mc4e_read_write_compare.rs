@@ -3,7 +3,10 @@ use std::error::Error;
 use melsec_mc_mock::server::MockServer;
 
 fn hex_dump(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{:02X}", x)).collect::<Vec<_>>().join(" ")
+    b.iter()
+        .map(|x| format!("{:02X}", x))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 #[tokio::test]
@@ -75,20 +78,21 @@ async fn mc4e_read_write_words_bits_compare() -> Result<(), Box<dyn Error>> {
                 melsec_mc::command_registry::create_read_words_params(device, count as u16)
             } else {
                 // write: prepare values
-                let values: Vec<u16> = (0..count).map(|i| 0x2000u16.wrapping_add(i as u16)).collect();
+                let values: Vec<u16> = (0..count)
+                    .map(|i| 0x2000u16.wrapping_add(i as u16))
+                    .collect();
                 melsec_mc::command_registry::create_write_words_params(device, &values)
             }
+        } else if name.starts_with("read") {
+            melsec_mc::command_registry::create_read_bits_params(device, count as u16)
         } else {
-            if name.starts_with("read") {
-                melsec_mc::command_registry::create_read_bits_params(device, count as u16)
-            } else {
-                // write bits: prepare boolean vector
-                let bools: Vec<bool> = (0..count).map(|i| i % 2 == 0).collect();
-                melsec_mc::command_registry::create_write_bits_params(device, &bools)
-            }
+            // write bits: prepare boolean vector
+            let bools: Vec<bool> = (0..count).map(|i| i % 2 == 0).collect();
+            melsec_mc::command_registry::create_write_bits_params(device, &bools)
         };
 
-        let reg = melsec_mc::command_registry::CommandRegistry::global().ok_or("global registry not set")?;
+        let reg = melsec_mc::command_registry::CommandRegistry::global()
+            .ok_or("global registry not set")?;
         let spec = if !is_bit {
             if name.starts_with("read") {
                 reg.get(melsec_mc::commands::Command::ReadWords)
@@ -97,14 +101,12 @@ async fn mc4e_read_write_words_bits_compare() -> Result<(), Box<dyn Error>> {
                 reg.get(melsec_mc::commands::Command::WriteWords)
                     .ok_or("spec WriteWords not found")?
             }
+        } else if name.starts_with("read") {
+            reg.get(melsec_mc::commands::Command::ReadBits)
+                .ok_or("spec ReadBits not found")?
         } else {
-            if name.starts_with("read") {
-                reg.get(melsec_mc::commands::Command::ReadBits)
-                    .ok_or("spec ReadBits not found")?
-            } else {
-                reg.get(melsec_mc::commands::Command::WriteBits)
-                    .ok_or("spec WriteBits not found")?
-            }
+            reg.get(melsec_mc::commands::Command::WriteBits)
+                .ok_or("spec WriteBits not found")?
         };
 
         let req_data = spec.build_request(&params, None)?;
@@ -126,16 +128,38 @@ async fn mc4e_read_write_words_bits_compare() -> Result<(), Box<dyn Error>> {
                 let key = format!("0x{:02X}", dev.device_code_q());
                 if !is_bit {
                     // expected words sequence used when building the request
-                    let expected: Vec<u16> = (0..count).map(|i| 0x2000u16.wrapping_add(i as u16)).collect();
+                    let expected: Vec<u16> = (0..count)
+                        .map(|i| 0x2000u16.wrapping_add(i as u16))
+                        .collect();
                     let got = mock.get_words(&key, addr as usize, count).await;
-                    assert_eq!(got.len(), expected.len(), "mock store missing written words for {}", device);
-                    assert_eq!(got, expected, "written word values do not match for {}", device);
+                    assert_eq!(
+                        got.len(),
+                        expected.len(),
+                        "mock store missing written words for {}",
+                        device
+                    );
+                    assert_eq!(
+                        got, expected,
+                        "written word values do not match for {}",
+                        device
+                    );
                 } else {
                     // expected alternating bits -> stored as u16 words (1/0)
-                    let expected_bits: Vec<u16> = (0..count).map(|i| if i % 2 == 0 { 1u16 } else { 0u16 }).collect();
+                    let expected_bits: Vec<u16> = (0..count)
+                        .map(|i| if i % 2 == 0 { 1u16 } else { 0u16 })
+                        .collect();
                     let got = mock.get_words(&key, addr as usize, count).await;
-                    assert_eq!(got.len(), expected_bits.len(), "mock store missing written bits for {}", device);
-                    assert_eq!(got, expected_bits, "written bit values do not match for {}", device);
+                    assert_eq!(
+                        got.len(),
+                        expected_bits.len(),
+                        "mock store missing written bits for {}",
+                        device
+                    );
+                    assert_eq!(
+                        got, expected_bits,
+                        "written bit values do not match for {}",
+                        device
+                    );
                 }
             } else {
                 // If parsing failed (shouldn't for our test inputs), still fail explicitly
@@ -146,18 +170,44 @@ async fn mc4e_read_write_words_bits_compare() -> Result<(), Box<dyn Error>> {
         // If REAL_PLC_ADDR set, send to real PLC via melsec_mc transport and compare only data payloads
         let mut mismatches: Vec<String> = Vec::new();
         if let Ok(addr) = std::env::var("REAL_PLC_ADDR") {
-            let addr_with_port = if addr.contains(':') { addr } else { format!("{}:{}", addr, std::env::var("REAL_PLC_PORT").unwrap_or_else(|_| "4020".to_string())) };
-            let real_buf = melsec_mc::transport::send_and_recv_tcp(&addr_with_port, &mc_payload, timeout).await?;
+            let addr_with_port = if addr.contains(':') {
+                addr
+            } else {
+                format!(
+                    "{}:{}",
+                    addr,
+                    std::env::var("REAL_PLC_PORT").unwrap_or_else(|_| "4020".to_string())
+                )
+            };
+            let real_buf =
+                melsec_mc::transport::send_and_recv_tcp(&addr_with_port, &mc_payload, timeout)
+                    .await?;
             let real_resp = melsec_mc::response::McResponse::try_new(&real_buf)?;
             let real_data = real_resp.data.clone();
             if real_data != mock_data {
-                eprintln!("SCENARIO {}: MOCK DATA ({} bytes) {}\n{}\nREAL DATA ({} bytes) {}\n{}\n", name, mock_data.len(), "mock", hex_dump(&mock_data), real_data.len(), "real", hex_dump(&real_data));
+                eprintln!(
+                    "SCENARIO {}: MOCK DATA ({} bytes) mock\n{}\nREAL DATA ({} bytes) real\n{}\n",
+                    name,
+                    mock_data.len(),
+                    hex_dump(&mock_data),
+                    real_data.len(),
+                    hex_dump(&real_data)
+                );
                 mismatches.push(name.to_string());
             } else {
-                println!("SCENARIO {}: data payloads match ({} bytes)", name, mock_data.len());
+                println!(
+                    "SCENARIO {}: data payloads match ({} bytes)",
+                    name,
+                    mock_data.len()
+                );
             }
         } else {
-            println!("SCENARIO {}: MOCK REQ {} bytes -> MOCK DATA {} bytes", name, mc_payload.len(), mock_data.len());
+            println!(
+                "SCENARIO {}: MOCK REQ {} bytes -> MOCK DATA {} bytes",
+                name,
+                mc_payload.len(),
+                mock_data.len()
+            );
             println!("  REQ: {}", hex_dump(&mc_payload));
             println!("  DATA: {}", hex_dump(&mock_data));
         }

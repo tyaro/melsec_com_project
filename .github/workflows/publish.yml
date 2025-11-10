@@ -8,6 +8,8 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      RUN_REAL_TESTS: '0'
 
     steps:
       - name: Checkout

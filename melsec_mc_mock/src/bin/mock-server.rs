@@ -1,6 +1,5 @@
 use clap::Parser;
 
-
 #[derive(Parser)]
 struct Opts {
     /// listen address, e.g. 127.0.0.1:5000
@@ -14,7 +13,7 @@ struct Opts {
     /// TIM_AWAIT timeout in milliseconds (overrides MELSEC_MOCK_TIM_AWAIT_MS env var)
     #[clap(long)]
     tim_await_ms: Option<u64>,
-    /// Optional device assignment TOML file (format: [devices] SYMBOL = <points>)
+    /// Optional device assignment TOML file (format: `[devices] SYMBOL = <points>`)
     #[clap(long)]
     device_assignment: Option<String>,
 }

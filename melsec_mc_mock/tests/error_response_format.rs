@@ -1,6 +1,6 @@
+use melsec_mc_mock::MockServer;
 use std::net::TcpListener;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use melsec_mc_mock::MockServer;
 
 #[tokio::test]
 async fn mc4e_invalid_data_len_returns_mc4e_error_response() {
@@ -116,5 +116,8 @@ async fn mc3e_echo_request_returns_mc3e_response() {
     assert_eq!(resp[0], 0xD0u8);
     assert_eq!(resp[1], 0x00u8);
     // trailing payload should contain the echoed ascii 'A' 'B'
-    assert!(resp.ends_with(b"AB"), "response payload missing echoed bytes");
+    assert!(
+        resp.ends_with(b"AB"),
+        "response payload missing echoed bytes"
+    );
 }

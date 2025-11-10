@@ -54,7 +54,7 @@ impl ConnectionTarget {
     pub const fn build(self) -> Self {
         self
     }
-    /// Create a direct-connection target using common access-route [0x00,0xFF,0xFF,0x03,0x00]
+    /// Create a direct-connection target using common access-route `[0x00, 0xFF, 0xFF, 0x03, 0x00]`
     #[must_use]
     pub fn direct(ip: impl Into<String>, port: u16) -> Self {
         Self::new()

@@ -89,19 +89,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// 接続先を指定してクライアントを作成します
 	let target = ConnectionTarget::direct("192.168.1.40", 4020);
 	// McClient::new().with_target(...) でターゲットを組み込んだクライアントを生成します
-	let client = McClient::new().with_target(target);
+	// 必要に応じて MC4E / MC3E を明示的に選択できます。
+	let client = McClient::new().with_target(target).with_mc_format(melsec_mc::mc_define::McFrameFormat::MC4E);
 
-	// ビット読み出し（メソッド名は `read_bits` です）
-	let bits = client.read_bits("M", 10, 3).await?;
+	// ビット読み出し: device は開始アドレスを含む文字列（例: "M100"）
+	let bits = client.read_bits("M100", 10).await?; // 10 ビットを読み取る
 	println!("bits: {:?}", bits);
 
-	// ワード読み出し（メソッド名は `read_words` です）
-	let words = client.read_words("D", 100, 2).await?;
+	// ワード読み出し: device は開始アドレスを含む文字列（例: "D1000"）
+	let words = client.read_words("D1000", 2).await?; // 2 ワードを読み取る
 	println!("words: {:?}", words);
 
 	Ok(())
 }
 ```
+
+簡単な注意:
+- `McClient` の `with_mc_format(...)` で MC4E/MC3E を明示できます。Mock サーバは受信フレームを自動判定して同じ形式で応答します。
 
 ## 型付き読み書き（Typed API）
 

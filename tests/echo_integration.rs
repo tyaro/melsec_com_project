@@ -16,8 +16,9 @@ async fn echo_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
     // give server a moment to start
     tokio::time::sleep(Duration::from_millis(50)).await;
 
-    let client = melsec_mc::mc_client::McClient::new()
-        .with_target(melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port));
+    let client = melsec_mc::mc_client::McClient::new().with_target(
+        melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port),
+    );
 
     let payload = "ABCDEF012345"; // allowed chars 0-9,A-F
     let res = client.echo(payload).await?;
@@ -39,8 +40,9 @@ async fn echo_roundtrip_1234() -> Result<(), Box<dyn std::error::Error>> {
     // give server a moment to start
     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
 
-    let client = melsec_mc::mc_client::McClient::new()
-        .with_target(melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port));
+    let client = melsec_mc::mc_client::McClient::new().with_target(
+        melsec_mc::endpoint::ConnectionTarget::direct("127.0.0.1", port),
+    );
 
     let payload = "1234"; // allowed chars 0-9
     let res = client.echo(payload).await?;

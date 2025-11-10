@@ -1,5 +1,6 @@
 use crate::error::MelsecError;
 use crate::mc_define::AccessRoute;
+use crate::mc_define::McFrameFormat;
 use crate::mc_define::MC_SUBHEADER_REQUEST;
 use std::sync::atomic::{AtomicU16, Ordering};
 
@@ -31,7 +32,7 @@ pub struct McRequest {
     pub subheader: [u8; 2],
     pub access_route: AccessRoute,
     pub request_data_len: u16,
-    pub monitoring_timer: u16,
+    pub monitoring_timer: u16, // unit: 0.25 seconds, valid range: 0x0001 to 0xFFFF
     pub request_data: Vec<u8>,
     pub serial_number: u16,
 }
@@ -43,6 +44,20 @@ impl Default for McRequest {
 }
 
 impl McRequest {
+    /// Builder for MC request payloads.
+    ///
+    /// `McRequest` は低レイヤーの MC3E/MC4E ペイロード（サブヘッダ、アクセス経路、
+    /// モニタリングタイマ、要求データ等）を組み立てるための構造体です。
+    /// `build_with_format` により MC3E / MC4E それぞれのバイト列を生成します。
+    ///
+    /// 例:
+    /// ```no_run
+    /// let req = McRequest::new()
+    ///     .with_access_route(ar)
+    ///     .try_with_request_data(&data)?;
+    /// let payload = req.build_with_format(McFrameFormat::MC4E);
+    /// ```
+
     // builder pattern で McRequest を構築するためのメソッド群を追加
     #[must_use]
     pub fn new() -> Self {
@@ -100,20 +115,42 @@ impl McRequest {
     }
     #[must_use]
     pub fn build(self) -> Vec<u8> {
-        Self::build_mc_payload(&self)
+        // keep backward compatible behavior: default to MC4E framing
+        self.build_with_format(McFrameFormat::MC4E)
     }
-    fn build_mc_payload(request: &Self) -> Vec<u8> {
-        let mut payload = Vec::new();
-        payload.extend_from_slice(&request.subheader);
-        payload.extend_from_slice(&request.serial_number.to_le_bytes());
-        // padding/reserved 2 bytes
-        payload.extend_from_slice(&0x0000u16.to_le_bytes());
-        let ar_bytes = request.access_route.to_bytes();
-        payload.extend_from_slice(&ar_bytes);
-        payload.extend_from_slice(&request.request_data_len.to_le_bytes());
-        payload.extend_from_slice(&request.monitoring_timer.to_be_bytes());
-        payload.extend_from_slice(&request.request_data);
-        payload
+    /// Build the mc payload according to chosen frame format.
+    pub fn build_with_format(self, format: McFrameFormat) -> Vec<u8> {
+        Self::build_mc_payload_with_format(&self, format)
+    }
+
+    fn build_mc_payload_with_format(request: &Self, format: McFrameFormat) -> Vec<u8> {
+        match format {
+            McFrameFormat::MC4E => {
+                // MC4E: subheader(2) + serial(2) + reserved(2) + access_route(5) + data_len(2) + data...
+                let mut payload = Vec::new();
+                payload.extend_from_slice(&request.subheader);
+                payload.extend_from_slice(&request.serial_number.to_le_bytes());
+                // padding/reserved 2 bytes
+                payload.extend_from_slice(&0x0000u16.to_le_bytes());
+                let ar_bytes = request.access_route.to_bytes();
+                payload.extend_from_slice(&ar_bytes);
+                payload.extend_from_slice(&request.request_data_len.to_le_bytes());
+                payload.extend_from_slice(&request.monitoring_timer.to_be_bytes());
+                payload.extend_from_slice(&request.request_data);
+                payload
+            }
+            McFrameFormat::MC3E => {
+                // MC3E: subheader(2) + access_route(5) + data_len(2) + monitor_timer(2, LE) + data...
+                let mut payload = Vec::new();
+                payload.extend_from_slice(&request.subheader);
+                let ar_bytes = request.access_route.to_bytes();
+                payload.extend_from_slice(&ar_bytes);
+                payload.extend_from_slice(&request.request_data_len.to_le_bytes());
+                payload.extend_from_slice(&request.monitoring_timer.to_le_bytes());
+                payload.extend_from_slice(&request.request_data);
+                payload
+            }
+        }
     }
 
     /// Try to construct an McRequest from a raw MC frame payload (incoming).
@@ -160,7 +197,8 @@ mod tests {
             0x50, 0x00, // subheader
             0x00, 0xFF, 0xFF, 0x03, 0x00, // access_route
             0x0C, 0x00, // data_len = 12
-            0x0A, 0x00, // monitor_timer = 10
+            0x0A,
+            0x00, // monitor_timer = 10(2.5秒) ※設定範囲は0x0001〜0xFFFF(単位0.25秒)
             // 10 bytes data
             0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA8, 0x01, 0x00,
         ];
@@ -181,7 +219,8 @@ mod tests {
             0x00, 0x00, // end_code
             0x11, 0x22, // 2 bytes data
         ];
-        let r = McRequest::try_from_payload(&buf).expect("should parse mc3e frame without subheader");
+        let r =
+            McRequest::try_from_payload(&buf).expect("should parse mc3e frame without subheader");
         // parse_frame assigns default subheader 0xD0 0x00 for this variant
         assert_eq!(r.subheader, [0xD0, 0x00]);
         assert_eq!(r.access_route.to_bytes(), [0x00, 0xFF, 0xFF, 0x03, 0x00]);
@@ -196,12 +235,21 @@ mod tests {
         // MC4E header with serial(2) + reserved(2) + access_route(5) + data_len(2) + end_code(2)
         // then 4 bytes of data
         let mut buf = vec![
-            MC_SUBHEADER_REQUEST[0], MC_SUBHEADER_REQUEST[1], // subheader
-            0x02, 0x00, // serial = 2
-            0x00, 0x00, // reserved
-            0x00, 0xFF, 0xFF, 0x03, 0x00, // access_route
-            0x06, 0x00, // data_len = 6 -> data_bytes = 4
-            0x00, 0x00, // end_code
+            MC_SUBHEADER_REQUEST[0],
+            MC_SUBHEADER_REQUEST[1], // subheader
+            0x02,
+            0x00, // serial = 2
+            0x00,
+            0x00, // reserved
+            0x00,
+            0xFF,
+            0xFF,
+            0x03,
+            0x00, // access_route
+            0x06,
+            0x00, // data_len = 6 -> data_bytes = 4
+            0x00,
+            0x00, // end_code
         ];
         buf.extend_from_slice(&[0xAA, 0xBB, 0xCC, 0xDD]);
         let r = McRequest::try_from_payload(&buf).expect("should parse mc4e frame");
@@ -212,5 +260,59 @@ mod tests {
         assert_eq!(r.request_data, vec![0xAAu8, 0xBBu8, 0xCCu8, 0xDDu8]);
         // no monitor_timer in MC4E parsed frame -> default
         assert_eq!(r.monitoring_timer, 0x1000);
+    }
+
+    #[test]
+    fn test_build_with_format_mc4e_includes_monitoring_timer_be_and_offsets() {
+        use crate::mc_define::MC_SUBHEADER_REQUEST;
+        // Prepare a small request data payload (2 bytes)
+        let req = McRequest::new()
+            .with_subheader(MC_SUBHEADER_REQUEST)
+            .with_serial_number(0x1234)
+            .with_monitoring_timer(0x0A0B);
+        let req = req
+            .try_with_request_data([0xAAu8, 0xBBu8])
+            .expect("set data");
+        let payload = req.build_with_format(crate::mc_define::McFrameFormat::MC4E);
+
+        // Offsets: 0..2 subheader, 2..4 serial(LE), 4..6 reserved, 6..11 access_route,
+        // 11..13 data_len (LE), 13..15 monitoring_timer (BE), 15.. data
+        assert_eq!(payload[0], MC_SUBHEADER_REQUEST[0]);
+        assert_eq!(payload[1], MC_SUBHEADER_REQUEST[1]);
+        assert_eq!(u16::from_le_bytes([payload[2], payload[3]]), 0x1234);
+        // reserved bytes 4..5 should be zero
+        assert_eq!(payload[4], 0x00);
+        assert_eq!(payload[5], 0x00);
+        // data_len should be 4 (data_len includes 2 bytes of header per existing semantics)
+        let data_len = u16::from_le_bytes([payload[11], payload[12]]);
+        // request_data was 2 bytes, request_data_len = data.len() + 2 == 4
+        assert_eq!(data_len, 4u16);
+        // monitoring_timer inserted as big-endian at 13..15
+        assert_eq!([payload[13], payload[14]], 0x0A0B_u16.to_be_bytes());
+        // data starts at offset 15
+        assert_eq!(&payload[15..], &[0xAAu8, 0xBBu8]);
+    }
+
+    #[test]
+    fn test_build_with_format_mc3e_includes_monitoring_timer_le_and_offsets() {
+        use crate::mc_define::MC_SUBHEADER_REQUEST;
+        let req = McRequest::new()
+            .with_subheader(MC_SUBHEADER_REQUEST)
+            .with_monitoring_timer(0x0A0B);
+        let req = req
+            .try_with_request_data([0x11u8, 0x22u8, 0x33u8])
+            .expect("set data");
+        let payload = req.build_with_format(crate::mc_define::McFrameFormat::MC3E);
+
+        // Offsets: 0..2 subheader, 2..7 access_route, 7..9 data_len, 9..11 monitoring_timer (LE), 11.. data
+        assert_eq!(payload[0], MC_SUBHEADER_REQUEST[0]);
+        assert_eq!(payload[1], MC_SUBHEADER_REQUEST[1]);
+        // data_len should be request_data_len (data.len()+2)
+        let data_len = u16::from_le_bytes([payload[7], payload[8]]);
+        assert_eq!(data_len, 5u16); // 3 bytes data + 2
+                                    // monitoring_timer inserted little-endian at 9..11
+        assert_eq!(u16::from_le_bytes([payload[9], payload[10]]), 0x0A0B);
+        // data starts at 11 and matches original
+        assert_eq!(&payload[11..], &[0x11u8, 0x22u8, 0x33u8]);
     }
 }

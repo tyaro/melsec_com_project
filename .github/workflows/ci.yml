@@ -8,6 +8,8 @@ on:
 jobs:
   rust:
     runs-on: ubuntu-latest
+    env:
+      RUN_REAL_TESTS: '0'
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust

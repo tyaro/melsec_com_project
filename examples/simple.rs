@@ -3,7 +3,6 @@ use std::env;
 use melsec_mc::endpoint::ConnectionTarget;
 use melsec_mc::init_defaults;
 use melsec_mc::mc_client::McClient;
-use env_logger;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

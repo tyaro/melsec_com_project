@@ -1,10 +1,16 @@
 [package]
 name = "melsec_mc"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 authors = ["tyaro"]
 description = "A small Rust library to talk to Mitsubishi PLCs via MC Protocol (Ethernet) - transport layer and helpers"
 license = "MIT"
+repository = "https://github.com/tyaro/melsec_com"
+readme = "README.md"
+documentation = "https://docs.rs/melsec_mc"
+homepage = "https://github.com/tyaro/melsec_com"
+keywords = ["melsec", "plc", "mc-protocol", "industrial", "automation", "tokio"]
+categories = ["network-programming", "embedded"]
 
 
 [dependencies]

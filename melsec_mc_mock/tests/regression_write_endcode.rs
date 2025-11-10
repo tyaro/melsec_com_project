@@ -1,6 +1,6 @@
-use melsec_mc_mock::MockServer;
-use melsec_mc_mock::handler;
 use melsec_mc::request::McRequest;
+use melsec_mc_mock::handler;
+use melsec_mc_mock::MockServer;
 
 #[tokio::test]
 async fn direct_handler_write_bits_and_words_return_empty_payload() {
@@ -14,14 +14,22 @@ async fn direct_handler_write_bits_and_words_return_empty_payload() {
     bits_req.extend_from_slice(&2u16.to_le_bytes()); // count = 2 bits
     bits_req.push(0x11u8); // payload: high nibble=1, low nibble=1
 
-    let req_bits = McRequest::new().try_with_request_data(&bits_req).expect("build bits req");
+    let req_bits = McRequest::new()
+        .try_with_request_data(&bits_req)
+        .expect("build bits req");
     let parsed_bits = McRequest::try_from_payload(&req_bits.build()).expect("parse bits req");
 
     let server = MockServer::new();
 
     // Call handler directly and expect an empty logical payload (transport adds end-code)
-    let resp_bits = handler::handle_request_and_apply_store(&server.store, &parsed_bits).await.expect("handler ok");
-    assert!(resp_bits.is_empty(), "expected empty logical payload for write_bits, got: {:?}", resp_bits);
+    let resp_bits = handler::handle_request_and_apply_store(&server.store, &parsed_bits)
+        .await
+        .expect("handler ok");
+    assert!(
+        resp_bits.is_empty(),
+        "expected empty logical payload for write_bits, got: {:?}",
+        resp_bits
+    );
 
     // Verify the store received two written words (bits mapped to words 0/1)
     let got = server.get_words("0xA8", 0, 2).await;
@@ -37,11 +45,19 @@ async fn direct_handler_write_bits_and_words_return_empty_payload() {
     wreq.extend_from_slice(&1u16.to_le_bytes()); // count = 1 word
     wreq.extend_from_slice(&0x5566u16.to_le_bytes()); // data
 
-    let req_words = McRequest::new().try_with_request_data(&wreq).expect("build wreq");
+    let req_words = McRequest::new()
+        .try_with_request_data(&wreq)
+        .expect("build wreq");
     let parsed_words = McRequest::try_from_payload(&req_words.build()).expect("parse wreq");
 
-    let resp_words = handler::handle_request_and_apply_store(&server.store, &parsed_words).await.expect("handler ok");
-    assert!(resp_words.is_empty(), "expected empty logical payload for write_words, got: {:?}", resp_words);
+    let resp_words = handler::handle_request_and_apply_store(&server.store, &parsed_words)
+        .await
+        .expect("handler ok");
+    assert!(
+        resp_words.is_empty(),
+        "expected empty logical payload for write_words, got: {:?}",
+        resp_words
+    );
 
     let got2 = server.get_words("0xA8", 0, 1).await;
     assert_eq!(got2, vec![0x5566u16]);
