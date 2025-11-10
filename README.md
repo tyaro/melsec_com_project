@@ -89,19 +89,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 	// 接続先を指定してクライアントを作成します
 	let target = ConnectionTarget::direct("192.168.1.40", 4020);
 	// McClient::new().with_target(...) でターゲットを組み込んだクライアントを生成します
-	let client = McClient::new().with_target(target);
+	// 必要に応じて MC4E / MC3E を明示的に選択できます。
+	let client = McClient::new().with_target(target).with_mc_format(melsec_mc::mc_define::McFrameFormat::MC4E);
 
-	// ビット読み出し（メソッド名は `read_bits` です）
-	let bits = client.read_bits("M", 10, 3).await?;
+	// ビット読み出し: device は開始アドレスを含む文字列（例: "M100"）
+	let bits = client.read_bits("M100", 10).await?; // 10 ビットを読み取る
 	println!("bits: {:?}", bits);
 
-	// ワード読み出し（メソッド名は `read_words` です）
-	let words = client.read_words("D", 100, 2).await?;
+	// ワード読み出し: device は開始アドレスを含む文字列（例: "D1000"）
+	let words = client.read_words("D1000", 2).await?; // 2 ワードを読み取る
 	println!("words: {:?}", words);
 
 	Ok(())
 }
 ```
+
+簡単な注意:
+- `McClient` の `with_mc_format(...)` で MC4E/MC3E を明示できます。Mock サーバは受信フレームを自動判定して同じ形式で応答します。
 
 ## 型付き読み書き（Typed API）
 
@@ -140,5 +144,28 @@ MIT
 ---
 日本語版 README（`README.md`）を更新しました。英語版は `README.en.md` を参照してください。
 ### 備考
+
+## Payload フィールドの種類（TOML 定義）
+
+`commands.toml` の `request_format` ではペイロードを表すフィールドに下記のような種類が使えます。
+
+- `bytes`:
+  - 生のバイト列を表します。パラメータ側では数値配列（例: `[16, 32, 255]`）を与えるか、文字列を与えるとそのバイト列がそのまま送信されます（`ascii_hex` のような文字検査は行われません）。
+  - 旧式のエイリアス `rest` および `..` は互換のためにサポートされていますが、新規定義では `bytes` を推奨します。
+
+- `ascii_hex`:
+  - ASCII 文字で表現された 16 進文字列（`0-9 A-F a-f`）を扱います。パラメータ側は文字列（例: `"0123AB"`）を指定し、ライブラリは各文字をその ASCII バイトとして送信します。
+  - Echo のようなコマンド（受け取った ASCII 16 進文字列をそのまま返す）や、テキストベースの 16 進表現を扱う用途に便利です。
+
+例（echo コマンド）:
+
+```toml
+[[command]]
+id = "echo"
+command_code = 0x0619
+request_format = ["command:2be", "subcommand:2be", "payload:ascii_hex"]
+response_format = ["payload:ascii_hex"]
+device_family = "Any"
+```
 
 

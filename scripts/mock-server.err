@@ -1,0 +1,6 @@
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   D:\develop\melsec_com\melsec_mc_gui\Cargo.toml
+workspace: D:\develop\melsec_com\Cargo.toml
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running `target\debug\mock-server.exe --listen 127.0.0.1:5000 --udp 127.0.0.1:5001 --admin 127.0.0.1:8000`
+error: process didn't exit successfully: `target\debug\mock-server.exe --listen 127.0.0.1:5000 --udp 127.0.0.1:5001 --admin 127.0.0.1:8000` (exit code: 0xffffffff)

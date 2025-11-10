@@ -37,6 +37,14 @@ pub const fn end_code_name(code: u16) -> Option<&'static str> {
 // `src/error_codes.rs` に定義した説明付きコードを公開します。
 pub use crate::error_codes::*;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+/// Frame format selection for MC framing. Default is MC4E (extended).
+pub enum McFrameFormat {
+    #[default]
+    MC4E,
+    MC3E,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Protocol {
     Tcp,

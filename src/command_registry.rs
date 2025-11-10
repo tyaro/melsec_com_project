@@ -57,7 +57,8 @@ pub struct BlockTemplateRaw {
 pub enum FieldKind {
     FixedBytes { n: usize, le: bool },
     Words { le: bool },
-    Rest,
+    Bytes,
+    AsciiHex,
 }
 
 #[derive(Debug, Clone)]
@@ -127,6 +128,10 @@ pub enum ResponseEntry {
     BlockNibbles {
         name: String,
         high_first: bool,
+    },
+    /// Ascii hex payload: consume remaining bytes and return as UTF-8 string
+    AsciiHex {
+        name: String,
     },
 }
 
@@ -377,6 +382,10 @@ impl CommandRegistry {
                     }
                     resp_entries.push(ResponseEntry::BlockNibbles { name, high_first });
                 }
+                "ascii_hex" => {
+                    // ascii_hex: treat response as raw ASCII hex string
+                    resp_entries.push(ResponseEntry::AsciiHex { name });
+                }
                 other => {
                     return Err(MelsecError::Protocol(format!(
                         "unsupported response kind: {other}"
@@ -483,6 +492,48 @@ impl CommandRegistry {
         id.parse::<Command>()
             .map_or(None, |cmd| self.by_id.get(&cmd))
     }
+
+    /// Find a command spec by numeric command code and subcommand.
+    /// This resolves per-series subcommand mappings when present.
+    pub fn find_by_code_and_sub(
+        &self,
+        command_code: u16,
+        subcommand: u16,
+        plc_series: Option<PLCSeries>,
+    ) -> Option<&CommandSpec> {
+        for spec in self.by_id.values() {
+            if spec.command_code != command_code {
+                continue;
+            }
+            // resolve spec.subcommand to an effective u16 (default 0)
+            let effective_sub = match &spec.subcommand {
+                Some(SubcommandSpec::Single(v)) => *v,
+                Some(SubcommandSpec::PerSeries(map)) => {
+                    // prefer series-specific mapping if provided, otherwise first value
+                    if let Some(series) = plc_series {
+                        let key = match series {
+                            PLCSeries::Q => "Q",
+                            PLCSeries::R => "R",
+                        };
+                        map.get(key)
+                            .copied()
+                            .or_else(|| map.values().next().copied())
+                            .unwrap_or(0)
+                    } else {
+                        map.get("Q")
+                            .copied()
+                            .or_else(|| map.values().next().copied())
+                            .unwrap_or(0)
+                    }
+                }
+                None => 0u16,
+            };
+            if effective_sub == subcommand {
+                return Some(spec);
+            }
+        }
+        None
+    }
 }
 
 impl std::str::FromStr for CommandRegistry {
@@ -505,10 +556,17 @@ fn parse_field_spec(s: &str) -> Result<FieldSpec, MelsecError> {
     let name = parts[0].to_string();
     let typ = parts[1];
     // handle common patterns
+    // legacy alias: "rest" or ".." map to explicit "bytes" kind
     if typ == "rest" || typ == ".." {
         return Ok(FieldSpec {
             name,
-            kind: FieldKind::Rest,
+            kind: FieldKind::Bytes,
+        });
+    }
+    if typ == "bytes" {
+        return Ok(FieldSpec {
+            name,
+            kind: FieldKind::Bytes,
         });
     }
     if typ.starts_with("words") {
@@ -528,6 +586,13 @@ fn parse_field_spec(s: &str) -> Result<FieldSpec, MelsecError> {
         return Ok(FieldSpec {
             name,
             kind: FieldKind::FixedBytes { n, le },
+        });
+    }
+    // ascii_hex payload: treat as a sequence of ASCII hex characters (one byte per char)
+    if typ == "ascii_hex" {
+        return Ok(FieldSpec {
+            name,
+            kind: FieldKind::AsciiHex,
         });
     }
     // numeric single bytes like "1", "2"
@@ -658,7 +723,8 @@ impl CommandSpec {
                     self.write_fixed_bytes_field(f, params, plc_series, out)?
                 }
                 FieldKind::Words { .. } => Self::write_words_field(f, params, out)?,
-                FieldKind::Rest => Self::write_rest_field(f, params, out)?,
+                FieldKind::Bytes => Self::write_bytes_field(f, params, out)?,
+                FieldKind::AsciiHex => Self::write_ascii_hex_field(f, params, out)?,
             }
         }
         Ok(())
@@ -731,25 +797,6 @@ impl CommandSpec {
                 "expected array for words field: {name}",
                 name = f.name
             )));
-        }
-        Ok(())
-    }
-
-    fn write_rest_field(
-        f: &FieldSpec,
-        params: &JsonValue,
-        out: &mut Vec<u8>,
-    ) -> Result<(), MelsecError> {
-        if let Some(arr) = params.get(&f.name).and_then(JsonValue::as_array) {
-            for it in arr {
-                let bv = it.as_u64().ok_or_else(|| {
-                    MelsecError::Protocol(format!("payload item not number: {name}", name = f.name))
-                })?;
-                let b = u8::try_from(bv).map_err(|_| {
-                    MelsecError::Protocol(format!("payload item out of range for u8: {bv}"))
-                })?;
-                out.push(b);
-            }
         }
         Ok(())
     }
@@ -971,7 +1018,8 @@ impl CommandSpec {
                         Self::emit_field_fixed_bytes(fld, map, plc_series, out)?
                     }
                     FieldKind::Words { .. } => Self::emit_field_words(fld, map, out)?,
-                    FieldKind::Rest => {}
+                    FieldKind::Bytes => {}
+                    FieldKind::AsciiHex => {}
                 }
             }
         }
@@ -1058,6 +1106,71 @@ impl CommandSpec {
         Ok(())
     }
 
+    /// Write a numeric byte array or raw-string-as-bytes for `Bytes` fields.
+    fn write_bytes_field(
+        f: &FieldSpec,
+        params: &JsonValue,
+        out: &mut Vec<u8>,
+    ) -> Result<(), MelsecError> {
+        // numeric array of byte values
+        if let Some(arr) = params.get(&f.name).and_then(JsonValue::as_array) {
+            for it in arr {
+                let bv = it.as_u64().ok_or_else(|| {
+                    MelsecError::Protocol(format!("payload item not number: {name}", name = f.name))
+                })?;
+                let b = u8::try_from(bv).map_err(|_| {
+                    MelsecError::Protocol(format!("payload item out of range for u8: {bv}"))
+                })?;
+                out.push(b);
+            }
+            return Ok(());
+        }
+        // fallback: string -> treat as raw bytes (no ascii-hex validation)
+        if let Some(s) = params.get(&f.name).and_then(|v| v.as_str()) {
+            out.extend_from_slice(s.as_bytes());
+            return Ok(());
+        }
+        Ok(())
+    }
+
+    /// Write an ascii-hex string (validate hex chars) or numeric-array for `AsciiHex` fields.
+    fn write_ascii_hex_field(
+        f: &FieldSpec,
+        params: &JsonValue,
+        out: &mut Vec<u8>,
+    ) -> Result<(), MelsecError> {
+        // string form: must be ASCII hex
+        if let Some(s) = params.get(&f.name).and_then(|v| v.as_str()) {
+            let bytes = s.as_bytes();
+            for &b in bytes {
+                let ok =
+                    b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b);
+                if !ok {
+                    return Err(MelsecError::Protocol(format!(
+                        "payload string contains invalid ascii_hex byte: 0x{:02X}",
+                        b
+                    )));
+                }
+                out.push(b);
+            }
+            return Ok(());
+        }
+        // numeric array fallback
+        if let Some(arr) = params.get(&f.name).and_then(JsonValue::as_array) {
+            for it in arr {
+                let bv = it.as_u64().ok_or_else(|| {
+                    MelsecError::Protocol(format!("payload item not number: {name}", name = f.name))
+                })?;
+                let b = u8::try_from(bv).map_err(|_| {
+                    MelsecError::Protocol(format!("payload item out of range for u8: {bv}"))
+                })?;
+                out.push(b);
+            }
+            return Ok(());
+        }
+        Ok(())
+    }
+
     fn parse_response_entries(
         &self,
         params: &JsonValue,
@@ -1098,6 +1211,30 @@ impl CommandSpec {
                         cached_arrays,
                         result_map,
                     )?
+                }
+                ResponseEntry::AsciiHex { name } => {
+                    // consume remaining bytes as an ASCII hex string
+                    if *offset > bytes.len() {
+                        return Err(MelsecError::Protocol("response offset beyond end".into()));
+                    }
+                    let rem = &bytes[*offset..];
+                    // validate content
+                    for &b in rem {
+                        let ok = b.is_ascii_digit()
+                            || (b'A'..=b'F').contains(&b)
+                            || (b'a'..=b'f').contains(&b);
+                        if !ok {
+                            return Err(MelsecError::Protocol(format!(
+                                "response ascii_hex contains invalid byte: 0x{:02X}",
+                                b
+                            )));
+                        }
+                    }
+                    let s = std::str::from_utf8(rem).map_err(|_| {
+                        MelsecError::Protocol("response ascii_hex not valid utf8".into())
+                    })?;
+                    result_map.insert(name.to_string(), JsonValue::String(s.to_string()));
+                    *offset = bytes.len();
                 }
             }
         }
@@ -1313,21 +1450,45 @@ fn write_n_bytes(out: &mut Vec<u8>, n: usize, mut v: u64, le: bool) {
 // build_requestの引数に渡すJSON作成をサポートするヘルパーメソッド群
 #[must_use]
 pub fn create_read_words_params(device: &str, count: u16) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
     // parse device like "D500" into (Device, addr)
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    // Accept either "D0" or just "D". If only the symbol is provided, assume start_addr=0.
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            // Treat alphabetic-only input like "D" as symbol-only and default address 0
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     // device code (numeric)
-    if let Ok((dev, _)) = parse_device_and_address(device) {
-        params.insert(
-            "device_code".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
-        );
+    match parse_device_and_address(device) {
+        Ok((dev, _)) => {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+                    params.insert(
+                        "device_code".to_string(),
+                        JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+                    );
+                }
+            }
+        }
     }
     params.insert(
         "count".to_string(),
@@ -1348,19 +1509,36 @@ pub fn create_read_words_params(device: &str, count: u16) -> JsonValue {
 }
 #[must_use]
 pub fn create_read_bits_params(device: &str, count: u16) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     if let Ok((dev, _)) = parse_device_and_address(device) {
         params.insert(
             "device_code".to_string(),
             JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
         );
+    } else if device.chars().all(|c| c.is_ascii_alphabetic()) {
+        if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
     }
     params.insert(
         "count".to_string(),
@@ -1387,19 +1565,36 @@ pub fn create_read_bits_params(device: &str, count: u16) -> JsonValue {
 }
 #[must_use]
 pub fn create_write_words_params(device: &str, values: &[u16]) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     if let Ok((dev, _)) = parse_device_and_address(device) {
         params.insert(
             "device_code".to_string(),
             JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
         );
+    } else if device.chars().all(|c| c.is_ascii_alphabetic()) {
+        if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
     }
     params.insert(
         "count".to_string(),
@@ -1415,19 +1610,36 @@ pub fn create_write_words_params(device: &str, values: &[u16]) -> JsonValue {
 }
 #[must_use]
 pub fn create_write_bits_params(device: &str, values: &[bool]) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     if let Ok((dev, _)) = parse_device_and_address(device) {
         params.insert(
             "device_code".to_string(),
             JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
         );
+    } else if device.chars().all(|c| c.is_ascii_alphabetic()) {
+        if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
     }
     params.insert(
         "count".to_string(),

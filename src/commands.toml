@@ -26,7 +26,7 @@ subcommand = {Q=0x0000,R=0x0002}
 # data: array of u16 words to write
 device_family = "Any"
 request_format = ["command:2be", "subcommand:2be", "start_addr:3le", "device_code:1", "count:2le", "data:words_le"]
-response_format = ["data_blocks:blocks_words_le"]
+response_format = []
 limits = { word_points = 960, dword_points = 480, bit_points = 15360 }
 
 [[command]]
@@ -34,10 +34,10 @@ id = "write_bits"
 name = {jp="ビット単位の一括書込み", en="WriteBits"}
 command_code = 0x1401
 subcommand = {Q=0x0001,R=0x0003}
-# For bits, expect caller to provide pre-packed bytes under "payload" (array of bytes). We append payload via `rest`.
+# For bits, expect caller to provide pre-packed bytes under "payload" (array of bytes). We append payload as bytes.
 device_family = "Bit"
-request_format = ["command:2be", "subcommand:2be", "start_addr:3le", "device_code:1", "count:2le", "payload:rest"]
-response_format = ["data_blocks:blocks_bits_packed"]
+request_format = ["command:2be", "subcommand:2be", "start_addr:3le", "device_code:1", "count:2le", "payload:bytes"]
+response_format = []
 limits = { bit_points = 7168 }
 
 [[command]]
@@ -56,7 +56,7 @@ command_code = 0x1403
 subcommand = {Q=0x0000,R=0x0002}
 device_family = "Word"
 request_format = ["command:2be", "subcommand:2be", "word_block_count:1", "bit_block_count:1"]
-response_format = ["word_blocks:blocks_words_le", "bit_blocks:blocks_bits_packed"]
+response_format = []
 
 # [[command]]
 # id = "read_random_bits"
@@ -73,7 +73,7 @@ command_code = 0x1403
 subcommand = {Q=0x0001,R=0x0003}
 device_family = "Bit"
 request_format = ["command:2be", "subcommand:2be", "word_block_count:1", "bit_block_count:1"]
-response_format = ["word_blocks:blocks_words_le", "bit_blocks:blocks_bits_packed"]
+response_format = []
 
 [[command]]
 id = "read_blocks"
@@ -88,8 +88,8 @@ id = "write_blocks"
 name = {jp="複数ブロック一括書込み", en="WriteMultipleBlocks"}
 command_code = 0x1406
 subcommand = {Q=0x0000,R=0x0002}
-request_format = ["command:2be", "subcommand:2be", "word_block_count:1", "bit_block_count:1"]
-response_format = ["word_blocks:blocks_words_le", "bit_blocks:blocks_bits_packed"]
+request_format = []
+response_format = []
 
 
 
@@ -105,3 +105,12 @@ name = "bit_block"
 repeat_field = "bit_block_count"
 fields = ["start_addr:3le", "device_code:1", "count:2le"]
 device_family = "Bit"
+
+[[command]]
+id = "echo"
+name = {jp = "折り返しテスト(Echo)", en = "Echo Test"}
+command_code = 0x0619
+# simple echo: take arbitrary payload and return it back
+request_format = ["command:2be", "subcommand:2be", "payload:ascii_hex"]
+response_format = ["payload:ascii_hex"]
+device_family = "Any"

@@ -12,6 +12,8 @@ pub struct FrameParseResult {
     pub data_bytes: usize,
     pub has_end_code: bool,
     pub end_code: Option<u16>,
+    /// Optional monitor timer (present in some subheader+MC3E request formats)
+    pub monitor_timer: Option<u16>,
     pub serial_number: Option<u16>,
 }
 
@@ -41,6 +43,20 @@ pub fn detect_frame(buf: &[u8]) -> Result<Option<(usize, usize, Option<u16>)>, M
             None
         };
         return Ok(Some((frame_len, header_len, serial)));
+    }
+
+    // Subheader + MC3E-style header: subheader(2) + access_route(5) + data_len(2) + end_code(2)
+    // Total header length = 11. This variant appears when a subheader prefix is present
+    // but the frame otherwise follows MC3E layout (no serial).
+    if buf.len() >= 11 {
+        // data_len at offsets 7..8 (LE)
+        let data_len = u16::from_le_bytes([buf[7], buf[8]]) as usize;
+        if data_len >= 2 {
+            let data_bytes = data_len - 2;
+            let header_len = 11usize;
+            let frame_len = header_len.saturating_add(data_bytes);
+            return Ok(Some((frame_len, header_len, None)));
+        }
     }
 
     // MC3E style: header 9 bytes with data_len at 5..6
@@ -99,6 +115,7 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
                 data_bytes,
                 has_end_code: true,
                 end_code: Some(end_code_val),
+                monitor_timer: None,
                 serial_number: Some(serial),
             });
         }
@@ -107,6 +124,37 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
             payload.len(),
             data_bytes
         )));
+    }
+
+    // Subheader + MC3E-like frame (subheader followed by 9-byte MC3E header => total 11 bytes header)
+    if payload.len() >= 11 {
+        // subheader at 0..2, access_route at 2..7, data_len at 7..9, end_code at 9..11
+        let mut access_route = [0u8; 5];
+        access_route.copy_from_slice(&payload[2..7]);
+        let data_len_bytes = u16::from_le_bytes([payload[7], payload[8]]) as usize;
+        if data_len_bytes >= 2 {
+            let end_code_val = u16::from_le_bytes([payload[9], payload[10]]);
+            let header_len = 11usize;
+            let data_bytes = data_len_bytes - 2;
+            let data_offset = header_len;
+            if payload.len() >= header_len || end_code_val == 0x0000 {
+                // For subheader+MC3E request frames, bytes[9..10] are treated as monitor timer
+                let monitor = u16::from_le_bytes([payload[9], payload[10]]);
+                return Ok(FrameParseResult {
+                    subheader: [payload[0], payload[1]],
+                    access_route,
+                    request_data_len: u16::try_from(data_len_bytes).map_err(|_| {
+                        MelsecError::Protocol(format!("data_len too large: {data_len_bytes}"))
+                    })?,
+                    data_offset,
+                    data_bytes,
+                    has_end_code: false,
+                    end_code: None,
+                    monitor_timer: Some(monitor),
+                    serial_number: None,
+                });
+            }
+        }
     }
 
     // MC3E-like frame (no serial)
@@ -130,6 +178,7 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
                     data_bytes,
                     has_end_code: true,
                     end_code: Some(end_code_val),
+                    monitor_timer: None,
                     serial_number: None,
                 });
             }
@@ -152,6 +201,7 @@ pub fn parse_frame(payload: &[u8]) -> Result<FrameParseResult, MelsecError> {
         data_bytes: data.len(),
         has_end_code: false,
         end_code: None,
+        monitor_timer: None,
         serial_number: None,
     })
 }
@@ -239,5 +289,25 @@ mod tests {
         // Very short payload (less than 2 bytes) should error
         let payload: Vec<u8> = vec![0x50];
         assert!(parse_frame(&payload).is_err());
+    }
+
+    #[test]
+    fn test_subheader_mc3e_parse_monitor_timer() {
+        // the user-supplied example: subheader(2) + access_route(5) + data_len(2) + monitor_timer(2) + 10 bytes data
+        let buf = vec![
+            0x50, 0x00, // subheader
+            0x00, 0xFF, 0xFF, 0x03, 0x00, // access_route
+            0x0C, 0x00, // data_len = 12
+            0x0A, 0x00, // monitor_timer = 10
+            // 10 bytes data
+            0x01, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0xA8, 0x01, 0x00,
+        ];
+        let pr = parse_frame(&buf).expect("parse_frame should handle subheader+mc3e");
+        assert_eq!(pr.subheader, [0x50, 0x00]);
+        assert_eq!(pr.access_route, [0x00, 0xFF, 0xFF, 0x03, 0x00]);
+        assert_eq!(pr.request_data_len, 12);
+        assert_eq!(pr.monitor_timer, Some(10u16));
+        assert_eq!(pr.data_bytes, 10usize);
+        assert_eq!(pr.data_offset, 11usize);
     }
 }

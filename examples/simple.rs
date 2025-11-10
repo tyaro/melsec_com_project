@@ -10,6 +10,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // even if the application already initialized them.
     init_defaults()?;
 
+    // initialize logging so transport debug dumps are visible
+    env_logger::init();
+
     let addr = env::var("PLC_ADDR").unwrap_or_else(|_| "127.0.0.1".into());
     let port: u16 = env::var("PLC_PORT")
         .ok()

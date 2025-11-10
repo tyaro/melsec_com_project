@@ -3,10 +3,12 @@
 This document describes the TOML schema used by `CommandRegistry` to declare request/response command formats.
 
 Overview
- - Each file contains one or more `[[command]]` tables.
- - A command declares `id`, optional `name`, `command_code`, optional `subcommand`, `request_format`, `response_format`, and optional `block_templates`.
+
+- Each file contains one or more `[[command]]` tables.
+- A command declares `id`, optional `name`, `command_code`, optional `subcommand`, `request_format`, `response_format`, and optional `block_templates`.
 
 Fields
+
 - `id` (string): internal identifier used to look up the `CommandSpec`.
 - `name` (string, optional): human-friendly name.
 - `command_code` (integer): 2-byte command code sent in the request (e.g. `0x0120`).
@@ -15,7 +17,8 @@ Fields
   - `1`, `2`, `3`, ... : fixed bytes (n bytes). Defaults to little-endian for numeric writes.
   - `3le`, `2be`: fixed-width with explicit endianness.
   - `words_le`, `words_be`: a variable-length array of 16-bit words (expects an array in params under that field name).
-  - `rest` or `..`: remainder (not commonly used in headers).
+  - `bytes`: raw byte payload. Accepts either a numeric array (e.g. `[16, 32, 255]`) or a raw string which will be written as-is as bytes. Legacy aliases `rest` and `..` are supported but prefer `bytes` in new definitions.
+  - `ascii_hex`: treat the field as an ASCII hex string. The parameter must be a string containing only hex characters `0-9`, `A-F`, or `a-f` (e.g. `"0123AB"`). Each character is written as its ASCII byte value and the parser returns the remaining bytes as a UTF-8 string. Use this for textual hex payloads or echo-like commands.
 
 - `response_format` (array of strings): sequence of response entries describing how to parse the response bytes. Each entry uses the form `key:kind[:option]`.
   - Supported `kind` values:
@@ -49,6 +52,17 @@ repeat_field = "bit_block_count"
 fields = ["start_addr:3le", "device_code:1", "count:2le"]
 ```
 
+Example: echo command that accepts/returns ASCII hex payload
+
+```toml
+[[command]]
+id = "echo"
+command_code = 0x0619
+request_format = ["command:2be", "subcommand:2be", "payload:ascii_hex"]
+response_format = ["payload:ascii_hex"]
+device_family = "Any"
+```
+
 Usage (Rust)
 
 ```rust
@@ -75,18 +89,21 @@ let parsed = spec.parse_response(&params, &response_bytes)?; // serde_json::Valu
 ```
 
 Notes
+
 - The current implementation expects block arrays to be provided under pluralized keys (e.g. `word_blocks` for `word_block`).
 - The `response_format` entries are parsed in order; parser consumes bytes sequentially according to the specified entry sequence.
 - For advanced bit-mapping (device-specific packing), consider extending the DSL with explicit per-field bit positions.
 
 Define folder (runtime placement)
- - At runtime the library will look for `commands.toml` placed under a `define` folder next to the running executable. For example:
-   - if the executable is `C:/apps/mytool.exe`, the file should be `C:/apps/define/commands.toml`.
- - The example `examples/commands_demo.rs` tries to load this file first and falls back to the bundled example file if not present.
+
+- At runtime the library will look for `commands.toml` placed under a `define` folder next to the running executable. For example:
+  - if the executable is `C:/apps/mytool.exe`, the file should be `C:/apps/define/commands.toml`.
+- The example `examples/commands_demo.rs` tries to load this file first and falls back to the bundled example file if not present.
 
 Device overrides
- - If you want to supply `device.toml` for runtime overrides of device mapping, place it under the same `define` folder (e.g. `define/device.toml`).
- - Note: runtime device overrides are not applied automatically to the static device table generated at build-time. Integrating runtime device overrides is a follow-up task; for now, placing `device.toml` in `define/` is the recommended convention for future use.
+
+- If you want to supply `device.toml` for runtime overrides of device mapping, place it under the same `define` folder (e.g. `define/device.toml`).
+- Note: runtime device overrides are not applied automatically to the static device table generated at build-time. Integrating runtime device overrides is a follow-up task; for now, placing `device.toml` in `define/` is the recommended convention for future use.
 
 ---
 This file is a quick reference; keep `examples/commands.example.toml` and `examples/commands_demo.rs` as runnable examples.

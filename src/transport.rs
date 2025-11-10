@@ -56,6 +56,10 @@ async fn perform_stream_io(
     } else if let Err(e) = stream.write_all(payload).await {
         return Err(e.to_string());
     }
+    // Log outgoing TCP payload as hex for debugging
+    log::debug!("[MC TCP send] {}", hex_dump(payload));
+    // also emit to stderr to ensure visibility during ad-hoc runs
+    eprintln!("[MC TCP send] {}", hex_dump(payload));
 
     let mut buf: Vec<u8> = Vec::new();
     let mut tmp = [0u8; 4096];
@@ -91,6 +95,10 @@ async fn perform_stream_io(
                             let serial = serial_opt.unwrap_or(0);
                             if expected_serial == 0 || serial == expected_serial {
                                 let frame = buf.drain(..frame_len).collect::<Vec<u8>>();
+                                // Log incoming TCP frame as hex for debugging
+                                log::debug!("[MC TCP recv] {}", hex_dump(&frame));
+                                // also emit to stderr to ensure visibility during ad-hoc runs
+                                eprintln!("[MC TCP recv] {}", hex_dump(&frame));
                                 return Ok((frame, stream));
                             } else {
                                 let _dropped = buf.drain(..frame_len).count();
