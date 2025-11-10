@@ -1,6 +1,7 @@
 use std::env;
 
 use melsec_mc::{endpoint::ConnectionTarget, init_defaults, mc_client::McClient};
+use tracing::{debug, error};
 
 #[tokio::test]
 async fn parse_read_bits_via_client() {
@@ -23,7 +24,7 @@ async fn parse_read_bits_via_client() {
         .with_plc_series(melsec_mc::plc_series::PLCSeries::R);
 
     match client.read_bits("M100", 8).await {
-        Ok(json) => eprintln!("PARSED JSON: {json}"),
-        Err(e) => eprintln!("READ_BITS ERROR: {e}"),
+        Ok(json) => debug!("PARSED JSON: {json}"),
+        Err(e) => error!("READ_BITS ERROR: {e}"),
     }
 }

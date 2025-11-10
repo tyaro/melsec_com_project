@@ -1137,7 +1137,7 @@ impl CommandSpec {
         if let Some(s) = params.get(&f.name).and_then(|v| v.as_str()) {
             let bytes = s.as_bytes();
             for &b in bytes {
-                let ok = (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f');
+                let ok = b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b);
                 if !ok {
                     return Err(MelsecError::Protocol(format!("payload string contains invalid ascii_hex byte: 0x{:02X}", b)));
                 }
@@ -1210,7 +1210,7 @@ impl CommandSpec {
                     let rem = &bytes[*offset..];
                     // validate content
                     for &b in rem {
-                        let ok = (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f');
+                        let ok = b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b);
                         if !ok {
                             return Err(MelsecError::Protocol(format!("response ascii_hex contains invalid byte: 0x{:02X}", b)));
                         }
@@ -1433,21 +1433,45 @@ fn write_n_bytes(out: &mut Vec<u8>, n: usize, mut v: u64, le: bool) {
 // build_requestの引数に渡すJSON作成をサポートするヘルパーメソッド群
 #[must_use]
 pub fn create_read_words_params(device: &str, count: u16) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
     // parse device like "D500" into (Device, addr)
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    // Accept either "D0" or just "D". If only the symbol is provided, assume start_addr=0.
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            // Treat alphabetic-only input like "D" as symbol-only and default address 0
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     // device code (numeric)
-    if let Ok((dev, _)) = parse_device_and_address(device) {
-        params.insert(
-            "device_code".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
-        );
+    match parse_device_and_address(device) {
+        Ok((dev, _)) => {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+                    params.insert(
+                        "device_code".to_string(),
+                        JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+                    );
+                }
+            }
+        }
     }
     params.insert(
         "count".to_string(),
@@ -1468,19 +1492,36 @@ pub fn create_read_words_params(device: &str, count: u16) -> JsonValue {
 }
 #[must_use]
 pub fn create_read_bits_params(device: &str, count: u16) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     if let Ok((dev, _)) = parse_device_and_address(device) {
         params.insert(
             "device_code".to_string(),
             JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
         );
+    } else if device.chars().all(|c| c.is_ascii_alphabetic()) {
+        if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
     }
     params.insert(
         "count".to_string(),
@@ -1507,19 +1548,36 @@ pub fn create_read_bits_params(device: &str, count: u16) -> JsonValue {
 }
 #[must_use]
 pub fn create_write_words_params(device: &str, values: &[u16]) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     if let Ok((dev, _)) = parse_device_and_address(device) {
         params.insert(
             "device_code".to_string(),
             JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
         );
+    } else if device.chars().all(|c| c.is_ascii_alphabetic()) {
+        if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
     }
     params.insert(
         "count".to_string(),
@@ -1535,19 +1593,36 @@ pub fn create_write_words_params(device: &str, values: &[u16]) -> JsonValue {
 }
 #[must_use]
 pub fn create_write_bits_params(device: &str, values: &[bool]) -> JsonValue {
-    use crate::device::parse_device_and_address;
+    use crate::device::{device_by_symbol, parse_device_and_address};
     let mut params = serde_json::Map::new();
-    if let Ok((_dev, addr)) = parse_device_and_address(device) {
-        params.insert(
-            "start_addr".to_string(),
-            JsonValue::Number(serde_json::Number::from(u64::from(addr))),
-        );
+    match parse_device_and_address(device) {
+        Ok((_dev, addr)) => {
+            params.insert(
+                "start_addr".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(addr))),
+            );
+        }
+        Err(_) => {
+            if device.chars().all(|c| c.is_ascii_alphabetic()) {
+                params.insert(
+                    "start_addr".to_string(),
+                    JsonValue::Number(serde_json::Number::from(0u64)),
+                );
+            }
+        }
     }
     if let Ok((dev, _)) = parse_device_and_address(device) {
         params.insert(
             "device_code".to_string(),
             JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
         );
+    } else if device.chars().all(|c| c.is_ascii_alphabetic()) {
+        if let Some(dev) = device_by_symbol(&device.to_uppercase()) {
+            params.insert(
+                "device_code".to_string(),
+                JsonValue::Number(serde_json::Number::from(u64::from(dev.device_code_q()))),
+            );
+        }
     }
     params.insert(
         "count".to_string(),

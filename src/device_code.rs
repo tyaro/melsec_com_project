@@ -22,7 +22,9 @@ static CODE_BY_NAME: once_cell::sync::Lazy<std::collections::HashMap<&'static st
     let rf: RawFile = match toml::from_str(s) {
         Ok(rf) => rf,
         Err(e) => {
-            eprintln!("warning: failed to parse devices.toml at compile time: {}", e);
+            // Use tracing::warn so build-time consumers can filter or capture
+            // this message via the tracing subscriber if desired.
+            tracing::warn!("warning: failed to parse devices.toml at compile time: {}", e);
             return std::collections::HashMap::new();
         }
     };
@@ -35,11 +37,9 @@ static CODE_BY_NAME: once_cell::sync::Lazy<std::collections::HashMap<&'static st
         let code_u8 = match u8::try_from(d.code) {
             Ok(v) => v,
             Err(_) => {
-                // Use compile-time panic for obvious corruption during development
-                // is acceptable, but avoid aborting in CI for a single bad entry.
-                // We cannot call into other lazily-initialized maps here to avoid
-                // initialization cycles, so keep this simple.
-                eprintln!("warning: device code out of range in devices.toml for symbol {}: {}", d.symbol, d.code);
+                // Avoid aborting in CI for a single bad entry. Emit a structured
+                // warning via tracing so it can be captured by tracing subscribers.
+                tracing::warn!("warning: device code out of range in devices.toml for symbol {}: {}", d.symbol, d.code);
                 continue;
             }
         };

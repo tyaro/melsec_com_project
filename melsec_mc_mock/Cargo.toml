@@ -15,7 +15,7 @@ tracing = "0.1"
 anyhow = "1.0"
 tracing-subscriber = "0.3"
 
-toml = "0.7"
+toml = "0.9.8"
 
 # used to manipulate socket options (SO_LINGER) for test/debug behavior
 socket2 = "0.6"

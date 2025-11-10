@@ -1,6 +1,7 @@
 use melsec_mc::command_registry::create_write_bits_params;
 use melsec_mc::command_registry::CommandRegistry;
 use melsec_mc::commands::Command;
+use tracing::debug;
 
 fn pack_nibbles_high_first(vals: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
@@ -110,11 +111,11 @@ fn diag_compare_write_bits_packings() {
             .map(|b| format!("{b:02X}"))
             .collect::<Vec<_>>()
             .join(" ");
-        println!("Variant {name} -> REQUEST: {hex}");
+        debug!("Variant {name} -> REQUEST: {hex}");
         if request_bytes.len() >= 10 {
             let device_code = request_bytes[7];
             let count = u16::from_le_bytes([request_bytes[8], request_bytes[9]]);
-            println!(
+            debug!(
                 "  device_code=0x{device_code:02X}, count={count}, payload_len={}",
                 request_bytes.len() - 10
             );

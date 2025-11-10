@@ -514,11 +514,11 @@ impl McClient {
     pub async fn echo(&self, payload: &str) -> Result<String, MelsecError> {
         let bytes = payload.as_bytes();
         let len = bytes.len();
-        if len < 1 || len > 960 {
+        if !(1..=960).contains(&len) {
             return Err(MelsecError::Protocol(format!("echo payload length out of range: {}", len)));
         }
         // validate allowed characters: 0-9, A-F, a-f
-        if !bytes.iter().all(|&b| (b'0' <= b && b <= b'9') || (b'A' <= b && b <= b'F') || (b'a' <= b && b <= b'f')) {
+        if !bytes.iter().all(|&b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b) || (b'a'..=b'f').contains(&b)) {
             return Err(MelsecError::Protocol("echo payload contains invalid characters; allowed: 0-9 A-F".into()));
         }
 

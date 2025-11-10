@@ -3,12 +3,16 @@ use std::env;
 use melsec_mc::endpoint::ConnectionTarget;
 use melsec_mc::init_defaults;
 use melsec_mc::mc_client::McClient;
+use env_logger;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Initialize embedded defaults (commands & error codes). This is safe to call
     // even if the application already initialized them.
     init_defaults()?;
+
+    // initialize logging so transport debug dumps are visible
+    env_logger::init();
 
     let addr = env::var("PLC_ADDR").unwrap_or_else(|_| "127.0.0.1".into());
     let port: u16 = env::var("PLC_PORT")
