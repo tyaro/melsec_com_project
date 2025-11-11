@@ -52,12 +52,11 @@ impl McRequest {
     ///
     /// 例:
     /// ```no_run
-    /// let req = McRequest::new()
-    ///     .with_access_route(ar)
-    ///     .try_with_request_data(&data)?;
-    /// let payload = req.build_with_format(McFrameFormat::MC4E);
+    /// let req = melsec_mc::request::McRequest::new()
+    ///     .with_access_route(melsec_mc::mc_define::AccessRoute::default())
+    ///     .try_with_request_data([0x01u8, 0x02u8]).unwrap();
+    /// let payload = req.build_with_format(melsec_mc::mc_define::McFrameFormat::MC4E);
     /// ```
-
     // builder pattern で McRequest を構築するためのメソッド群を追加
     #[must_use]
     pub fn new() -> Self {

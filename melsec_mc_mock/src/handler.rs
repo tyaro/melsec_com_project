@@ -70,8 +70,8 @@ pub async fn handle_request_and_apply_store(
             (Some((s4, d4, c4, off4)), Some((s3, d3, c3, off3))) => {
                 // compute expected payload bytes. Default to 2 bytes per point (words).
                 // For bit write commands (nibble-packed) the payload is ceil(count/2) bytes.
-                let is_bit_write = (command == 0x1401 || command == 0x1403)
-                    && (sub == 0x0001 || sub == 0x0003);
+                let is_bit_write =
+                    (command == 0x1401 || command == 0x1403) && (sub == 0x0001 || sub == 0x0003);
                 #[allow(clippy::manual_div_ceil)]
                 let exp4 = if is_bit_write {
                     (c4 + 1) / 2

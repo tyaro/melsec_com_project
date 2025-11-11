@@ -18,8 +18,9 @@
 //!
 //! 使い方の簡単な例:
 //! ```no_run
-//! use melsec_com::McClient;
-//! let client = McClient::new().with_mc_format(melsec_com::mc_define::McFrameFormat::MC4E);
+//! // fully-qualified path to avoid relying on crate re-exports in doctests
+//! use melsec_mc::mc_client::McClient;
+//! let client = McClient::new().with_mc_format(melsec_mc::mc_define::McFrameFormat::MC4E);
 //! // client.read_words("D1000", 10).await?;
 //! ```
 //!
