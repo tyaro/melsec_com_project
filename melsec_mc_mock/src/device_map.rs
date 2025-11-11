@@ -119,11 +119,10 @@ impl DeviceMap {
 
     /// Example:
     /// ```no_run
-    /// let mut dm = DeviceMap::new();
+    /// let mut dm = melsec_mc_mock::device_map::DeviceMap::new();
     /// dm.set_words("D", 0, &[0x1234u16]);
     /// let w = dm.get_words("D", 0, 1);
     /// ```
-
     pub fn set_words(&mut self, key: &str, addr: usize, words: &[Word]) {
         // Centralize key/address normalization using melsec_mc helpers.
         let (dkey, resolved_addr) = normalize_key_addr(key, addr);

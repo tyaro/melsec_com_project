@@ -48,10 +48,6 @@ pub fn parse_mc_payload(payload: &[u8]) -> Result<McResponse, MelsecError> {
     })
 }
 
-/// Parse helper for external users: `parse_mc_payload` は生の MC フレームを受け取り、
-/// 汎用的な `McResponse` を返します。パーサは MC3E/MC4E 両方に対応しており、
-/// end-code の存在やシリアル番号の有無を `McResponse` のフィールドで表現します。
-
 // NOTE: the old `parse_mc3e_payload` compatibility wrapper was removed. Use
 // `parse_mc_payload` directly.
 
