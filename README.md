@@ -1,4 +1,10 @@
-[![crates.io](https://img.shields.io/crates/v/melsec_mc.svg)](https://crates.io/crates/melsec_mc) [![docs.rs](https://docs.rs/melsec_mc/badge.svg)](https://docs.rs/melsec_mc) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Publish Workflow](https://github.com/tyaro/melsec_com/actions/workflows/publish.yml/badge.svg)](https://github.com/tyaro/melsec_com/actions/workflows/publish.yml)
+[![crates.io](https://img.shields.io/crates/v/melsec_mc.svg)](https://crates.io/crates/melsec_mc)
+[![docs.rs](https://docs.rs/melsec_mc/badge.svg)](https://docs.rs/melsec_mc)
+[![Crates Downloads](https://img.shields.io/crates/dt/melsec_mc.svg)](https://crates.io/crates/melsec_mc)
+[![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/tyaro/melsec_com.svg)](https://github.com/tyaro/melsec_com/releases)
+[![CI](https://github.com/tyaro/melsec_com/actions/workflows/ci.yml/badge.svg)](https://github.com/tyaro/melsec_com/actions)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![dependency status](https://deps.rs/repo/github/tyaro/melsec_com/status.svg)](https://deps.rs/repo/github/tyaro/melsec_com)
 
 # melsec_mc
 
