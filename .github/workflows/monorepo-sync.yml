@@ -1,0 +1,74 @@
+name: Sync melsec_mc from monorepo to publish repo (template)
+
+# NOTE: This workflow is a template intended to be copied to the monorepo (melsec_com_project)
+# and customized there. It creates a branch in the publish repo (tyaro/melsec_com) with the
+# updated `melsec_mc` crate contents and opens a PR.
+
+on:
+  push:
+    paths:
+      - 'crates/melsec_mc/**'
+      - 'melsec_mc/**'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout monorepo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare export directory
+        run: |
+          rm -rf _export
+          mkdir -p _export
+          # Adjust source path to your monorepo layout
+          rsync -a --delete crates/melsec_mc/ _export/
+
+      - name: Commit and push to publish repo
+        env:
+          PUBLISH_REPO: 'tyaro/melsec_com'
+          PUBLISH_BRANCH: 'sync-from-monorepo/${{ github.sha }}'
+          GIT_AUTHOR_NAME: 'github-actions[bot]'
+          GIT_AUTHOR_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
+          TOKEN: ${{ secrets.MONOREPO_TO_PUBLISH_TOKEN }}
+        run: |
+          git config --global user.name "${GIT_AUTHOR_NAME}"
+          git config --global user.email "${GIT_AUTHOR_EMAIL}"
+
+          git clone --depth 1 https://x-access-token:${TOKEN}@github.com/${PUBLISH_REPO}.git out
+          cd out
+          git checkout -b "${PUBLISH_BRANCH}" || git switch -c "${PUBLISH_BRANCH}"
+
+          # Copy exported crate into the publish repo root (adjust if needed)
+          rsync -a --delete ../_export/ ./
+
+          # Ensure Cargo.toml in publish repo matches the crate (adjust versioning as needed)
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to publish repo"
+            exit 0
+          fi
+          git commit -m "chore(sync): update melsec_mc from monorepo (${GITHUB_SHA})"
+          git push --set-upstream origin "${PUBLISH_BRANCH}"
+
+      - name: Create PR against publish repo
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.MONOREPO_TO_PUBLISH_TOKEN }}
+          repository: ${{ env.PUBLISH_REPO }}
+          head: ${{ env.PUBLISH_BRANCH }}
+          base: main
+          title: 'chore: sync melsec_mc from monorepo'
+          body: |
+            This PR was created automatically from the monorepo by a sync workflow.
+
+
+# IMPORTANT
+# - Copy this file to the monorepo (melsec_com_project) and set secret MONOREPO_TO_PUBLISH_TOKEN
+#   to a PAT with repo permissions so the workflow can push branches and create PRs in the
+#   publish repository (tyaro/melsec_com).
+# - Adjust rsync source paths to match your monorepo layout. This template assumes the crate
+#   lives at `crates/melsec_mc/` inside the monorepo.
+# - Test on a fork or with a low-privilege token before enabling on the main monorepo.
