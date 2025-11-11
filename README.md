@@ -6,6 +6,10 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![dependency status](https://deps.rs/repo/github/tyaro/melsec_com/status.svg)](https://deps.rs/repo/github/tyaro/melsec_com)
 
+移動しました。
+
+[https://github.com/tyaro/melsec_com]
+
 # melsec_mc
 
 軽量な Rust ライブラリで、三菱電機 PLC の MC プロトコル（Ethernet / MC4E に相当）への送受信と簡易クライアントを提供します。
